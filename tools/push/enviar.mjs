@@ -172,11 +172,13 @@ export function actNuevas(viejo, nuevo, ahora = Date.now()) {
 const hF = x => { let h = 0x811c9dc5; for (const b of Buffer.from("alp|" + x, "utf8")) { h = (h ^ b) >>> 0; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, "0").slice(0, 6); };
 const hE = e => { e = String(e || "").trim().toLowerCase(); return e.includes("@") ? hF("e:" + e) : null; };
 const hW = w => { const d = String(w || "").replace(/\D/g, ""); return d.length >= 8 ? hF("w:" + d.slice(-8)) : null; };
-export function usrPat(a, users) {
+function usrPat0(a, users) {
   if (!a || (!a.pek && !a.pwk)) return [];
   return (users || []).filter(u => { const r = u.registro || {}; if (!r.nombre) return false;
     return (a.pek && [r.correo, u.email].some(e => hE(e) === a.pek)) || (a.pwk && hW(r.whatsapp) === a.pwk); });
 }
+// 28 nov: si el correo/WhatsApp coincide con varias cuentas (caso Maynor/Nuvia), desempata el nombre del patrocinador del correo.
+export function usrPat(a, users) { const u = usrPat0(a, users); if (u.length < 2) return u; const m = u.filter(x => mismoNombre(x.registro.nombre, a.patrocinador)); return m.length === 1 ? m : []; }
 export function destinosAct(a, users) {
   let sp = usrPat(a, users); if (sp.length !== 1) sp = users.filter(u => u.registro && mismoNombre(u.registro.nombre, a.patrocinador));
   if (sp.length !== 1) return { sp: null, arriba: [] };

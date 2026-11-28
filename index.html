@@ -6873,9 +6873,13 @@ function snvUsr(a,U){const ke=a.ek,kw=a.wk;if(!ke&&!kw)return null;return (U||[]
 function usrKs(x){try{const r=(x&&x.registro)||{};return [ahKe(r.correo),ahKe(x&&x.email),ahKw(r.whatsapp)].filter(Boolean)}catch(e){return[]}}
 function patEsU(a,x){if(!a||!(a.pek||a.pwk)||!x)return false;const k=usrKs(x);return (a.pek&&k.includes(a.pek))||(a.pwk&&k.includes(a.pwk))}
 function misKs(){try{return [...new Set([ahKe((miRegistro()||{}).correo),ahKe(fbUser&&fbUser.email),ahKw((miRegistro()||{}).whatsapp)].filter(Boolean))]}catch(e){return[]}}
-function patU(a){try{if(!a||!(a.pek||a.pwk))return null;const ks=[a.pek,a.pwk].filter(Boolean);if(store.uid&&misKs().some(k=>ks.includes(k)))return store.uid;
-  const L=[].concat(mios||[],(typeof socios!=="undefined"&&Array.isArray(socios))?socios:[]);const u=L.filter(x=>patEsU(a,x));if(u.length)return u[0].uid||u[0].id;
-  const F=((typeof fotosFs!=="undefined"&&fotosFs)||[]).filter(z=>Array.isArray(z.pk)&&z.pk.some(k=>ks.includes(k)));return F.length===1?F[0].id:null}catch(e){return null}}
+function patU(a){try{if(!a||!(a.pek||a.pwk))return null;const ks=[a.pek,a.pwk].filter(Boolean),C=new Map();
+  if(store.uid&&misKs().some(k=>ks.includes(k)))C.set(store.uid,[(miRegistro()||{}).nombre,miNombreFull()]);
+  const L=[].concat(mios||[],(typeof socios!=="undefined"&&Array.isArray(socios))?socios:[]);L.filter(x=>patEsU(a,x)).forEach(x=>{const id=x.uid||x.id,r=x.registro||{};if(id&&!C.has(id))C.set(id,[r.nombre,x.nombre])});
+  ((typeof fotosFs!=="undefined"&&fotosFs)||[]).filter(z=>Array.isArray(z.pk)&&z.pk.some(k=>ks.includes(k))).forEach(z=>{if(!C.has(z.id))C.set(z.id,[z.invNombre,z.rk,z.nombre])});
+  // 28 nov: dos socios con el mismo correo/WhatsApp (caso Maynor/Nuvia) → desempata el nombre del patrocinador del correo; si no, null (cae al nombre)
+  if(C.size===1)return [...C.keys()][0];if(!C.size)return null;
+  const P=a.patrocinador||"",M=[...C].filter(([,ns])=>ns.some(n=>n&&snvIgual(n,P)));return M.length===1?M[0][0]:null}catch(e){return null}}
 function snvSoyYoA(a){return (!!store.uid&&patU(a)===store.uid)||snvSoyYo((a&&a.patrocinador)||"")}
 function snvSoyYo(n){const r=miRegistro()||{};return [r.nombre,r.nombreRanking,miNombreFull()].filter(Boolean).some(m=>snvIgual(m,n))}
 function snvDatos(o){if(o===undefined)o=snvM;const ini=snvIni(o),fin=snvIni(o-1),U=isAdmin&&socios?socios:(mios||[]);
@@ -12683,7 +12687,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261127213217";var busy=false,pend=null;
+(function(){var V="20261128131729";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
