@@ -1,0 +1,118 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta · Cierre plegable</title>
+<style>
+@font-face{font-family:Figtree;src:url(../../../media/fonts/Figtree-VF.ttf);font-weight:100 900}
+@font-face{font-family:'Barlow Condensed';src:url(../../../media/fonts/BarlowCondensed-Bold.ttf);font-weight:700 800}
+*{box-sizing:border-box;margin:0}
+body{background:#e9edf2;font-family:Figtree,system-ui,sans-serif;color:#2B2A2D;display:flex;gap:22px;justify-content:center;flex-wrap:wrap;padding:22px;align-items:flex-start}
+.ph{width:430px;background:#F3F6F9;border-radius:34px;padding:20px 18px 26px;box-shadow:0 10px 40px #0002}
+.lbl{font:800 12.5px Figtree;letter-spacing:.12em;color:#0A7DAD;margin:0 4px 10px}
+.tabs{display:flex;justify-content:space-around;border-bottom:1px solid #dfe5ec;margin:0 4px 14px;font:700 15px Figtree;color:#6b7280}
+.tabs span{padding:10px 4px}.tabs .on{color:#2B2A2D;border-bottom:3px solid #0A7DAD}
+.ghost{height:64px;border-radius:20px;background:#fff;box-shadow:0 0 0 1px #dfe5ec;margin-top:12px;display:flex;align-items:center;justify-content:center;color:#9aa3ad;font:600 13px Figtree}
+
+.cz{position:relative;border-radius:22px;padding:13px 15px;color:#fff;cursor:pointer;
+ background:radial-gradient(120% 120% at 90% 0%,#5a1414 0%,#2a0d12 40%,#0b1424 80%);isolation:isolate}
+.cz::before{content:"";position:absolute;inset:-2px;border-radius:24px;padding:2px;z-index:-1;
+ background:conic-gradient(from var(--a),#F97316,#FACC15,#DC2626,#F97316);animation:gira 4s linear infinite;
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes gira{to{--a:360deg}}
+.top{display:flex;align-items:center;justify-content:space-between}
+.vivo{display:inline-flex;align-items:center;gap:7px;font:800 10.5px Figtree;letter-spacing:.16em;color:#FCA5A5}
+.vivo i{width:8px;height:8px;border-radius:50%;background:#EF4444;animation:late 1.3s infinite}
+@keyframes late{0%{box-shadow:0 0 0 0 #ef4444aa}70%{box-shadow:0 0 0 8px #ef444400}100%{box-shadow:0 0 0 0 #ef444400}}
+.reloj{font:800 15px 'Barlow Condensed';letter-spacing:.03em;background:#ffffff14;padding:3px 9px;border-radius:999px;color:#FACC15}
+.row{display:flex;align-items:center;gap:11px;margin-top:8px}
+.num{font:800 52px/.85 'Barlow Condensed';background:linear-gradient(180deg,#FDE68A,#F59E0B);-webkit-background-clip:text;color:transparent;animation:pop 2.4s ease-in-out infinite}
+@keyframes pop{50%{transform:scale(1.06)}}
+.rt{flex:1;min-width:0}
+.rt b{font:800 16px Figtree;display:block}
+.frase{position:relative;height:19px;margin-top:2px;font:600 13px Figtree;color:#e2e8f0;overflow:hidden}
+.frase span{position:absolute;inset:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transform:translateY(8px);transition:.5s}
+.frase span.on{opacity:1;transform:none}
+.bar{height:7px;border-radius:7px;background:#ffffff1f;overflow:hidden;margin-top:10px;position:relative}
+.bar u{position:absolute;inset:0 auto 0 0;border-radius:7px;background:linear-gradient(90deg,#F97316,#FACC15)}
+.bar u::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,#fff3 0 7px,transparent 7px 14px);background-size:20px 20px;animation:rayas 1s linear infinite}
+@keyframes rayas{to{background-position:20px 0}}
+.mini{display:flex;justify-content:space-between;margin-top:5px;font:600 11.5px Figtree;color:#cbd5e1}.mini b{color:#fff}
+.vm{text-align:center;margin-top:8px;font:700 12px Figtree;color:#FCD34D}
+
+/* abierto */
+.sec{margin-top:12px;background:#ffffff10;border:1px solid #ffffff1c;border-radius:15px;padding:11px 12px}
+.sk{font:800 10px Figtree;letter-spacing:.14em;color:#94a3b8;display:flex;justify-content:space-between;align-items:center}
+.sk em{font-style:normal;color:#FACC15;letter-spacing:.04em;font-size:11px}
+.sl{display:flex;justify-content:space-between;align-items:baseline;margin-top:6px;font:600 13px Figtree;color:#e2e8f0}
+.sl b{font:800 18px 'Barlow Condensed';color:#fff}.sl b small{font:600 12px Figtree;color:#94a3b8}
+.mb{height:6px;border-radius:6px;background:#ffffff1c;margin-top:5px;overflow:hidden}.mb u{display:block;height:100%;border-radius:6px}
+.gd u{background:#FACC15}.cl u{background:#2AC1F1}.gr u{background:#22C55E}
+.note{font:600 11.5px Figtree;color:#94a3b8;margin-top:5px}
+.av{display:flex;margin-top:8px;align-items:center}.av i{width:26px;height:26px;border-radius:50%;border:2px solid #0b1424;margin-left:-7px;background:linear-gradient(135deg,#475569,#1e293b)}
+.av i:first-child{margin-left:0}.av span{margin-left:8px;font:700 11.5px Figtree;color:#cbd5e1}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btns button{flex:1;border:0;border-radius:13px;padding:11px 6px;font:800 13.5px Figtree}
+.b1{background:linear-gradient(90deg,#F97316,#FACC15);color:#2a0d12}.b2{background:#ffffff14;color:#fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<div class="ph">
+ <p class="lbl">1 · CERRADA (así se ve siempre)</p>
+ <div class="tabs"><span class="on">Activaciones</span><span>Mi Racha</span><span>⭐ Sistema de liderazgo</span></div>
+ <div class="cz">
+  <div class="top"><span class="vivo"><i></i>ESTAMOS EN CIERRE</span><span class="reloj rl">1d 17:40:08</span></div>
+  <div class="row"><div class="num">28</div><div class="rt"><b>Premium faltan para la meta</b><div class="frase"></div></div></div>
+  <div class="bar"><u style="width:54%"></u></div>
+  <div class="mini"><span>Equipo <b>16,250</b> / 30,000 pts</span><span><b>54 %</b></span></div>
+  <div class="vm">Ver mi compromiso ⌄</div>
+ </div>
+ <div class="ghost">(Premio del mes)</div>
+ <div class="ghost">(Podio y lista del ranking)</div>
+</div>
+
+<div class="ph">
+ <p class="lbl">2 · ABIERTA · SOCIO</p>
+ <div class="tabs"><span class="on">Activaciones</span><span>Mi Racha</span><span>⭐ Sistema de liderazgo</span></div>
+ <div class="cz">
+  <div class="top"><span class="vivo"><i></i>ESTAMOS EN CIERRE</span><span class="reloj rl">1d 17:40:08</span></div>
+  <div class="row"><div class="num">28</div><div class="rt"><b>Premium faltan para la meta</b><div class="frase"></div></div></div>
+  <div class="bar"><u style="width:54%"></u></div>
+  <div class="mini"><span>Equipo <b>16,250</b> / 30,000 pts</span><span><b>54 %</b></span></div>
+  <div class="av"><i></i><i></i><i></i><i></i><i></i><span>+129 se comprometieron</span></div>
+  <div class="sec gd"><div class="sk">✍️ MI COMPROMISO DEL MES <em>Team Leader</em></div>
+   <div class="sl"><span>Volumen</span><b>500 <small>/ 1,000</small></b></div><div class="mb"><u style="width:50%"></u></div>
+   <div class="note">Le falta 1 Premium para cumplir su palabra</div></div>
+  <div class="btns"><button class="b1">🎤 Presentar ahora</button><button class="b2">📞 Llamada de 3</button></div>
+  <div class="vm">Ver menos ⌃</div>
+ </div>
+ <div class="ghost">(Premio del mes)</div>
+</div>
+
+<div class="ph">
+ <p class="lbl">3 · ABIERTA · LÍDER DEL SISTEMA</p>
+ <div class="tabs"><span class="on">Activaciones</span><span>Mi Racha</span><span>⭐ Sistema de liderazgo</span></div>
+ <div class="cz">
+  <div class="top"><span class="vivo"><i></i>ESTAMOS EN CIERRE</span><span class="reloj rl">1d 17:40:08</span></div>
+  <div class="row"><div class="num">28</div><div class="rt"><b>Premium faltan para la meta</b><div class="frase"></div></div></div>
+  <div class="bar"><u style="width:54%"></u></div>
+  <div class="mini"><span>Equipo <b>16,250</b> / 30,000 pts</span><span><b>54 %</b></span></div>
+  <div class="sec gd"><div class="sk">✍️ MI COMPROMISO DEL MES <em>Team Leader</em></div>
+   <div class="sl"><span>Volumen</span><b>500 <small>/ 1,000</small></b></div><div class="mb"><u style="width:50%"></u></div></div>
+  <div class="sec cl"><div class="sk">⚔️ COMPROMISO DE LÍDERES <em>Va al día</em></div>
+   <div class="sl"><span>👤 Personal</span><b>500 <small>/ 1,000</small></b></div><div class="mb"><u style="width:50%"></u></div>
+   <div class="sl"><span>👥 Con mi equipo</span><b>200 <small>/ 1,000</small></b></div><div class="mb"><u style="width:20%"></u></div>
+   <div class="sl"><span>🎯 Sistema</span><b>4,450 <small>/ 18,200</small></b></div><div class="mb gr"><u style="width:24%;background:#22C55E"></u></div>
+   <div class="note">Faltan 28 Premium del Sistema · Ver el balance ›</div></div>
+  <div class="btns"><button class="b1">🎤 Presentar ahora</button><button class="b2">📞 Llamada de 3</button></div>
+  <div class="vm">Ver menos ⌃</div>
+ </div>
+</div>
+
+<script>
+const F=["🔥 Un Premium hoy acerca a todo el equipo.","⚔️ Los cierres se ganan en los últimos días.","🎯 Usted dio su palabra. Hoy es el día de cumplirla.","🤝 Cada presentación de hoy es un cierre de mañana."];
+document.querySelectorAll(".frase").forEach(f=>f.innerHTML=F.map((t,i)=>`<span class="${i?"":"on"}">${t}</span>`).join(""));
+const fin=Date.parse("2026-12-01T00:00:00Z");
+function tic(){let s=Math.max(0,(fin-Date.now())/1000|0);const d=s/86400|0;s%=86400;const p=n=>String(n).padStart(2,"0");
+ document.querySelectorAll(".rl").forEach(e=>e.textContent=`⏳ ${d?d+"d ":""}${p(s/3600|0)}:${p(s%3600/60|0)}:${p(s%60)}`)}
+tic();setInterval(tic,1000);
+let i=0;setInterval(()=>{i++;document.querySelectorAll(".frase").forEach(f=>[...f.children].forEach((x,j)=>x.classList.toggle("on",j===i%F.length)))},3500);
+</script></body></html>

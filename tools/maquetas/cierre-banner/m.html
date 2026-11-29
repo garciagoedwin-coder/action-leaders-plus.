@@ -1,0 +1,130 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maqueta · Banner de cierre</title>
+<style>
+@font-face{font-family:Figtree;src:url(../../../media/fonts/Figtree-VF.ttf);font-weight:100 900}@font-face{font-family:'Barlow Condensed';src:url(../../../media/fonts/BarlowCondensed-Bold.ttf);font-weight:700 800}
+*{box-sizing:border-box;margin:0}
+body{background:#e9edf2;font-family:Figtree,system-ui,sans-serif;color:#2B2A2D;display:flex;gap:28px;justify-content:center;flex-wrap:wrap;padding:24px}
+.ph{width:430px;background:#F3F6F9;border-radius:34px;padding:22px 18px 30px;box-shadow:0 10px 40px #0002}
+.lbl{font:800 13px Figtree;letter-spacing:.12em;color:#0A7DAD;margin:0 4px 10px}
+.k{font:700 12px Figtree;letter-spacing:.14em;color:#6b7280;margin:4px 6px 2px}
+h1{font:800 34px Figtree;margin:0 6px 12px}
+.tabs{display:flex;justify-content:space-around;border-bottom:1px solid #dfe5ec;margin:0 4px 14px;font:700 15px Figtree;color:#6b7280}
+.tabs span{padding:10px 4px}.tabs .on{color:#2B2A2D;border-bottom:3px solid #0A7DAD}
+.ghost{height:120px;border-radius:22px;background:linear-gradient(135deg,#0d4462,#0b1424);opacity:.35;margin-top:12px;display:flex;align-items:center;justify-content:center;color:#fff;font:600 13px Figtree}
+.ghost.w{background:#fff;opacity:.6;color:#999;height:80px;box-shadow:0 0 0 1px #dfe5ec}
+
+/* ===== OPCIÓN A: protagonista oscuro ===== */
+.cz{position:relative;border-radius:24px;overflow:hidden;padding:18px 18px 16px;color:#fff;
+ background:radial-gradient(120% 90% at 85% 0%,#5a1414 0%,#2a0d12 38%,#0b1424 78%);isolation:isolate}
+.cz::before{content:"";position:absolute;inset:-2px;border-radius:26px;padding:2px;z-index:-1;
+ background:conic-gradient(from var(--a),#F97316,#FACC15,#DC2626,#F97316);animation:gira 4s linear infinite;
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@property --a{syntax:'<angle>';initial-value:0deg;inherits:false}
+@keyframes gira{to{--a:360deg}}
+.czTop{display:flex;align-items:center;justify-content:space-between}
+.vivo{display:inline-flex;align-items:center;gap:7px;font:800 11.5px Figtree;letter-spacing:.16em;color:#FCA5A5}
+.vivo i{width:9px;height:9px;border-radius:50%;background:#EF4444;box-shadow:0 0 0 0 #EF4444aa;animation:late 1.3s infinite}
+@keyframes late{70%{box-shadow:0 0 0 9px #ef444400}100%{box-shadow:0 0 0 0 #ef444400}}
+.reloj{font:800 17px 'Barlow Condensed';letter-spacing:.04em;background:#ffffff14;padding:4px 10px;border-radius:999px}
+.reloj b{color:#FACC15}
+.big{display:flex;align-items:flex-end;gap:12px;margin:12px 0 4px}
+.num{font:800 82px/0.82 'Barlow Condensed';background:linear-gradient(180deg,#FDE68A,#F59E0B);-webkit-background-clip:text;color:transparent;animation:pop 2.4s ease-in-out infinite}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.num+div{padding-bottom:6px}
+.num+div b{display:block;font:800 22px Figtree;letter-spacing:.02em}
+.num+div span{font:600 13px Figtree;color:#cbd5e1}
+.bar{height:10px;border-radius:9px;background:#ffffff1f;overflow:hidden;margin:12px 0 6px;position:relative}
+.bar u{position:absolute;inset:0 auto 0 0;width:54%;border-radius:9px;background:linear-gradient(90deg,#F97316,#FACC15);
+ background-size:200% 100%;animation:fluye 2.5s linear infinite}
+.bar u::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,#fff3 0 8px,transparent 8px 16px);animation:rayas 1s linear infinite}
+@keyframes fluye{to{background-position:200% 0}}@keyframes rayas{to{background-position:22px 0}}
+.mini{display:flex;justify-content:space-between;font:600 12.5px Figtree;color:#cbd5e1}
+.mini b{color:#fff}
+.frase{margin-top:12px;min-height:44px;font:700 16px/1.35 Figtree;position:relative}
+.frase span{position:absolute;inset:0;opacity:0;transform:translateY(8px);transition:.5s}
+.frase span.on{opacity:1;transform:none}
+.yo{margin-top:12px;background:#ffffff12;border:1px solid #ffffff1f;border-radius:16px;padding:11px 12px;display:flex;align-items:center;gap:11px}
+.yo .ic{font-size:22px}
+.yo .t{flex:1;font:600 12.5px/1.35 Figtree;color:#e2e8f0}.yo .t b{color:#FACC15}
+.yo .t small{display:block;color:#94a3b8;font-size:11.5px}
+.mb{height:6px;border-radius:6px;background:#ffffff1f;margin-top:6px;overflow:hidden}.mb u{display:block;height:100%;width:50%;background:#FACC15;border-radius:6px}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btns button{flex:1;border:0;border-radius:14px;padding:12px 8px;font:800 14px Figtree;cursor:pointer}
+.b1{background:linear-gradient(90deg,#F97316,#FACC15);color:#2a0d12;animation:brilla 2.6s infinite}
+@keyframes brilla{0%,100%{box-shadow:0 0 0 0 #f9731600}50%{box-shadow:0 0 18px 2px #f9731688}}
+.b2{background:#ffffff14;color:#fff}
+
+/* ===== OPCIÓN B: franja blanca minimalista ===== */
+.cb{background:#fff;border-radius:22px;box-shadow:0 0 0 1px #dfe5ec;padding:14px 16px;position:relative;overflow:hidden}
+.cb::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:linear-gradient(#DC2626,#F97316)}
+.cbT{display:flex;align-items:center;justify-content:space-between}
+.cbT .vivo{color:#DC2626}
+.cbT .reloj{background:#FEF2F2;color:#991B1B}.cbT .reloj b{color:#DC2626}
+.cbR{display:flex;align-items:center;gap:14px;margin-top:8px}
+.ring{width:84px;height:84px;border-radius:50%;flex:none;display:grid;place-items:center;
+ background:conic-gradient(#F97316 calc(var(--p)*1%),#eef2f6 0);--p:54;animation:anillo 1.6s ease-out}
+@keyframes anillo{from{--p:0}}
+@property --p{syntax:'<number>';initial-value:0;inherits:false}
+.ring div{width:66px;height:66px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;line-height:1}
+.ring b{font:800 30px 'Barlow Condensed';color:#DC2626}.ring small{font:800 9px Figtree;letter-spacing:.08em;color:#6b7280}
+.cbX b{display:block;font:800 18px Figtree}
+.cbX .frase{color:#475569;font:600 13.5px/1.35 Figtree;min-height:38px;margin-top:4px}
+.cbY{margin-top:10px;border-top:1px solid #eef2f6;padding-top:10px;display:flex;align-items:center;gap:10px;font:600 12.5px Figtree;color:#475569}
+.cbY b{color:#2B2A2D}.cbY button{margin-left:auto;border:0;background:#0A7DAD;color:#fff;border-radius:12px;padding:9px 12px;font:800 12.5px Figtree}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<div class="ph">
+ <p class="lbl">OPCIÓN A · PROTAGONISTA</p>
+ <p class="k">VOLUMEN Y RESULTADOS</p><h1>Mi equipo</h1>
+ <div class="tabs"><span class="on">Activaciones</span><span>Mi Racha</span><span>⭐ Sistema de liderazgo</span></div>
+
+ <div class="cz">
+  <div class="czTop"><span class="vivo"><i></i>ESTAMOS EN CIERRE</span><span class="reloj">⏳ <b class="rl">1d 17:41:12</b></span></div>
+  <div class="big"><div class="num">28</div><div><b>PREMIUM</b><span>faltan para la meta del equipo</span></div></div>
+  <div class="bar"><u></u></div>
+  <div class="mini"><span>Llevamos <b>16,250</b> de 30,000 pts</span><span><b>54 %</b></span></div>
+  <div class="frase fA">
+   <span class="on">🔥 Un Premium hoy acerca a todo el equipo.</span>
+   <span>⚔️ Los cierres se ganan en los últimos días.</span>
+   <span>🎯 Usted dio su palabra. Hoy es el día de cumplirla.</span>
+   <span>🤝 Cada presentación de hoy es un cierre de mañana.</span>
+  </div>
+  <div class="yo"><div class="ic">✍️</div><div class="t">Su compromiso: <b>1,000 pts</b> · lleva <b>500</b>
+   <div class="mb"><u></u></div><small>Le falta 1 Premium para cumplir su palabra</small></div></div>
+  <div class="btns"><button class="b1">🎤 Presentar ahora</button><button class="b2">📞 Llamada de 3</button></div>
+ </div>
+ <div class="ghost">(meta del equipo de siempre)</div>
+ <div class="ghost w">(Premio del mes)</div>
+</div>
+
+<div class="ph">
+ <p class="lbl">OPCIÓN B · FRANJA LIMPIA</p>
+ <p class="k">VOLUMEN Y RESULTADOS</p><h1>Mi equipo</h1>
+ <div class="tabs"><span class="on">Activaciones</span><span>Mi Racha</span><span>⭐ Sistema de liderazgo</span></div>
+
+ <div class="cb">
+  <div class="cbT"><span class="vivo"><i></i>ESTAMOS EN CIERRE</span><span class="reloj">⏳ <b class="rl">1d 17:41:12</b></span></div>
+  <div class="cbR">
+   <div class="ring"><div><span><b>28</b><br><small>PREMIUM</small></span></div></div>
+   <div class="cbX"><b>Faltan 28 Premium para la meta</b>
+    <div class="frase fB">
+     <span class="on">Un Premium hoy acerca a todo el equipo.</span>
+     <span>Los cierres se ganan en los últimos días.</span>
+     <span>Usted dio su palabra. Hoy es el día de cumplirla.</span>
+     <span>Cada presentación de hoy es un cierre de mañana.</span>
+    </div></div>
+  </div>
+  <div class="cbY">✍️ Su compromiso: <b>500 / 1,000</b><button>🎤 Presentar</button></div>
+ </div>
+ <div class="ghost">(meta del equipo de siempre)</div>
+ <div class="ghost w">(Premio del mes)</div>
+</div>
+
+<script>
+const fin=Date.parse("2026-12-01T00:00:00Z");
+function tic(){let s=Math.max(0,(fin-Date.now())/1000|0);const d=s/86400|0;s%=86400;const p=n=>String(n).padStart(2,"0");
+ document.querySelectorAll(".rl").forEach(e=>e.textContent=`${d?d+"d ":""}${p(s/3600|0)}:${p(s%3600/60|0)}:${p(s%60)}`)}
+tic();setInterval(tic,1000);
+let i=0;setInterval(()=>{i++;document.querySelectorAll(".frase").forEach(f=>{const s=f.children;[...s].forEach((x,j)=>x.classList.toggle("on",j===i%s.length))})},3500);
+</script></body></html>
