@@ -2337,6 +2337,15 @@ body.tjWait #compStrip::before,body.tjWait #clStrip::before,body.mWait #irCard::
 @media (prefers-reduced-motion:reduce){.lm .rv{opacity:1;transform:none;transition:none}}
 
 
+
+/* 29 nov · rutina pendiente fija + filas hechas en verde clarito */
+#rutCard .rutPend{display:none}
+body.f20 #rutCard.rutFija .rutPend{display:block;position:relative;z-index:1;margin:0 0 10px;padding:7px 12px;border-radius:10px;background:color-mix(in srgb,#DC2626 10%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,#DC2626 30%,transparent);color:#DC2626;font-size:12.5px;font-weight:900;letter-spacing:.08em;text-align:center}
+body.f20 #rutCard.rutFija .rh6 .f20v{display:none}
+body.f20 #rutCard.rutFija>.vm6{display:none!important}
+body.acc3 #tasks .task.t3c{background:color-mix(in srgb,#16A34A 9%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,#16A34A 28%,transparent);border-radius:14px;margin:5px 0;border-bottom:0!important;padding-left:10px!important;padding-right:10px!important}
+body.acc3 #tasks .task.t3c .grow{color:color-mix(in srgb,#16A34A 70%,var(--ink))}
+body.acc3 #tasks .task.t3c .grow .small{color:color-mix(in srgb,#16A34A 60%,var(--muted))}
 /* 29 nov · Accesos directos opción A (tinte de color) + Inscribir a alguien */
 html body.acc3 #acc3 .acc3G button>span{background:color-mix(in srgb,var(--c) 13%,var(--surface))!important;color:var(--c)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 24%,transparent)!important;border:0!important;border-radius:16px!important;position:relative}
 #acc3 .acc3G [data-a3="sala"]>span{--c:#0A7DAD}#acc3 .acc3G button>span{--c:var(--brand)}#acc3 .acc3G [data-a3="hist"]>span{--c:#DB2777}#acc3 .acc3G [data-a3="pres"]>span{--c:#EA580C}#acc3 .acc3G [data-a3="ins"]>span{--c:#16A34A}#acc3 .acc3G [data-a3="bien"]>span{--c:#7C3AED}#acc3 .acc3G [data-a3="dest"]>span{--c:#DB2777}#acc3 .acc3G [data-a3="dl"]>span{--c:#0E7490}
@@ -3014,10 +3023,10 @@ const F20_TODOS=true,f20On=()=>{try{return F20_TODOS||isAdmin||yoPrueba()}catch(
 const F20_ID=["rutCard","hoyCitas","nextEvents"];
 const F20_HD={acc3:".acc3H",rutCard:".rh6",avBox:".avHd",npBan:".npT"};
 function f20Ab(){try{return JSON.parse(LS.get("f20:"+(store.uid||""))||"{}")}catch(e){return {}}}
-function f20Rut(c){try{const g=c.querySelector(".rh6 .grow");if(!g)return;let el=g.querySelector(".f20p");if(!el){el=document.createElement("span");el.className="f20p";g.appendChild(el)}const L=ROUTINE.filter(r=>!r.desde||TODAY>=r.desde);let tot=L.length,n=L.filter(r=>((day&&day[r.k])||0)>=1).length;try{if(typeof declRutOn==="function"&&declRutOn()){tot++;if(day&&day.decl)n++}}catch(e){}const f=Math.max(0,tot-n),h=`<i>${L.map((r,i)=>`<u class="${i<n?"on":""}"></u>`).join("")}${tot>L.length?`<u class="${n>L.length?"on":""}"></u>`:""}</i><em>${n} de ${tot} · ${f===1?"<b>le falta 1</b>":`<b>le faltan ${f}</b>`}</em>`;if(el._h!==h){el._h=h;el.innerHTML=h}}catch(e){}}
-function f20Pinta(){const on=f20On();document.body.classList.toggle("f20",on);if(!on)return;const A=f20Ab();F20_ID.forEach(id=>{const c=document.getElementById(id);if(!c)return;c.classList.toggle("f20o",!!A[id]);if(id==="rutCard"&&!c.classList.contains("done"))f20Rut(c);if(id==="rutCard"&&c.classList.contains("done")){const w=!!A[id];if(rutOpen!==w){rutOpen=w;try{renderTasks()}catch(e){}}}if(id==="rutCard"){let v=c.querySelector(":scope>.vm6");if(!v){v=document.createElement("div");v.className="vm6 f20k";c.appendChild(v)}else if(v!==c.lastElementChild)c.appendChild(v);const tx=A[id]?"Ver menos ⌃":(c.classList.contains("done")?"Ver mi rutina ⌄":"Ver lo que me falta ⌄");if(v.textContent!==tx)v.textContent=tx}
+function f20Rut(c){try{const g=c.querySelector(".rh6 .grow");if(!g)return;let el=g.querySelector(".f20p");if(!el){el=document.createElement("span");el.className="f20p";g.appendChild(el)}const L=ROUTINE.filter(r=>!r.desde||TODAY>=r.desde);let tot=L.length,n=L.filter(r=>((day&&day[r.k])||0)>=1).length;try{if(typeof declRutOn==="function"&&declRutOn()){tot++;if(day&&day.decl)n++}}catch(e){}const f=Math.max(0,tot-n),h=`<i>${L.map((r,i)=>`<u class="${i<n?"on":""}"></u>`).join("")}${tot>L.length?`<u class="${n>L.length?"on":""}"></u>`:""}</i><em>${n} de ${tot} · ${f===1?"<b>le falta 1</b>":`<b>le faltan ${f}</b>`}</em>`;if(el._h!==h){el._h=h;el.innerHTML=h}let bp=c.querySelector(":scope>.rutPend");if(!bp){bp=document.createElement("div");bp.className="rutPend";const r6=c.querySelector(":scope>.rh6");if(r6)r6.before(bp);else c.prepend(bp)}const bt="⚠️ RUTINA PENDIENTE · "+(f===1?"LE FALTA 1":"LE FALTAN "+f);if(bp.textContent!==bt)bp.textContent=bt}catch(e){}}
+function f20Pinta(){const on=f20On();document.body.classList.toggle("f20",on);if(!on)return;const A=f20Ab();{const rc=document.getElementById("rutCard");if(rc&&rc.classList.contains("done")&&A.rutCard&&LS.get("rutFoldD")!==TODAY){delete A.rutCard;LS.set("f20:"+(store.uid||""),JSON.stringify(A))}if(rc&&rc.classList.contains("done"))LS.set("rutFoldD",TODAY)}F20_ID.forEach(id=>{const c=document.getElementById(id);if(!c)return;const pend=id==="rutCard"&&!c.classList.contains("done");c.classList.toggle("f20o",pend||!!A[id]);c.classList.toggle("rutFija",pend);if(id==="rutCard"&&!c.classList.contains("done"))f20Rut(c);if(id==="rutCard"&&c.classList.contains("done")){const w=!!A[id];if(rutOpen!==w){rutOpen=w;try{renderTasks()}catch(e){}}}if(id==="rutCard"){let v=c.querySelector(":scope>.vm6");if(!v){v=document.createElement("div");v.className="vm6 f20k";c.appendChild(v)}else if(v!==c.lastElementChild)c.appendChild(v);const tx=pend?"":A[id]?"Ver menos ⌃":(c.classList.contains("done")?"Ver mi rutina ⌄":"Ver lo que me falta ⌄");v.hidden=pend;if(v.textContent!==tx)v.textContent=tx}
   const h=F20_HD[id]?c.querySelector(":scope>"+F20_HD[id]):c.firstElementChild;if(!h)return;h.classList.add("f20k");if(!h.querySelector(".f20v")){const t=h.querySelector("h3,b,h2,.npT,.lb6")||h;const v=document.createElement("span");v.className="f20v";v.textContent="▾";t.appendChild(v)}})}
-document.addEventListener("click",e=>{if(!document.body.classList.contains("f20"))return;const c=e.target.closest(F20_ID.map(x=>"#"+x).join(","));if(!c||!c.closest("#v-inicio"))return;const ab=c.classList.contains("f20o"),h=e.target.closest(".f20k");if(ab&&!h)return;if(e.target.closest("a,button,input,select,textarea,[data-k]")&&!e.target.closest(".f20v")&&(ab||h))return;e.preventDefault();e.stopPropagation();const A=f20Ab();if(ab)delete A[c.id];else A[c.id]=1;LS.set("f20:"+(store.uid||""),JSON.stringify(A));f20Pinta()},true);
+document.addEventListener("click",e=>{if(!document.body.classList.contains("f20"))return;const c=e.target.closest(F20_ID.map(x=>"#"+x).join(","));if(!c||!c.closest("#v-inicio"))return;if(c.id==="rutCard"&&!c.classList.contains("done"))return;const ab=c.classList.contains("f20o"),h=e.target.closest(".f20k");if(ab&&!h)return;if(e.target.closest("a,button,input,select,textarea,[data-k]")&&!e.target.closest(".f20v")&&(ab||h))return;e.preventDefault();e.stopPropagation();const A=f20Ab();if(ab)delete A[c.id];else A[c.id]=1;LS.set("f20:"+(store.uid||""),JSON.stringify(A));f20Pinta()},true);
 setInterval(()=>{try{if(document.visibilityState==="visible")f20Pinta()}catch(e){}},2500);
 // 19 nov (Edwin): arreglos de hábitos, Spotify y graduación. PRIMERO solo admin + cuenta de prueba; para todos: FX19_TODOS=true y publicar.
 const FX19_TODOS=true,fx19=()=>{try{return FX19_TODOS||isAdmin||yoPrueba()}catch(e){return false}};
@@ -4274,9 +4283,38 @@ const ACC3_SVG={plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-
   party:'<path d="M5.8 11.3 2 22l10.7-3.8M4 3h.01M22 8h.01M15 2h.01M22 20h.01M22 2l-2.2.8a2.9 2.9 0 0 0-1.9 3.2c.1.9-.6 1.6-1.4 1.6h-.4c-.9 0-1.6.7-1.6 1.6v.4"/><path d="M11 13c1.9 1.9 2.8 4.1 2 4.9s-3-.1-4.9-2-2.8-4.1-2-4.9 3 .1 4.9 2z"/>'};
 const acc3Ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ACC3_SVG[k]||""}</svg>`;
 // 29 nov (Edwin): ✍️ Inscribir a alguien = mandar el link de registro de inCruises (profile.ref) por WhatsApp, a un contacto del CRM o directo (elige el chat en WhatsApp).
-function insMsg(n,tu,ref){const f=String(n||"").trim().split(/\s+/)[0]||"";const h=f?`¡Excelente decisión, ${f}! 🙌`:"¡Excelente decisión! 🙌";
-  return tu?`${h}\n\nAquí está tu link para registrarte:\n${ref}\n\n1️⃣ Abre el link\n2️⃣ Regístrate con tu correo y WhatsApp\n3️⃣ Elige tu paquete\n4️⃣ Avísame cuando termines para darte la bienvenida 🎉`
-   :`${h}\n\nAquí está su link para registrarse:\n${ref}\n\n1️⃣ Abra el link\n2️⃣ Regístrese con su correo y WhatsApp\n3️⃣ Elija su paquete\n4️⃣ Avíseme cuando termine para darle la bienvenida 🎉`}
+function insMsg(n,tu,ref){const f=String(n||"").trim().split(/\s+/)[0]||"";let bv="Bienvenido/a";try{if(f)bv=genF(f)?"Bienvenida":"Bienvenido"}catch(e){}
+  const h=f?`¡${f}, qué alegría! 🎉 ${bv} a esta nueva aventura 🚢`:"¡Qué alegría! 🎉 Le doy la bienvenida a esta nueva aventura 🚢";
+  return tu?`${h.replace("Le doy","Te doy")}\n\nAquí está tu link personal 👇\n${ref}\n\nCuando lo abras, arriba debe salir mi foto 😊 Así sabes que entras conmigo.\n\nAl terminar, mándame una captura 📸 y te doy la bienvenida al equipo 🙌`
+   :`${h}\n\nAquí está su link personal 👇\n${ref}\n\nCuando lo abra, arriba debe salir mi foto 😊 Así sabe que entra conmigo.\n\nAl terminar, mándeme una captura 📸 y le doy la bienvenida al equipo 🙌`}
+// 29 nov (Edwin): tarjeta «Su invitación personal» 1080×1080 con foto, nombre y rango del socio + guía del formulario en inglés.
+async function insCanvas(){await rgFonts();const W=1080,H=1080,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
+  let gr=g.createLinearGradient(0,0,W,H);gr.addColorStop(0,"#E8F7FD");gr.addColorStop(.45,"#F7FBFE");gr.addColorStop(1,"#FFF6EC");g.fillStyle=gr;g.fillRect(0,0,W,H);
+  const bl=(x,y,r,c)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,c.replace(/[\d.]+\)$/,"0)"));g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};bl(990,90,260,"rgba(42,193,241,.35)");bl(90,1000,240,"rgba(245,158,11,.22)");
+  const nm=(()=>{const r=(miRegistro().nombre||miNombreFull()||"");try{return nv(r)}catch(e){return r}})(),foto=(()=>{try{return miFotoUrl()}catch(e){return ""}})();
+  let rg="Action Leaders";try{const ix=miRangoIdx();if(ix>=1&&RANGOS[ix])rg="★ "+RANGOS[ix].n}catch(e){}
+  // foto con aro
+  const cx=139,cy=142,r=62;{const a=g.createLinearGradient(cx-r,cy-r,cx+r,cy+r);a.addColorStop(0,"#2AC1F1");a.addColorStop(1,"#0A7DAD");g.save();g.shadowColor="rgba(10,125,173,.3)";g.shadowBlur=30;g.shadowOffsetY=12;g.fillStyle=a;g.beginPath();g.arc(cx,cy,r+8,0,7);g.fill();g.restore();g.fillStyle="#fff";g.beginPath();g.arc(cx,cy,r+3,0,7);g.fill()}
+  await circFoto(g,foto,cx,cy,r,1,()=>{g.fillStyle="#dfe9f1";g.beginPath();g.arc(cx,cy,r,0,7);g.fill();g.fillStyle="#0A7DAD";g.font="600 46px RgP, Poppins, sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(initials(nm),cx,cy+2)});
+  g.textAlign="left";g.textBaseline="alphabetic";g.fillStyle="#4b6378";g.font="600 30px RgF, Figtree, sans-serif";g.fillText("Su invitación personal de",232,108);
+  let fs=64;const N=String(nm).toUpperCase();while(fs>34){g.font=`700 ${fs}px RgB, 'Barlow Condensed', sans-serif`;if(g.measureText(N).width<=780)break;fs-=2}g.fillStyle="#0b2a40";g.fillText(N,232,108+fs*.95);
+  {g.font="800 22px RgF, Figtree, sans-serif";const tw=g.measureText(rg).width+32,ty=108+fs*.95+18;g.save();g.shadowColor="rgba(10,60,100,.12)";g.shadowBlur=10;g.fillStyle="#fff";g.beginPath();g.roundRect(232,ty,tw,40,20);g.fill();g.restore();g.fillStyle="#0A7DAD";g.fillText(rg,248,ty+28)}
+  // tarjeta blanca
+  const X=64,Y=250,CW=952,CH=676;g.save();g.shadowColor="rgba(10,50,90,.12)";g.shadowBlur=40;g.shadowOffsetY=18;g.fillStyle="#fff";g.beginPath();g.roundRect(X,Y,CW,CH,34);g.fill();g.restore();
+  g.fillStyle="#EAF8EF";g.beginPath();g.roundRect(X+38,Y+34,CW-76,120,22);g.fill();g.fillStyle="#166534";g.font="700 31px RgF, Figtree, sans-serif";g.fillText("✅  Al abrir el link debe salir mi foto",X+66,Y+84);g.fillText("      y mi nombre arriba del formulario",X+66,Y+126);
+  g.fillStyle="#94a3b3";g.font="900 25px RgF, Figtree, sans-serif";if(g.letterSpacing!==undefined)g.letterSpacing="4px";g.fillText("EL FORMULARIO ESTÁ EN INGLÉS",X+38,Y+206);if(g.letterSpacing!==undefined)g.letterSpacing="0px";
+  const chips=[["First / Last Name","nombre y apellido"],["Email","su correo (2 veces)"],["Password","8+ letras y números"],["Phone","su WhatsApp"],["Gender","género"]];
+  let x=X+38,y=Y+232;const maxX=X+CW-38;g.font="31px RgF, Figtree, sans-serif";
+  for(const [a,b] of chips){g.font="800 31px RgF, Figtree, sans-serif";const wa=g.measureText(a).width;g.font="500 31px RgF, Figtree, sans-serif";const wb=g.measureText(" · "+b).width,w=wa+wb+48;if(x+w>maxX){x=X+38;y+=86}
+    g.fillStyle="#F1F6FA";g.beginPath();g.roundRect(x,y,w,72,18);g.fill();g.fillStyle="#0b2a40";g.font="800 31px RgF, Figtree, sans-serif";g.fillText(a,x+24,y+47);g.fillStyle="#4b6378";g.font="500 31px RgF, Figtree, sans-serif";g.fillText(" · "+b,x+24+wa,y+47);x+=w+14}
+  y+=104;g.strokeStyle="#E3EAF1";g.lineWidth=2;g.setLineDash([8,8]);g.beginPath();g.moveTo(X+38,y);g.lineTo(maxX,y);g.stroke();g.setLineDash([]);
+  y+=60;g.font="500 31px RgF, Figtree, sans-serif";g.fillStyle="#4b6378";let t1="☑️ Marque ",xx=X+38;g.fillText(t1,xx,y);xx+=g.measureText(t1).width;g.font="800 31px RgF, Figtree, sans-serif";g.fillStyle="#0b2a40";const t2="«No soy un robot»";g.fillText(t2,xx,y);xx+=g.measureText(t2).width;g.font="500 31px RgF, Figtree, sans-serif";g.fillStyle="#4b6378";g.fillText(" y toque ",xx,y);xx+=g.measureText(" y toque ").width;
+  g.font="800 31px RgF, Figtree, sans-serif";const sw=g.measureText("Sign up").width+28;g.fillStyle="#0A7DAD";g.beginPath();g.roundRect(xx,y-34,sw,46,12);g.fill();g.fillStyle="#fff";g.fillText("Sign up",xx+14,y);
+  // pie
+  {const bw=400,by=962;const a=g.createLinearGradient(64,0,64+bw,0);a.addColorStop(0,"#F59E0B");a.addColorStop(1,"#EA580C");g.save();g.shadowColor="rgba(234,88,12,.3)";g.shadowBlur=24;g.shadowOffsetY=10;g.fillStyle=a;g.beginPath();g.roundRect(64,by,bw,76,38);g.fill();g.restore();g.fillStyle="#fff";g.font="800 30px RgF, Figtree, sans-serif";g.fillText("🚢 ¡Nos vemos a bordo!",96,by+49)}
+  try{const lg=await new Promise((ok,no)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=no;im.src="media/logo-al-osc.png"});const lw=300,lh=lw*lg.height/lg.width;g.drawImage(lg,W-64-lw,1000-lh/2,lw,lh)}catch(e){}
+  return cv}
+window.__insCanvas=insCanvas;
 function insAbrir(pre){let tab=pre?"crm":(LS.get("insTab")||"crm"),c=pre||null,tu=c?!!c.tu:false,edit=false;
   const nrm=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
   openSheet(`<h2 style="margin:0">✍️ Inscribir a alguien</h2><p class="small muted" style="margin:2px 0 0">Mándele su link de registro de inCruises por WhatsApp.</p>
@@ -4286,7 +4324,9 @@ function insAbrir(pre){let tab=pre?"crm":(LS.get("insTab")||"crm"),c=pre||null,t
    <div id="inDir"><input class="inp" id="inN" placeholder="Nombre (opcional)" autocomplete="off"><p class="small muted" style="margin:6px 2px 0">Al enviar, WhatsApp se abre para que usted busque el chat.</p></div>
    <div class="inTb" id="inTu"><button type="button" data-u="0">Usted</button><button type="button" data-u="1">Tú</button></div>
    <textarea class="inp" id="inM" rows="10" style="font-size:14px;line-height:1.45"></textarea>
-   <button class="btn" id="inW" style="width:100%;background:#16A34A;color:#fff">💬 Enviar por WhatsApp</button>
+   <button class="btn" id="inW" style="width:100%;background:#16A34A;color:#fff">💬 Enviar mensaje</button>
+   <button class="btn" id="inI" style="width:100%">🖼️ Enviar con la tarjeta</button>
+   <p class="small muted" style="margin:-4px 2px 0;text-align:center">Con la tarjeta, WhatsApp le pide elegir el chat.</p>
    <button class="btn ghost" id="inC" style="width:100%">📋 Copiar mensaje</button>`,()=>{
    const ref=()=>String(profile.ref||"").trim();
    const pRef=()=>{const b=$("#inRefB");if(ref()){b.innerHTML="";return}
@@ -4311,9 +4351,18 @@ function insAbrir(pre){let tab=pre?"crm":(LS.get("insTab")||"crm"),c=pre||null,t
      if(tab==="crm"&&c){const x=c;setTimeout(async()=>{try{if(!!x.tu!==tu){if(tu)x.tu=1;else delete x.tu}
        x.seg=(x.seg||[]).concat([{t:Date.now(),k:"ins",n:"Le envié el link de registro"}]).slice(-SG_MAX);nextBump(x);x.updated=Date.now();
        const ok=await stAvanza(x,"Por cerrar","Le envió el link de registro");if(!ok){await store.saveContact(Object.assign({},x));renderCRM()}}catch(e){}},50);closeSheet()}};
+   const log=()=>{if(tab==="crm"&&c){const x=c;setTimeout(async()=>{try{if(!!x.tu!==tu){if(tu)x.tu=1;else delete x.tu}
+       x.seg=(x.seg||[]).concat([{t:Date.now(),k:"ins",n:"Le envié el link de registro (con tarjeta)"}]).slice(-SG_MAX);nextBump(x);x.updated=Date.now();
+       const ok=await stAvanza(x,"Por cerrar","Le envió el link de registro");if(!ok){await store.saveContact(Object.assign({},x));renderCRM()}}catch(e){}},50)}};
+   let blob=null;insCanvas().then(cv=>cv.toBlob(b=>{blob=b},"image/jpeg",.9)).catch(()=>{});
+   $("#inI").onclick=()=>{if(!ref()){toast("Primero guarde su link de inCruises");return}if(tab==="crm"&&!c){toast("Elija a la persona de su CRM o use «Enviar directo»");return}
+     if(!blob){toast("Un momento, preparando su tarjeta…");return}const t=$("#inM").value,f=new File([blob],"mi-invitacion.jpg",{type:"image/jpeg"});
+     if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:t}).then(()=>{log();closeSheet()}).catch(e=>{if(e&&e.name!=="AbortError")toast("No se pudo compartir")});return}
+     try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="mi-invitacion.jpg";document.body.appendChild(a);a.click();a.remove()}catch(e){}
+     const n=tab==="crm"?waNum(c.phone,c.cc):"",u="https://wa.me/"+n+"?text="+encodeURIComponent(t);toast("📥 Tarjeta descargada · adjúntela en el chat");setTimeout(()=>{if(n)waIr(u);else{const w=window.open(u,"_blank");if(w)w.opener=null}},400);log();closeSheet()};
    pRef();pTab();pTu();pSel();msg(1)})}
 function renderAcc3(){const c=$("#acc3");if(!c)return;const on=acc3On();document.body.classList.toggle("acc3",on);c.hidden=!on;if(!on)return;
-  const sv=salaOk(),A=[sv?["sala","plane","Presentación virtual","a1"]:["hist","story","Historia del día","a5"],["pres","mic","Dar presentación","a3"],["ins","firma","Inscribir a alguien","a2"],["bien","party","Bienvenida socio nuevo","a6"],["dest","globe","Mi página","a7"]];
+  const sv=salaOk(),A=[["dest","globe","Mi página","a7"],sv?["sala","plane","Presentación virtual","a1"]:["hist","story","Historia del día","a5"],["pres","mic","Dar presentación","a3"],["ins","firma","Inscribir a alguien","a2"],["bien","party","Bienvenida socio nuevo","a6"]];
   c.innerHTML=`<div class="acc3H"><h3 class="h6">ACCESOS DIRECTOS</h3><button type="button" id="acc3Mas">Más ›</button></div><div class="acc3G">${A.map(([k,i,t,cl])=>`<button type="button" data-a3="${k}"><span class="${cl}">${acc3Ic(i)}${k==="ins"&&TODAY<"2026-12-13"?'<em class="a3New">NUEVO</em>':""}</span>${t}</button>`).join("")}</div>`;
   c.querySelectorAll("[data-a3]").forEach(b=>b.onclick=()=>{const k=b.dataset.a3;if(k==="sala")salaMenu();else if(k==="hist")abrirHist();else if(k==="pres")presElegir();else if(k==="ins")insAbrir();else if(k==="dl"){const u=irPresUrl();if(!u){toast("La presentación del mes todavía no está cargada");return}const w=window.open(u,"_blank");if(w)w.opener=null}else if(k==="bien")abrirBienvenida();else if(k==="dest")destCompartir()});
   $("#acc3Mas").onclick=()=>cajaAbrir();try{avBox3()}catch(e){}}
@@ -12789,7 +12838,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261129120104";var busy=false,pend=null;
+(function(){var V="20261129122534";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
