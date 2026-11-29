@@ -88,17 +88,18 @@ export function clSrv(team, C, users, ms = Date.now()) {
   const esDe = (m, s) => m.ns.some(n => ig(n, s)), MUid = new Map(M.filter(m => m.u).map(m => [m.u, m]));
   const memAt = (m, t) => { const ym = new Date(t).toISOString().slice(0, 7); if (m.l.auto !== ym) return true; const ini = Date.parse(ym + "-01T00:00:00Z");
     return ACT.reduce((a, x) => { const tx = Date.parse(x.fecha); return tx >= ini && tx < t && esDe(m, x.patrocinador) ? a + PKV[x.paquete] : a; }, 0) >= lim; };
+  // 29 nov (Edwin): solo cuentan compromisos de quienes YA estaban en el Sistema al lanzar el reto; al subir por la línea se salta a los no comprometidos.
+  const NO = new Set(M.filter(m => m.u && !memAt(m, d)).map(m => m.u)); for (let i = L.length - 1; i >= 0; i--) if (NO.has(L[i].uid)) { S.delete(L[i].uid); L.splice(i, 1); }
   for (const a of ACT) {
     const t = Date.parse(a.fecha); if (!(t >= d && t < h)) continue; const v = PKV[a.paquete], s = a.patrocinador, id = String(a.id || a.socio || t);
     // 27 nov (Edwin): excepción config.cierreLz.eq {idActivación: "Nombre del líder"} → cuenta al equipo de ese líder.
     const ex = (c.eq || {})[id]; if (ex) { const mE = M.find(z => esDe(z, ex)); if (mE) { const z = L.find(y => y.uid === mE.k); E[mE.k] = (E[mE.k] || 0) + v; act[id] = { u: mE.k, un: z ? z.n : mE.l.nombre, k: "e", v, sp: s }; continue; } }
     const pu = usrPat(a, users), pU = pu.length === 1 ? pu[0] : null, ld = (pU && L.find(z => z.uid === pU.uid)) || L.find(z => z.ns.some(n => ig(n, s)));
     if (ld) { P[ld.uid] = (P[ld.uid] || 0) + v; act[id] = { u: ld.uid, un: ld.n, k: "p", v }; continue; }
-    const m = (pU && M.find(z => z.u === pU.uid)) || M.find(z => esDe(z, s)); if (m && memAt(m, t)) { P[m.k] = (P[m.k] || 0) + v; act[id] = { u: m.k, un: m.l.nombre, k: "p", v, sc: 1 }; continue; }
+    const m = (pU && M.find(z => z.u === pU.uid)) || M.find(z => esDe(z, s)); if (m && memAt(m, d)) { P[m.k] = (P[m.k] || 0) + v; act[id] = { u: m.k, un: m.l.nombre, k: "p", v, sc: 1 }; continue; }
     const f = pU ? [pU] : (users || []).filter(u => u.registro && ig(u.registro.nombre, s)); let ok = false;
     if (f.length === 1) for (const u of f[0].registro.linea || []) {
       if (S.has(u)) { const z = L.find(y => y.uid === u); E[u] = (E[u] || 0) + v; act[id] = { u, un: z ? z.n : "", k: "e", v, sp: s }; ok = true; break; }
-      const mm = MUid.get(u); if (mm && memAt(mm, t)) { E[u] = (E[u] || 0) + v; act[id] = { u, un: mm.l.nombre, k: "e", v, sp: s, sc: 1 }; ok = true; break; }
     }
     if (!ok) act[id] = { u: null, un: "", k: "g", v, sp: s };
   }
