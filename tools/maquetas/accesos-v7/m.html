@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Fig;src:url(../../../media/fonts/Figtree-VF.ttf)}
+@font-face{font-family:Bar;src:url(../../../media/fonts/BarlowCondensed-Bold.ttf)}
+body{margin:0;background:#F3F6F9;font-family:Fig,sans-serif;color:#2B2A2D;width:430px;padding:18px 16px 30px;box-sizing:border-box}
+h1{font-size:15px;margin:4px 4px 14px;font-weight:800}
+.op{font-size:11.5px;font-weight:800;letter-spacing:.12em;color:#0A7DAD;margin:22px 6px 8px}
+.ds{font-size:12.5px;color:#6b7684;margin:0 6px 10px;line-height:1.35}
+.card{background:#fff;border-radius:20px;padding:14px 8px 16px;box-shadow:0 0 0 1px #E3E8EE,0 8px 22px rgba(10,40,70,.07)}
+.hd{display:flex;justify-content:space-between;margin:0 8px 12px;font-size:11.5px;font-weight:800;letter-spacing:.12em;color:#6b7684}.hd b{color:#0A7DAD;letter-spacing:0;font-size:13.5px}
+.g{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.g div{display:flex;flex-direction:column;align-items:center;gap:7px;font-size:11px;font-weight:700;text-align:center;line-height:1.2;position:relative}
+.g span{width:52px;height:52px;display:grid;place-items:center;position:relative}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.new{position:absolute;top:-6px;right:-8px;background:#EF4444;color:#fff;font-size:8.5px;font-weight:900;padding:2px 5px;border-radius:99px;letter-spacing:.05em;box-shadow:0 0 0 2px #fff}
+/* A: tinte de color */
+.A span{border-radius:16px;background:color-mix(in srgb,var(--c) 13%,#fff);color:var(--c);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 22%,transparent)}
+/* B: duotono */
+.B span{border-radius:16px;background:#fff;box-shadow:0 0 0 1px #E3E8EE;color:#14304a}
+.B span i{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--c);opacity:.28;right:9px;bottom:9px}
+.B span svg{position:relative;stroke:#14304a}
+.B span svg .k{stroke:var(--c);stroke-width:2.3}
+/* C: círculo con degradado */
+.C span{border-radius:50%;background:linear-gradient(145deg,color-mix(in srgb,var(--c) 18%,#fff),#fff 70%);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c) 45%,transparent),0 6px 14px color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}
+.C .hot span{animation:lat 2.4s ease-in-out infinite}
+@keyframes lat{0%,100%{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c) 45%,transparent),0 6px 14px color-mix(in srgb,var(--c) 22%,transparent)}50%{box-shadow:0 0 0 5px color-mix(in srgb,var(--c) 18%,transparent),0 6px 14px color-mix(in srgb,var(--c) 30%,transparent)}}
+.hoy{background:#fff;border-radius:20px;box-shadow:0 0 0 1px #E3E8EE;margin-top:18px;padding:16px}
+.hoy h2{font-size:17px;margin:0 0 4px}.hoy p{font-size:12.5px;color:#6b7684;margin:0 0 12px}
+.tb{display:flex;gap:6px;background:#F1F4F8;border-radius:12px;padding:4px;margin-bottom:12px}.tb b{flex:1;text-align:center;font-size:12.5px;padding:8px;border-radius:9px;color:#6b7684}.tb b.on{background:#fff;color:#2B2A2D;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.msg{background:#F7FAFC;border:1px solid #E3E8EE;border-radius:12px;padding:11px;font-size:12.5px;line-height:1.45;white-space:pre-line}
+.btn{margin-top:12px;background:#16A34A;color:#fff;text-align:center;font-weight:800;padding:13px;border-radius:13px;font-size:14px}
+.btn2{margin-top:8px;text-align:center;font-weight:800;padding:11px;border-radius:13px;font-size:13.5px;box-shadow:inset 0 0 0 1px #E3E8EE}
+</style></head><body>
+<h1>Accesos directos · 3 propuestas</h1>
+<script>
+const I={
+sala:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+mic:'<rect x="9" y="2" width="6" height="12" rx="3"/><path class="k" d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5M8 22h8"/>',
+firma:'<path d="M14 4l6 6L9 21H3v-6z"/><path class="k" d="M12.5 5.5l6 6"/><path class="k" d="M15 21h6"/>',
+party:'<path d="M5.8 11.3 2 22l10.7-3.8"/><path d="M4 3h.01M22 8h.01M15 2h.01M22 20h.01"/><path class="k" d="M22 2 19.6 4.4c-.4.4-.9.6-1.4.6h-.4a2 2 0 0 0-2 2v.4c0 .5-.2 1-.6 1.4L13 11"/><path d="m8.6 9.4 6 6"/>',
+globe:'<circle cx="12" cy="12" r="10"/><path class="k" d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20 15 15 0 0 1 0-20"/>'};
+const A=[["sala","Presentación virtual","#0A7DAD"],["mic","Dar presentación","#EA580C"],["firma","Inscribir a alguien","#16A34A",1],["party","Bienvenida socio nuevo","#7C3AED"],["globe","Mi página","#DB2777"]];
+const row=(cl)=>`<div class="card ${cl}"><div class="hd">ACCESOS DIRECTOS<b>Más ›</b></div><div class="g">${A.map(([k,t,c,n])=>`<div class="${n?'hot':''}" style="--c:${c}"><span>${cl==='B'?'<i></i>':''}<svg viewBox="0 0 24 24">${I[k]}</svg>${n?'<em class="new">NUEVO</em>':''}</span>${t}</div>`).join('')}</div></div>`;
+document.write(`
+<div class="op">A · TINTE DE COLOR</div><div class="ds">Cada acceso con su color suave y el ícono del mismo color. Limpio y alegre.</div>${row('A')}
+<div class="op">B · DUOTONO</div><div class="ds">Ícono azul marino con un detalle de color y una burbuja de fondo. El más "pro".</div>${row('B')}
+<div class="op">C · CÍRCULO CON BRILLO</div><div class="ds">Círculos con degradado y sombra de color. El nuevo late suave para que lo vean.</div>${row('C')}
+<div class="op">AL TOCAR «INSCRIBIR A ALGUIEN»</div>
+<div class="hoy"><h2>✍️ Inscribir a alguien</h2><p>Mándele su link de registro de inCruises por WhatsApp.</p>
+<div class="tb"><b class="on">👥 De mi CRM</b><b>💬 Enviar directo</b></div>
+<div class="tb" style="margin-top:-4px"><b class="on">Usted</b><b>Tú</b></div>
+<div class="msg">¡Excelente decisión, María! 🙌
+
+Aquí está su link para registrarse:
+https://incruises.com/…
+
+1️⃣ Abra el link
+2️⃣ Regístrese con su correo y WhatsApp
+3️⃣ Elija su paquete
+4️⃣ Avíseme cuando termine para darle la bienvenida 🎉</div>
+<div class="btn">💬 Enviar por WhatsApp</div><div class="btn2">📋 Copiar mensaje</div></div>`);
+</script></body></html>

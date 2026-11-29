@@ -2336,6 +2336,14 @@ body.tjWait #compStrip::before,body.tjWait #clStrip::before,body.mWait #irCard::
 .l-app button{margin-top:4px;background:none;border:1px solid rgba(255,255,255,.5);color:#fff;border-radius:12px;padding:9px 14px;font-weight:700;font-size:14px}
 @media (prefers-reduced-motion:reduce){.lm .rv{opacity:1;transform:none;transition:none}}
 
+
+/* 29 nov · Accesos directos opción A (tinte de color) + Inscribir a alguien */
+html body.acc3 #acc3 .acc3G button>span{background:color-mix(in srgb,var(--c) 13%,var(--surface))!important;color:var(--c)!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 24%,transparent)!important;border:0!important;border-radius:16px!important;position:relative}
+#acc3 .acc3G [data-a3="sala"]>span{--c:#0A7DAD}#acc3 .acc3G button>span{--c:var(--brand)}#acc3 .acc3G [data-a3="hist"]>span{--c:#DB2777}#acc3 .acc3G [data-a3="pres"]>span{--c:#EA580C}#acc3 .acc3G [data-a3="ins"]>span{--c:#16A34A}#acc3 .acc3G [data-a3="bien"]>span{--c:#7C3AED}#acc3 .acc3G [data-a3="dest"]>span{--c:#DB2777}#acc3 .acc3G [data-a3="dl"]>span{--c:#0E7490}
+.a3New{position:absolute;top:-7px;right:-9px;background:#EF4444;color:#fff;font-style:normal;font-size:8.5px;font-weight:900;padding:2px 5px;border-radius:99px;letter-spacing:.05em;box-shadow:0 0 0 2px var(--surface)}
+.inTb{display:flex;gap:4px;background:var(--surface-2);border-radius:12px;padding:4px}.inTb button{flex:1;border:0;background:none;font:inherit;font-weight:800;font-size:13px;padding:9px;border-radius:9px;color:var(--muted);cursor:pointer}.inTb button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.inChip{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--line)}.inChip small{color:var(--muted)}.inChip button{margin-left:auto;border:0;background:none;color:var(--brand);font:inherit;font-weight:800;cursor:pointer}
+.inRef{display:flex;flex-direction:column;gap:8px;padding:12px;border-radius:12px;background:color-mix(in srgb,#F59E0B 12%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,#F59E0B 35%,transparent)}
 </style>
 <div class="l-hero">
 <div class="l-bg"></div><div class="l-orb o1"></div><div class="l-orb o2"></div>
@@ -4262,12 +4270,52 @@ const ACC3_SVG={plane:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-
   story:'<rect x="5" y="2" width="14" height="20" rx="3"/><circle cx="12" cy="10" r="3"/><path d="M8.5 17h7"/>',
   dl:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M12 18v-6M9 15l3 3 3-3"/>',
   globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>',
+  firma:'<path d="M14 4l6 6L9 21H3v-6z"/><path d="M12.5 5.5l6 6M15 21h6"/>',
   party:'<path d="M5.8 11.3 2 22l10.7-3.8M4 3h.01M22 8h.01M15 2h.01M22 20h.01M22 2l-2.2.8a2.9 2.9 0 0 0-1.9 3.2c.1.9-.6 1.6-1.4 1.6h-.4c-.9 0-1.6.7-1.6 1.6v.4"/><path d="M11 13c1.9 1.9 2.8 4.1 2 4.9s-3-.1-4.9-2-2.8-4.1-2-4.9 3 .1 4.9 2z"/>'};
 const acc3Ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ACC3_SVG[k]||""}</svg>`;
+// 29 nov (Edwin): ✍️ Inscribir a alguien = mandar el link de registro de inCruises (profile.ref) por WhatsApp, a un contacto del CRM o directo (elige el chat en WhatsApp).
+function insMsg(n,tu,ref){const f=String(n||"").trim().split(/\s+/)[0]||"";const h=f?`¡Excelente decisión, ${f}! 🙌`:"¡Excelente decisión! 🙌";
+  return tu?`${h}\n\nAquí está tu link para registrarte:\n${ref}\n\n1️⃣ Abre el link\n2️⃣ Regístrate con tu correo y WhatsApp\n3️⃣ Elige tu paquete\n4️⃣ Avísame cuando termines para darte la bienvenida 🎉`
+   :`${h}\n\nAquí está su link para registrarse:\n${ref}\n\n1️⃣ Abra el link\n2️⃣ Regístrese con su correo y WhatsApp\n3️⃣ Elija su paquete\n4️⃣ Avíseme cuando termine para darle la bienvenida 🎉`}
+function insAbrir(pre){let tab=pre?"crm":(LS.get("insTab")||"crm"),c=pre||null,tu=c?!!c.tu:false,edit=false;
+  const nrm=t=>String(t||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+  openSheet(`<h2 style="margin:0">✍️ Inscribir a alguien</h2><p class="small muted" style="margin:2px 0 0">Mándele su link de registro de inCruises por WhatsApp.</p>
+   <div id="inRefB"></div>
+   <div class="inTb" id="inT"><button type="button" data-t="crm">👥 De mi CRM</button><button type="button" data-t="dir">💬 Enviar directo</button></div>
+   <div id="inCrm"><div id="inSel"></div><input class="inp" id="inQ" placeholder="🔎 Buscar en mi CRM…" autocomplete="off"><div id="inQL" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div></div>
+   <div id="inDir"><input class="inp" id="inN" placeholder="Nombre (opcional)" autocomplete="off"><p class="small muted" style="margin:6px 2px 0">Al enviar, WhatsApp se abre para que usted busque el chat.</p></div>
+   <div class="inTb" id="inTu"><button type="button" data-u="0">Usted</button><button type="button" data-u="1">Tú</button></div>
+   <textarea class="inp" id="inM" rows="10" style="font-size:14px;line-height:1.45"></textarea>
+   <button class="btn" id="inW" style="width:100%;background:#16A34A;color:#fff">💬 Enviar por WhatsApp</button>
+   <button class="btn ghost" id="inC" style="width:100%">📋 Copiar mensaje</button>`,()=>{
+   const ref=()=>String(profile.ref||"").trim();
+   const pRef=()=>{const b=$("#inRefB");if(ref()){b.innerHTML="";return}
+     b.innerHTML=`<div class="inRef"><b>Primero pegue su link de registro de inCruises</b><input class="inp" id="inRefI" type="url" placeholder="https://..."><button class="btn" id="inRefG" style="width:100%">Guardar mi link</button></div>`;
+     $("#inRefG").onclick=()=>{const v=$("#inRefI").value.trim();if(!/^https?:\/\//i.test(v)){toast("Pegue el link completo (empieza con https://)");return}profile.ref=v;store.set("perfil",profile);try{renderRef()}catch(e){}toast("Link guardado ✅");pRef();msg(1)}};
+   const nom=()=>tab==="crm"?(c?c.name:""):$("#inN").value;
+   const msg=(f)=>{if(edit&&!f)return;edit=false;$("#inM").value=insMsg(nom(),tu,ref()||"[su link de inCruises]")};
+   const pTab=()=>{LS.set("insTab",tab);$("#inT").querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.t===tab)));$("#inCrm").hidden=tab!=="crm";$("#inDir").hidden=tab!=="dir";msg(1)};
+   const pTu=()=>$("#inTu").querySelectorAll("[data-u]").forEach(b=>b.setAttribute("aria-pressed",String((b.dataset.u==="1")===tu)));
+   const pSel=()=>{$("#inSel").innerHTML=c?`<div class="inChip">👤 <b>${esc(c.name)}</b><small>${esc(c.stage||"Nuevo")}</small><button type="button" id="inX">Cambiar</button></div>`:"";$("#inQ").hidden=!!c;$("#inQL").hidden=!!c;
+     if(c)$("#inX").onclick=()=>{c=null;$("#inQ").value="";$("#inQL").innerHTML="";pSel();msg(1);$("#inQ").focus()}};
+   $("#inT").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;tab=b.dataset.t;pTab()};
+   $("#inTu").onclick=e=>{const b=e.target.closest("[data-u]");if(!b)return;tu=b.dataset.u==="1";pTu();msg(1)};
+   $("#inM").oninput=()=>{edit=true};$("#inN").oninput=()=>msg();
+   $("#inQ").oninput=()=>{const q=nrm($("#inQ").value.trim());const L=q.length<2?[]:contacts.filter(x=>x.name&&nrm(x.name).includes(q)).slice(0,6);
+     $("#inQL").innerHTML=L.map(x=>`<button type="button" class="btn ghost" data-ic="${esc(x.id)}" style="justify-content:space-between;text-align:left"><span>👤 ${esc(x.name)}</span><small class="muted">${esc(x.stage||"Nuevo")}</small></button>`).join("")+(q.length>=2&&!L.length?'<p class="small muted" style="margin:0">No está en su CRM. Use «💬 Enviar directo».</p>':"")};
+   $("#inQL").onclick=e=>{const b=e.target.closest("[data-ic]");if(!b)return;c=contacts.find(x=>x.id===b.dataset.ic)||null;if(c)tu=!!c.tu;pTu();pSel();msg(1)};
+   $("#inC").onclick=()=>{if(!ref()){toast("Primero guarde su link de inCruises");return}copiarTx($("#inM").value,"Mensaje copiado ✅")};
+   $("#inW").onclick=()=>{if(!ref()){toast("Primero guarde su link de inCruises");return}if(tab==="crm"&&!c){toast("Elija a la persona de su CRM o use «Enviar directo»");return}
+     const t=$("#inM").value,n=tab==="crm"?waNum(c.phone,c.cc):"";const u="https://wa.me/"+n+"?text="+encodeURIComponent(t);
+     if(n)waIr(u);else{const w=window.open(u,"_blank");if(w)w.opener=null;else location.href=u}
+     if(tab==="crm"&&c){const x=c;setTimeout(async()=>{try{if(!!x.tu!==tu){if(tu)x.tu=1;else delete x.tu}
+       x.seg=(x.seg||[]).concat([{t:Date.now(),k:"ins",n:"Le envié el link de registro"}]).slice(-SG_MAX);nextBump(x);x.updated=Date.now();
+       const ok=await stAvanza(x,"Por cerrar","Le envió el link de registro");if(!ok){await store.saveContact(Object.assign({},x));renderCRM()}}catch(e){}},50);closeSheet()}};
+   pRef();pTab();pTu();pSel();msg(1)})}
 function renderAcc3(){const c=$("#acc3");if(!c)return;const on=acc3On();document.body.classList.toggle("acc3",on);c.hidden=!on;if(!on)return;
-  const sv=salaOk(),A=[sv?["sala","plane","Presentación virtual","a1"]:["hist","story","Historia del día","a5"],["pres","mic","Dar presentación","a3"],["dl","dl","Descargar presentación","a2"],["bien","party","Bienvenida socio nuevo","a6"],["dest","globe","Mi página","a7"]];
-  c.innerHTML=`<div class="acc3H"><h3 class="h6">ACCESOS DIRECTOS</h3><button type="button" id="acc3Mas">Más ›</button></div><div class="acc3G">${A.map(([k,i,t,cl])=>`<button type="button" data-a3="${k}"><span class="${cl}">${acc3Ic(i)}</span>${t}</button>`).join("")}</div>`;
-  c.querySelectorAll("[data-a3]").forEach(b=>b.onclick=()=>{const k=b.dataset.a3;if(k==="sala")salaMenu();else if(k==="hist")abrirHist();else if(k==="pres")presElegir();else if(k==="dl"){const u=irPresUrl();if(!u){toast("La presentación del mes todavía no está cargada");return}const w=window.open(u,"_blank");if(w)w.opener=null}else if(k==="bien")abrirBienvenida();else if(k==="dest")destCompartir()});
+  const sv=salaOk(),A=[sv?["sala","plane","Presentación virtual","a1"]:["hist","story","Historia del día","a5"],["pres","mic","Dar presentación","a3"],["ins","firma","Inscribir a alguien","a2"],["bien","party","Bienvenida socio nuevo","a6"],["dest","globe","Mi página","a7"]];
+  c.innerHTML=`<div class="acc3H"><h3 class="h6">ACCESOS DIRECTOS</h3><button type="button" id="acc3Mas">Más ›</button></div><div class="acc3G">${A.map(([k,i,t,cl])=>`<button type="button" data-a3="${k}"><span class="${cl}">${acc3Ic(i)}${k==="ins"&&TODAY<"2026-12-13"?'<em class="a3New">NUEVO</em>':""}</span>${t}</button>`).join("")}</div>`;
+  c.querySelectorAll("[data-a3]").forEach(b=>b.onclick=()=>{const k=b.dataset.a3;if(k==="sala")salaMenu();else if(k==="hist")abrirHist();else if(k==="pres")presElegir();else if(k==="ins")insAbrir();else if(k==="dl"){const u=irPresUrl();if(!u){toast("La presentación del mes todavía no está cargada");return}const w=window.open(u,"_blank");if(w)w.opener=null}else if(k==="bien")abrirBienvenida();else if(k==="dest")destCompartir()});
   $("#acc3Mas").onclick=()=>cajaAbrir();try{avBox3()}catch(e){}}
 // 14 nov (Edwin, SOLO ADMIN): un solo carrusel «HOY»: declaración (si falta), cierre/incentivo, Inicio Rápido, etc. pasan dentro de #avTrack; avanza solo cada 5 s (no si el aviso actual es urgente o si la persona lo tocó hace poco).
 const AV3=["lzCallStrip","trHoy","declStrip","cieStrip","cmpStrip","incStrip","npBan","raStrip","pushStrip","recStrip"]; // 18 nov: #irCard fijo arriba del compromiso
@@ -9123,7 +9171,7 @@ function flHTML(c){const P=flPaso(c),h=flH(c);
 const SG_MAX=150; /* 21 nov (Edwin): historial completo del prospecto (antes 30) */
 const SG_VIA=[["wa","💬 WhatsApp"],["tel","📞 Llamada"],["per","🤝 En persona"],["zoom","📹 Zoom"]];
 const SG_R=[["qui","🚀 Quiere empezar"],["int","👍 Interesado"],["pen","🤔 Lo está pensando"],["din","💸 Tema de dinero"],["tiem","⏰ No tiene tiempo"],["nc","📵 No contestó"],["hab","💬 Hablamos"],["noi","🙅 No le interesa"]];
-const SG_K={sal:"👋 Saludo",resal:"👋 Saludo",inv:"💬 Invitación",rinv:"💬 Invitación",agd:"📅 Cita",pres:"🎤 Presentación",seg:"🔁 Seguimiento",re2:"🔁 Seguimiento",bien:"🎉 Bienvenida",re:"👋 Recontacto",no:"🙏 Cierre",wa:"💬 WhatsApp",nota:"📝 Nota",segy:"✅ Seguimiento",st:"📈 Etapa",int:"🎯 Interés",ma:"🌱 Más adelante",reu:"🤝 Reunión",gc:"📣 Campaña",pva:"✈️ Presentación virtual",pvl:"✈️ Presentación virtual",pvt:"✈️ Presentación virtual",ok:"✅ Seguimiento",pve:"📨 Le envié la presentación virtual",ivj:"🤝 Invitación",ivl:"🚀 Invitación",ivz:"🌎 Invitación"};
+const SG_K={sal:"👋 Saludo",resal:"👋 Saludo",inv:"💬 Invitación",rinv:"💬 Invitación",agd:"📅 Cita",pres:"🎤 Presentación",seg:"🔁 Seguimiento",re2:"🔁 Seguimiento",bien:"🎉 Bienvenida",re:"👋 Recontacto",no:"🙏 Cierre",wa:"💬 WhatsApp",nota:"📝 Nota",segy:"✅ Seguimiento",st:"📈 Etapa",int:"🎯 Interés",ma:"🌱 Más adelante",reu:"🤝 Reunión",gc:"📣 Campaña",pva:"✈️ Presentación virtual",pvl:"✈️ Presentación virtual",pvt:"✈️ Presentación virtual",ok:"✅ Seguimiento",pve:"📨 Le envié la presentación virtual",ivj:"🤝 Invitación",ivl:"🚀 Invitación",ivz:"🌎 Invitación",ins:"✍️ Link de registro"};
 const sgN=c=>(c.seg||[]).filter(x=>x.k==="seg"||x.k==="re2").length;
 const sgFecha=t=>{const d=new Date(t);return DAYS_L[d.getDay()].slice(0,3)+" "+d.getDate()+" "+MONTHS[d.getMonth()].slice(0,3)};
 function sgItem(x){const r=(SG_R.find(z=>z[0]===x.r)||[])[1],v=(SG_VIA.find(z=>z[0]===x.v)||[])[1];let hr="";try{const d=new Date(x.t);hr=" "+d.toLocaleTimeString("es-HN",{hour:"numeric",minute:"2-digit"})}catch(e){}return `<div class="it"><b>${esc(SG_K[x.k]||"📝 Nota")}</b> <em>· ${esc(sgFecha(x.t)+hr)}</em>${v?` · ${esc(v)}`:""}${r?` · ${esc(r)}`:""}${x.n?`<br>"${esc(x.n)}"`:""}${x.p?`<br><em>➡️ Próximo: ${esc(niceDate(x.p))}</em>`:""}</div>`}
@@ -12741,7 +12789,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261129003731";var busy=false,pend=null;
+(function(){var V="20261129120104";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
