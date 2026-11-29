@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
+@font-face{font-family:F;src:url(../../../media/fonts/Figtree-VF.ttf)}
+@font-face{font-family:B;src:url(../../../media/fonts/BricolageGrotesque-Bold.ttf)}
+@font-face{font-family:N;src:url(../../../media/fonts/BarlowCondensed-Bold.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#dfe6ee;font-family:F,sans-serif;color:#2B2A2D;padding:34px;display:flex;gap:28px;align-items:flex-start;width:1000px}
+.cap{font:700 13px F;color:#0A7DAD;letter-spacing:.08em;text-transform:uppercase;margin:0 4px 10px}
+.ph{width:430px;background:#F3F6F9;border-radius:34px;padding:18px 16px 22px;box-shadow:0 20px 50px rgba(10,40,70,.18)}
+.lb{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7b8794;font-weight:800;margin:14px 4px 7px;display:flex;justify-content:space-between}
+.lb a{letter-spacing:0;text-transform:none;color:#0A7DAD}
+/* slide fijo */
+.sl{height:96px;background:#fff;border-radius:16px;box-shadow:0 0 0 1px #e3e9ef;padding:12px 13px;display:flex;align-items:center;gap:12px;margin-bottom:9px;position:relative;overflow:hidden}
+.sl:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
+.sl .ic{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--c) 12%,#fff);display:grid;place-items:center;font-size:21px;flex:none}
+.sl .x{flex:1;min-width:0}.sl .k{font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--c);white-space:nowrap}
+.sl b{display:block;font-size:15px;margin:2px 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sl small{font-size:12.5px;color:#7b8794;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sl .bar{height:5px;background:#eef2f6;border-radius:5px;margin-top:6px;overflow:hidden}.sl .bar i{display:block;height:100%;background:var(--c)}
+.sl .go{background:var(--c);color:#fff;font-weight:800;font-size:12.5px;border-radius:10px;padding:8px 11px;flex:none}
+.sl .go.o{background:#fff;color:var(--c);box-shadow:inset 0 0 0 1.5px var(--c)}
+.note{font-size:12px;color:#7b8794;margin:4px 4px 0;line-height:1.4}
+.seg{display:flex;background:#e9eef3;border-radius:14px;padding:4px;margin-bottom:12px}.seg span{flex:1;text-align:center;padding:8px;font-weight:700;font-size:14px;color:#6b7785;border-radius:11px}.seg span.on{background:#fff;color:#2B2A2D;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.tb{display:flex;justify-content:space-around;border-bottom:1px solid #e3e9ef;margin-bottom:12px}.tb span{padding:8px 4px 9px;font-weight:700;font-size:14px;color:#7b8794}.tb span.on{color:#2B2A2D;border-bottom:2.5px solid #0A7DAD}
+.ln{background:#fff;border-radius:14px;box-shadow:0 0 0 1px #e3e9ef;padding:10px 12px;margin-bottom:8px}
+.ln .t{display:flex;align-items:center;gap:8px;font-size:13px}.ln .t b{font-size:13.5px}.ln .t .r{margin-left:auto;font:15px N;color:#B45309}
+.ln .bar{height:6px;background:#eef2f6;border-radius:5px;margin-top:7px;overflow:hidden}.ln .bar i{display:block;height:100%;border-radius:5px}
+.ln .s{font-size:11.5px;color:#7b8794;margin-top:5px;display:flex;justify-content:space-between}
+.pod{display:flex;align-items:flex-end;gap:8px;background:#fff;border-radius:16px;box-shadow:0 0 0 1px #e3e9ef;padding:14px 10px 10px;margin-top:4px}
+.pod>div{flex:1;text-align:center}.pod .f{width:54px;height:54px;border-radius:50%;margin:0 auto 5px;display:grid;place-items:center;font:17px B;color:#fff;background:#1d3b55;box-shadow:0 0 0 3px var(--r)}
+.pod .w .f{width:66px;height:66px;font-size:20px}
+.pod b{font-size:12.5px;display:block}.pod .p{font:18px N;color:#2B2A2D}.pod .st{height:var(--h);background:linear-gradient(180deg,color-mix(in srgb,var(--r) 30%,#fff),color-mix(in srgb,var(--r) 8%,#fff));border-radius:9px 9px 4px 4px;margin-top:6px;font:22px N;color:var(--r);display:grid;place-items:start center;padding-top:4px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border-top:1px solid #eef2f6}
+.lst{border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px #e3e9ef;margin-top:10px}
+.row .n{width:20px;font:16px N;color:#9aa5b1}.row .a{width:36px;height:36px;border-radius:50%;background:#cbd5e1;display:grid;place-items:center;font:13px B;color:#fff}
+.row .x{flex:1;font-size:14px;font-weight:700}.row .x small{display:block;font-weight:500;color:#7b8794;font-size:11.5px}
+.row .v{font:19px N;text-align:right}.row .v small{display:block;font:600 10px F;color:#9aa5b1}
+.row.me{background:#EAF6FC;box-shadow:inset 3px 0 0 #0A7DAD}
+</style></head><body>
+<div><div class="cap">Carrusel HOY · todos del mismo tamaño</div><div class="ph">
+<div class="lb">① QUÉ TENGO HOY <a>1 de 4</a></div>
+<div class="sl" style="--c:#DC2626"><div class="ic">🚨</div><div class="x"><div class="k">URGENTE · AHORROS</div><b>3 socios se inactivan esta semana</b><small>2 mañana · 1 el miércoles</small></div><span class="go">Ver ›</span></div>
+<div class="sl" style="--c:#EA580C"><div class="ic">🎯</div><div class="x"><div class="k">MI COMPROMISO · ⏳ 1d 05:06</div><b>1,200 / 2,000 pts</b><small>Le faltan 640 para ir al día</small><div class="bar"><i style="width:60%"></i></div></div><span class="go">Presentar</span></div>
+<div class="sl" style="--c:#0A7DAD"><div class="ic">📞</div><div class="x"><div class="k">🔴 EN 45 MIN · 9:15 PM</div><b>Llamada de liderazgo</b><small>Sistema de liderazgo · Zoom</small></div><span class="go">Entrar</span></div>
+<div class="sl" style="--c:#D97706"><div class="ic">🏆</div><div class="x"><div class="k">RANKING DEL MES</div><b>Va #4 · 700 pts</b><small>Le faltan 200 pts para el #3</small></div><span class="go o">Ver ›</span></div>
+<div class="note">Los 4 miden lo mismo (96 px): ícono, etiqueta, título, una línea y un botón. Se ve uno a la vez y se desliza; aquí van uno debajo del otro para que los vea todos. Tocar la tarjeta abre el detalle completo.</div>
+</div></div>
+
+<div><div class="cap">Equipo › Ranking limpio</div><div class="ph">
+<div class="seg"><span class="on">🏆 Ranking</span><span>👥 Mi equipo</span></div>
+<div class="tb"><span class="on">Activaciones</span><span>Mi Racha</span><span>⭐ Sistema</span></div>
+<div class="ln"><div class="t">🔥 <b>Cierre · equipo 16,250 / 30,000</b><span class="r">⏳ 1d 05:03</span></div><div class="bar"><i style="width:54%;background:linear-gradient(90deg,#F97316,#FACC15)"></i></div><div class="s"><span>Faltan 28 Premium · 54 %</span><span style="color:#16A34A;font-weight:700">🏆 Mi compromiso: cumplido</span></div></div>
+<div class="ln"><div class="t">🎟️ <b>Premio: incentivo de viaje</b><span class="r" style="color:#0A7DAD;font:700 13px F">Ver ›</span></div><div class="s" style="margin-top:3px"><span>1.º Josue Antony Navarro · 1,700 pts</span><span>Quedan 1 d</span></div></div>
+<div class="lb" style="margin-top:12px">TOP DEL MES · POR VOLUMEN <a>ⓘ</a></div>
+<div class="pod">
+<div style="--r:#94A3B8;--h:52px"><div class="f">ZR</div><b>Zamir R.</b><div class="p">1,500</div><div class="st">2</div></div>
+<div class="w" style="--r:#EAB308;--h:74px"><div style="font-size:16px">👑</div><div class="f">JN</div><b>Josue N.</b><div class="p">1,700</div><div class="st">1</div></div>
+<div style="--r:#C2793B;--h:38px"><div class="f">MT</div><b>Mayckol T.</b><div class="p">900</div><div class="st">3</div></div>
+</div>
+<div class="lst">
+<div class="row me" style="border-top:0"><span class="n">4</span><span class="a" style="background:#0A7DAD">EG</span><div class="x">Usted · Edwin García<small>2 activaciones · le faltan 200 para el #3</small></div><div class="v">700<small>pts</small></div></div>
+<div class="row"><span class="n">5</span><span class="a">KC</span><div class="x">Karla Calderón<small>2 activaciones · ⚡ IC 88 %</small></div><div class="v">700<small>pts</small></div></div>
+<div class="row"><span class="n">6</span><span class="a">ML</span><div class="x">Maynor Larios<small>1 activación · ⚡ IC 74 %</small></div><div class="v">500<small>pts</small></div></div>
+<div class="row"><span class="n">7</span><span class="a">YC</span><div class="x">Yeni Castellanos<small>1 activación · ⚡ IC 61 %</small></div><div class="v">500<small>pts</small></div></div>
+<div class="row" style="justify-content:center;color:#0A7DAD;font-weight:800;font-size:13px">Ver los 24 ›</div>
+</div>
+</div></div>
+</body></html>
