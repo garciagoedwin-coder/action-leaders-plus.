@@ -39,6 +39,14 @@ POR_DIA = 3                        # reconocimientos (Team Leader / rango) por d
 HORAS_RECO = ['10:00', '13:00', '16:00']
 
 
+def ESPERA(st):
+    """Días que un socio nuevo / reconocimiento espera su foto real antes de salir con iniciales (data/redes.json esperaFoto)."""
+    try:
+        return int(st.get('esperaFoto', 3))
+    except (TypeError, ValueError):
+        return 3
+
+
 def norm(s):
     s = unicodedata.normalize('NFD', str(s or '')).encode('ascii', 'ignore').decode().lower()
     return re.sub(r'[^a-z ]', '', re.sub(r'\s+', ' ', s)).strip()
@@ -450,14 +458,26 @@ def noche(d, fecha, ahora, R, carp, st):
     # 1) socios nuevos, UNO POR UNO (desde la última publicación; la primera vez, desde las 00:00 de hoy)
     corte = st.get('socios') or datetime.datetime(fecha.year, fecha.month, fecha.day, tzinfo=HN).astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     nuevos = sorted([a for a in d.t.get('activaciones') or [] if str(a.get('fecha', '')) > corte and a.get('socio')], key=lambda a: a['fecha'])
+    if nuevos:
+        st['socios'] = nuevos[-1]['fecha']
+    # (29 nov, Edwin) SIEMPRE con la foto real: quien aún no tiene foto en la app espera (st['espera']) hasta
+    # ESPERA días; cada noche se vuelve a buscar su foto. Pasado el plazo sale con iniciales.
+    esp = st.get('espera') or []
+    lista = [dict(x) for x in esp] + [{'socio': a['socio'], 'patrocinador': a.get('patrocinador') or '', 'paquete': a.get('paquete') or '', 'd': ds} for a in nuevos]
+    sigue = []
     vistos = set()
     i = 0
-    for a in nuevos:
+    for a in lista:
         k = norm(a['socio'])
         if k in vistos:
             continue
         vistos.add(k)
-        p = {'n': nom_corto(a['socio']), 'foto': d.foto(a['socio'])}
+        f = d.foto(a['socio'])
+        dias = (fecha - datetime.date.fromisoformat(a.get('d') or ds)).days
+        if not f and dias < ESPERA(st):
+            sigue.append(a)
+            continue
+        p = {'n': nom_corto(a['socio']), 'foto': f}
         pat = nom_corto(a.get('patrocinador') or '')
         plan = 'premium' if norm(a.get('paquete')) == 'premium' else 'classic'
         post, hist = R.bien(p['n'], pat, plan, p['foto'], d.foto(pat) if pat else '', f'{carp}/socio-{slug(a["socio"])[:40]}')
@@ -465,24 +485,32 @@ def noche(d, fecha, ahora, R, carp, st):
         sal.append({'id': f'socio-{i + 1}', 'red': 'post', 'hora': hora(fecha, hh, ahora), 'media': [post], 'texto': elegir(TX_NUEVO1, ds + k).format(p=p['n']) + pie(st, ds + k)})
         sal.append({'id': f'socio-{i + 1}-h', 'red': 'story', 'hora': hora(fecha, hh, ahora), 'media': [hist], 'texto': ''})
         i += 1
-    if nuevos:
-        st['socios'] = nuevos[-1]['fecha']
+    st['espera'] = sigue
     # 2) reconocimientos UNO POR UNO: Team Leaders y rangos nuevos → cola; salen máx. 3 al día (al día siguiente 10, 1 y 4)
     cola = st.setdefault('cola', [])
     hechos = st.setdefault('hechos', [])
     for nm in d.team_leaders():
         if not any(same(nm, x) for x in hechos) and not any(same(nm, c['n']) for c in cola):
-            cola.append({'n': nm, 't': 'tl'})
+            cola.append({'n': nm, 't': 'tl', 'd': ds})
     rg = st.get('rg') or {}
     primera_rg = not rg
     for nm, r in d.rangos().items():
         prev = next((v for k, v in rg.items() if same(k, nm)), None)
         if not primera_rg and prev != r and (prev is None or RANGOS.index(r) > RANGOS.index(prev)):
-            cola.insert(0, {'n': nm, 't': 'rango', 'r': r})   # los rangos nuevos van primero
+            cola.insert(0, {'n': nm, 't': 'rango', 'r': r, 'd': ds})   # los rangos nuevos van primero
         rg = {k: v for k, v in rg.items() if not same(k, nm)}
         rg[nm] = r
     st['rg'] = rg
-    for j, c in enumerate(cola[:POR_DIA]):
+    # sin foto: se queda en la cola (se vuelve a buscar cada noche) hasta ESPERA días desde que entró
+    hoy, resto = [], []
+    for c in cola:
+        f = d.foto(c['n'])
+        c.setdefault('d', ds)
+        if len(hoy) < POR_DIA and (f or (fecha - datetime.date.fromisoformat(c['d'])).days >= ESPERA(st)):
+            hoy.append(c)
+        else:
+            resto.append(c)
+    for j, c in enumerate(hoy):
         p = {'n': nom_corto(c['n']), 'foto': d.foto(c['n'])}
         if c['t'] == 'rango':
             rb = rango_bonito(c['r'])
@@ -496,7 +524,7 @@ def noche(d, fecha, ahora, R, carp, st):
         sal.append({'id': f'reco-{j + 1}-h', 'red': 'story', 'hora': hora(fecha, hh, ahora, 1), 'media': [hist], 'texto': ''})
         if c['t'] == 'tl':
             hechos.append(c['n'])
-    st['cola'] = cola[POR_DIA:]
+    st['cola'] = resto
     # 3) Action Leaders del mes: UN SOLO flyer con todos (cuando cambia el periodo)
     per = d.c.get('liderazgoPeriodo')
     if per and st.get('lz') != per:
