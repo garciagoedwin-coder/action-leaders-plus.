@@ -4276,7 +4276,7 @@ function renderActBan(){const c=$("#actBan");if(!c||banDone)return;
   (T.activaciones||[]).forEach(a=>{if(!a.fecha)return;const f=dkey(new Date(a.fecha));if(f<hace30)return;if(/starter/i.test(a.paquete||"")&&!banSocio(a))return;
     const r=(T.ranking||[]).find(x=>sameN(x.nombre,a.patrocinador)),nom=r?r.nombre:a.patrocinador;
     let g=G0.find(x=>sameN(x.nom,nom));if(!g){g={nom,L:[]};G0.push(g)}g.L.push(Object.assign({_f:f},a))});
-  const fel=LS.get("banFel")||{},bx=LS.get("banX")||{},G=[];G0.forEach(g=>{g.L=g.L.filter(a=>!bx[banK(a)]);if(!g.L.length)return;const pu=banPuede(g),ok=a=>pu&&!!banWa(a),sp=pu?banSp(g.nom):null,okF=a=>!!sp&&!fel[banK(a)]&&a._f>=hace7&&!/starter/i.test(a.paquete||""),L=g.L.filter(a=>ok(a)?!bien[banK(a)]:okF(a)||(a._f===hoy&&!vis[banK(a)]&&!/starter/i.test(a.paquete||"")));if(L.length)G.push({nom:g.nom,L,W:L.filter(ok),F:sp?L.filter(okF):[],sp})});
+  const fel=LS.get("banFel")||{},bx=LS.get("banX")||{},G=[];G0.forEach(g=>{g.L=g.L.filter(a=>!bx[banK(a)]);if(!g.L.length)return;if(!soyArriba(g.nom)&&!g.L.some(a=>{let u=null;try{u=patU(a)}catch(e){}return u&&soyArriba("",u)}))return;const pu=banPuede(g),ok=a=>pu&&!!banWa(a),sp=pu?banSp(g.nom):null,okF=a=>!!sp&&!fel[banK(a)]&&a._f>=hace7&&!/starter/i.test(a.paquete||""),L=g.L.filter(a=>ok(a)?!bien[banK(a)]:okF(a)||(a._f===hoy&&!vis[banK(a)]&&!/starter/i.test(a.paquete||"")));if(L.length)G.push({nom:g.nom,L,W:L.filter(ok),F:sp?L.filter(okF):[],sp})});
   banMarca("banVisto",G.flatMap(g=>g.L));
   if(!G.length){c.hidden=true;c.innerHTML="";return}
   const corto=n=>{const w=String(n||"").trim().split(/\s+/);return w.length>2?w[0]+" "+w[w.length>3?2:1]:w.join(" ")},cap=t=>String(t||"").toLowerCase().replace(/(^|\s)\S/g,m=>m.toUpperCase());
@@ -4293,6 +4293,10 @@ function banSocio(a){const A=(mios||[]).concat(socios||[]),t=Date.parse(a.fecha)
   const m=A.find(y=>{const r=y.registro||{};if(a.ek&&(ahKe(y.email)===a.ek||ahKe(r.correo)===a.ek))return true;if(a.wk&&ahKw(r.whatsapp)===a.wk)return true;return sameN(r.nombre||"",a.socio)});
   if(!m)return null;const rf=Date.parse((m.registro||{}).fecha||"")||0;if(rf&&t&&rf<t-864e5)return null;return m}
 function banWa(a){const x=banSocio(a);return x?waSocio(x):""}
+// 29 nov (Edwin): flyers y avisos de una persona solo los ven ella, su línea de arriba (patrocinadores) y los admins; aunque sea del Sistema.
+function soyArriba(n,uid){try{if(isAdmin)return true;if(!store.uid)return false;if(uid&&uid===store.uid)return true;const yo=miNombreFull();if(n&&yo&&sameN(yo,n))return true;
+  if((mios||[]).some(x=>(uid&&x.uid===uid)||(n&&sameN((x.registro||{}).nombre||"",n))))return true;
+  const f=(fotosFs||[]).find(x=>(uid&&x.id===uid)||(n&&(sameN(x.invNombre||"",n)||sameN(x.nombre||"",n))));return !!(f&&(f.linea||[]).includes(store.uid))}catch(e){return false}}
 function banPuede(g){const yo=miNombreFull();if(!store.uid||sameN(yo,g.nom))return false;if(isAdmin)return true;
   let ri=-1;try{ri=miRangoIdx()}catch(e){}if(ri<0)return false;
   const M=mios||[];return M.some(x=>{const n=(x.registro||{}).nombre||"";return sameN(n,g.nom)||g.L.some(a=>sameN(n,a.socio))})}
@@ -4918,7 +4922,7 @@ async function lcFelicitar(q,o){lcWaAbrir(o||lcWaPre(q.n),lcTextoFelicitar(q))}
 // ventana con confeti: una sola vez por calificado y por nivel, para todos los socios
 function lcSeen(){return LS.get("lcSeen:"+store.uid)||{}}
 function lcPendientes(){const S=lcSeen(),m=lcMes();const A=lcLista0().filter(r=>r.k==="esp"&&!S[m+"|"+nrmN(r.n)+"|esp"]);
-  const Cc=(T.config||{}).lcCierre;if(Cc&&Cc.mes&&Cc.mes!==m&&Date.now()<Date.parse(Cc.hasta||0))(Cc.lista||[]).forEach(r=>{if(lcNivel(r.v)==="lid"&&!S[Cc.mes+"|"+nrmN(r.n)+"|lidm"])A.push({n:r.n,v:Number(r.v)||0,k:"lid",mes:Cc.mes,cie:1})});return A}
+  const Cc=(T.config||{}).lcCierre;if(Cc&&Cc.mes&&Cc.mes!==m&&Date.now()<Date.parse(Cc.hasta||0))(Cc.lista||[]).forEach(r=>{if(lcNivel(r.v)==="lid"&&!S[Cc.mes+"|"+nrmN(r.n)+"|lidm"])A.push({n:r.n,v:Number(r.v)||0,k:"lid",mes:Cc.mes,cie:1})});return A.filter(r=>soyArriba(r.n))}
 function lcMarcar(L){const S=lcSeen(),m=lcMes();L.forEach(r=>S[(r.mes||m)+"|"+nrmN(r.n)+"|"+(r.cie?"lidm":r.k)]=1);LS.set("lcSeen:"+store.uid,S)}
 function lcVentana(L,titulo){if(!L.length)return;let i=0;
   const pinta=()=>{const r=L[i],q=lcQ(r),rel=lcRelacion(r.n),esp=r.k==="esp",img=q.foto,f=String(r.n).split(" ")[0];
@@ -5030,7 +5034,7 @@ function clMeta(){try{const c=clCfg();if(!c)return"";const m=+c.meta||20000,pr=M
   return `<div class="clMt"><div class="clMtH"><span>🎯 META DEL SISTEMA · ${pr} PREMIUM</span><b>${fmt(m)} pts</b></div><div class="clMtB"><i class="c" style="width:${clPct(co,m)}%"></i><i class="l" style="width:${clPct(lo,m)}%"></i></div><div class="clMtN"><div><b>${fmt(lo)}</b><span>⚡ Llevamos ${clPct(lo,m)}%</span></div><div><b>${fmt(co)}</b><span>🤝 Comprometido ${clPct(co,m)}%</span></div><div><b>${fmt(Math.max(0,m-lo))}</b><span>Faltan</span></div></div></div>`}catch(e){return""}}
 // 23 nov (Edwin): cuando un líder comprometido suma volumen, banner arriba una sola vez (LS clSeen:id guarda lo que llevaba cada líder)
 function clAvisos(R){const c=clCfg();if(!c||!R||!constL||!clPuede())return;const K="clFly:"+c.id,V=LS.get(K),A=R.A||[];
-  if(!V){LS.set(K,A.map(x=>x.id));return}const nu=A.filter(x=>!V.includes(x.id));if(!nu.length)return;
+  if(!V){LS.set(K,A.map(x=>x.id));return}const nu=A.filter(x=>!V.includes(x.id)&&soyArriba(x.sp,x.spU||(x.k==="p"?x.u:"")));if(!nu.length)return;
   // 29 nov (Edwin): el flyer se repetía al cerrarlo (cada repintado dejaba otro programado) → uno solo pendiente y se vuelve a revisar lo ya visto
   if(window._clFlyT)return;const ver=()=>{if(!$("#sheet").hidden){window._clFlyT=setTimeout(ver,5000);return}window._clFlyT=0;const V2=LS.get(K)||[],n2=nu.filter(x=>!V2.includes(x.id));if(!n2.length)return;LS.set(K,[...new Set(V2.concat(n2.map(x=>x.id)))].slice(-300));cl40Ver(n2[n2.length-1].id,n2.length-1)};window._clFlyT=setTimeout(ver,2500)}
 // 24 nov (Edwin): flyer automático del Reto 40 Premium por cada cierre que cuenta para el compromiso de líderes
@@ -5077,7 +5081,7 @@ async function cl40Canvas(D){const W=1080,H=1350,cv=document.createElement("canv
   return cv}
 function cl40Txt(D){const q=cl40Pri(D.qN),so=cl40Cap(cl40Pri(D.so));
   return `⚔️ *¡${q} cerró un ${D.pq}!*${D.yo?"":` (equipo de ${cl40Pri(D.ldN)})`}\n\n${genF(D.so)?"Bienvenida":"Bienvenido"}, ${so}, a la familia 🛳️\n\n🎯 Reto ${Math.round(D.m/500)} Premium: llevamos *${fmt(D.lo)}* de ${fmt(D.m)} pts${D.falt?` · faltan *${D.falt} Premium*`:" · ¡meta lograda! 🏆"}${D.dias?` · quedan ${D.dias} día${D.dias===1?"":"s"}`:""}\n\n¡Sigamos ayudando e impactando! 💪\n#HASTAQUEFUNCIONE`}
-async function cl40Ver(id,mas){const D=cl40Dat(id);if(!D)return;openSheet(`<p class="eyebrow">⚔️ RETO ${Math.round(D.m/500)} PREMIUM · SISTEMA DE LIDERAZGO</p><h3 style="margin:4px 0 10px">${esc(cl40Pri(D.qN))} cerró un ${esc(D.pq)}${D.yo?"":` · equipo de ${esc(cl40Pri(D.ldN))}`}</h3>
+async function cl40Ver(id,mas){const D=cl40Dat(id);if(!D||!soyArriba(D.x.sp,D.x.spU||(D.x.k==="p"?D.x.u:"")))return;openSheet(`<p class="eyebrow">⚔️ RETO ${Math.round(D.m/500)} PREMIUM · SISTEMA DE LIDERAZGO</p><h3 style="margin:4px 0 10px">${esc(cl40Pri(D.qN))} cerró un ${esc(D.pq)}${D.yo?"":` · equipo de ${esc(cl40Pri(D.ldN))}`}</h3>
   <div id="c40W" style="aspect-ratio:1080/1350;border-radius:14px;overflow:hidden;background:#0B1220;display:flex;align-items:center;justify-content:center;color:#fff">Creando flyer…</div>
   ${mas?`<p class="muted small" style="margin:8px 0 0;text-align:center">+${mas} cierre${mas>1?"s":""} más en el balance</p>`:""}
   <button class="btn" id="c40S" style="width:100%;margin-top:12px;background:#2AC1F1;color:#062B3A" disabled>📣 Compartir flyer</button><button class="btn ghost" id="c40B" style="width:100%;margin-top:8px">⚔️ Ver el balance</button><button class="btn ghost" data-close style="width:100%;margin-top:8px">Cerrar</button>`,async()=>{
@@ -5139,7 +5143,7 @@ async function clVer(){openSheet(`<p class="muted small">Cargando…</p>`);try{a
   const fila=x=>`<div class="clRw${x.uid===store.uid?" yo":""}"><div class="clN">${(()=>{try{return avV(x.n,x.uid)}catch(e){return""}})()}<span>${esc(typeof nv==="function"?nv(x.n):x.n)}${x.uid===store.uid?" · USTED":""}</span><em>${x.sc?`${fmt(x.vp+x.ve)} · sin compromiso`:`${fmt(x.vp+x.ve)} / ${fmt((+x.p||0)+(+x.e||0))}`}</em></div><div class="clL"><div>👤 Personal<br><b>${fmt(x.vp)}</b>${x.sc?"":` / ${fmt(+x.p||0)}<div class="clBar"><i style="width:${clPct(x.vp,+x.p||0)}%"></i></div>`}</div><div>👥 Equipo<br>${x.sc?`<b>${fmt(x.ve)}</b>`:+x.e?`<b>${fmt(x.ve)}</b> / ${fmt(+x.e)}<div class="clBar"><i class="e" style="width:${clPct(x.ve,+x.e)}%"></i></div>`:`<b>—</b> sin equipo`}</div></div></div>`;
   openSheet(`<p class="eyebrow">⚔️ COMPROMISO DE LÍDERES · CIERRE DE ${esc(clMesN().toUpperCase())}</p><h3 style="margin:4px 0 2px">🤝 ${R.L.length} de ${M} líderes se unieron</h3><p class="muted small" style="margin:0">${ab?`Quedan ${clDias()} días · cuenta desde el ${esc(niceDate(new Date(Date.parse(c.desde)-6*36e5).toISOString().slice(0,10)))}, ${esc(new Date(c.desde).toLocaleTimeString("es-HN",{timeZone:"America/Tegucigalpa",hour:"numeric",minute:"2-digit"}))}`:"Compromiso cerrado"}${nos?` · ${nos} no se unieron`:""}</p>
   <div class="clTot"><div><b>${fmt(tc)}</b><span>pts comprometidos</span></div><div><b>${fmt(tl)}</b><span>pts logrados · ${clPct(tl,tc)}%</span></div></div>
-  ${(R.A||[]).length?`<details class="clPd clCi" open><summary>📣 Cierres del reto · ${R.A.length}</summary><div>${R.A.slice().reverse().map(a=>{const ld=Object.assign({},R.L.find(z=>z.uid===a.u)||{},a.un?{n:a.un}:{});return `<button type="button" class="clCiR" data-c40="${esc(a.id)}"><span><b>${esc(cl40Pri(a.k==="p"?(ld.n||a.sp):a.sp))}</b> · ${esc(/premium/i.test(a.pq)?"Premium":/starter/i.test(a.pq)?"Starter":"Classic")}${a.k==="e"?` <small>equipo de ${esc(cl40Pri(ld.n||""))}</small>`:""}</span><em>📣 Flyer</em></button>`}).join("")}</div></details>`:""}
+  ${(R.A||[]).length?`<details class="clPd clCi" open><summary>📣 Cierres del reto · ${R.A.length}</summary><div>${R.A.slice().reverse().map(a=>{const ld=Object.assign({},R.L.find(z=>z.uid===a.u)||{},a.un?{n:a.un}:{});const okF=soyArriba(a.sp,a.spU||(a.k==="p"?a.u:""));return `<${okF?`button type="button"`:`div`} class="clCiR" ${okF?`data-c40="${esc(a.id)}"`:""}><span><b>${esc(cl40Pri(a.k==="p"?(ld.n||a.sp):a.sp))}</b> · ${esc(/premium/i.test(a.pq)?"Premium":/starter/i.test(a.pq)?"Starter":"Classic")}${a.k==="e"?` <small>equipo de ${esc(cl40Pri(ld.n||""))}</small>`:""}</span>${okF?"<em>📣 Flyer</em></button>":"</div>"}`}).join("")}</div></details>`:""}
   ${L.length?L.map(fila).join(""):`<p class="muted">Todavía nadie se ha unido. ¡Sea el primero!</p>`}${(()=>{const tod=clLista(),ig=(a,b)=>!!(a&&b)&&(sameN(a,b)||lzMismo(a,b)),F=(typeof fotosFs!=="undefined"&&fotosFs)||[],nmsU=u=>{const f=F.find(z=>z.id===u)||{};return[f.invNombre,f.nombre,f.rk].filter(Boolean)};
     const dij=l=>tod.find(x=>[x.n,...nmsU(x.uid)].flatMap(n=>[n,aliasRank(n)]).some(n=>ig(n,l.nombre)||ig(n,l.nombreRanking)));
     const pend=[],no=[];(T.lideres||[]).forEach(l=>{const x=dij(l);if(!clViejo(l))return;if(!x)pend.push(l.nombre);else if(x.no)no.push(l.nombre)});
@@ -13037,7 +13041,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261129135845";var busy=false,pend=null;
+(function(){var V="20261129145853";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}

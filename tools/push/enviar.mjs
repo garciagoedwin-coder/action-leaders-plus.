@@ -585,8 +585,12 @@ async function main() {
       for (const u of c.linea) { if (u === c.uid) continue; const t = await pushDe(u); if (t) salida.push([u, t, msgCompOk(c, false)]); }
     }
     if (CL && CLN.length) {
-      const adm = users.filter(u => ADMINS.includes(String(u.email || "").toLowerCase())).map(u => u.uid), sisU = (await db.collection("push").where("sis", "==", 1).get()).docs.map(d => d.id), dest = [...new Set([...CL.L.map(x => x.uid), ...adm, ...sisU])];
-      for (const x of CLN) { const m = msgCl(CL, null, x); m.v = "clf_" + x.id; for (const u of dest) { const t = await pushDe(u); if (t) salida.push([u, t, m]); } }
+      // 29 nov (Edwin): el flyer del reto solo le llega al patrocinador, su línea de arriba y los admins (ya no a todo el Sistema).
+      const adm = users.filter(u => ADMINS.includes(String(u.email || "").toLowerCase())).map(u => u.uid);
+      for (const x of CLN) { const m = msgCl(CL, null, x); m.v = "clf_" + x.id; const a = N.find(y => String(y.id || y.socio) === x.id) || {};
+        let pu = usrPat(a, users); if (pu.length !== 1) pu = users.filter(u => u.registro && mismoNombre(u.registro.nombre, a.patrocinador || x.sp || ""));
+        const arr = pu.length === 1 ? [pu[0].uid, ...((pu[0].registro || {}).linea || [])] : [], dest = [...new Set([...arr, ...adm])];
+        for (const u of dest) { const t = await pushDe(u); if (t) salida.push([u, t, m]); } }
     }
     for (const c of LZ) {
       const U = users.filter(u => u.registro && mismoNombre(u.registro.nombre, c.nombre));
