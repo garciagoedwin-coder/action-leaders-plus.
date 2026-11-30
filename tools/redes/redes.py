@@ -39,6 +39,17 @@ POR_DIA = 3                        # reconocimientos (Team Leader / rango) por d
 HORAS_RECO = ['10:00', '13:00', '16:00']
 
 
+def es_avatar(path):
+    """True si la «foto» es la letra de color que pone Google cuando la persona no tiene foto (pocos colores)."""
+    try:
+        from PIL import Image
+        im = Image.open(path).convert('RGB').resize((48, 48))
+        cols = {(r // 24, g // 24, b // 24) for r, g, b in im.getdata()}
+        return len(cols) <= 30
+    except Exception:
+        return False
+
+
 def ESPERA(st):
     """Días que un socio nuevo / reconocimiento espera su foto real antes de salir con iniciales (data/redes.json esperaFoto)."""
     try:
@@ -118,13 +129,13 @@ class Datos:
 
     def foto(s, n):
         p = os.path.join(FOTOS, slug(n) + '.jpg')
-        if os.path.exists(p):
+        if os.path.exists(p) and not es_avatar(p):
             return p
         cand = [n] + [v for k, v in s.alias.items() if same(k, n)] + [k for k, v in s.alias.items() if same(v, n)]
         for f in sorted(s.fotos, key=lambda f: -(f.get('t') or 0)):
             if any(same(f.get('nombre'), x) for x in cand):
                 q = str(f.get('img') or '').split('?')[0]
-                if q and os.path.exists(q):
+                if q and os.path.exists(q) and not es_avatar(q):
                     return q
         if n not in s.pedidas:
             s.pedidas.append(n)

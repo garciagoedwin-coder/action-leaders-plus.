@@ -97,8 +97,13 @@ def main():
             b = base64.b64decode(fotos[hit[0]].split(',', 1)[1])
             im = Image.open(io.BytesIO(b)).convert('RGB')
             im.thumbnail((640, 640))
-            im.save(os.path.join(redes.FOTOS, redes.slug(n) + '.jpg'), quality=92)
-            print('✅', n)
+            dst = os.path.join(redes.FOTOS, redes.slug(n) + '.jpg')
+            im.save(dst, quality=92)
+            if redes.es_avatar(dst):
+                os.remove(dst)
+                print('❌', n, '(solo tiene la letra de Google, sin foto real)')
+            else:
+                print('✅', n)
         else:
             print('❌', n, '(sin foto en la app)' if not hit else f'({len(hit)} posibles, no se eligió)')
 
