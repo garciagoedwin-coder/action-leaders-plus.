@@ -42,7 +42,10 @@ if (process.env.CODE === "persona") { initializeApp({ credential: cert(JSON.pars
     const c=(await db.collection("constancia").doc(d.id).get()).data()||{}; const a=d.data().actividad||{};
     console.log("cuenta",i,"apE",d.data().apE||"-","registrado",!!r.nombre,"patrocinadorUid",!!r.patrocinadorUid,"linea",(r.linea||[]).length,"plan",r.plan||"-",
       "constancia",!!Object.keys(c).length,"mes",c.mes||"-","mesPts",c.mesPts??"-","mesComp",c.mesComp??"-","vr",c.vr??"-","hoy",c.hoy??"-",
-      "diasSinApp",a.t?Math.round((Date.now()-a.t)/864e5):"-","fotosOculto",!!((await db.collection("fotos").doc(d.id).get()).data()||{}).oculto);}
+      "diasSinApp",a.t?Math.round((Date.now()-a.t)/864e5):"-","fotosOculto",!!((await db.collection("fotos").doc(d.id).get()).data()||{}).oculto);
+    try{const {ahKe,ahKw}=await import("./aprobar.mjs");const T=JSON.parse((await import("fs")).readFileSync("../../data/team.json","utf8"));const K=((T.config||{}).ahorro||{}).k||{};
+      const ks=[["correoCuenta",ahKe(d.data().email)],["correoInc",ahKe(r.correo)],["whatsapp",ahKw(r.whatsapp)]];
+      console.log("  ahorro",ks.map(([n,k])=>n+":"+(k?(K[k]?"PENDIENTE gracia "+K[k].slice(0,10):"al dia"):"sin dato")).join(" | "),"rango",r.rango||"-","apE",d.data().apE||"-");}catch(e){console.log("  ahorro err",e.message)}}
   const rd=await db.collection("red").get(); let j=0; rd.docs.forEach(x=>{const v=x.data(); if(nz(v.n).includes(q)){j++;console.log("red",j,"tipo",v.t,"plan",v.pl||"-","enApp",!!v.u)}});
   console.log("cuentas",i,"red",j); process.exit(0)}
 if (process.env.CODE === "sis") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
