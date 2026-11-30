@@ -728,14 +728,17 @@ async function main() {
     let cal = []; try { cal = JSON.parse(fs.readFileSync(viejoP || "../../data/team.json", "utf8")).calendario || []; } catch {}
     const EV = {}; cal.forEach(e => { if (e && e.id) EV[e.id] = e; });
     const ahora = Date.now(), mes = new Date(ahora - 6 * 36e5).toISOString().slice(0, 7);
-    const ref = db.doc("turnos/" + mes), d = await ref.get();
-    if (!d.exists) { console.log("Sin turnos este mes."); return; }
-    const S = d.data().s || {}, W = {}, TK = {};
+    // 29 nov: también el mes siguiente (desde el día 20 la app deja asignar turnos del próximo mes).
+    const sig = (() => { let [y, m] = mes.split("-").map(Number); m++; if (m > 12) { m = 1; y++; } return y + "-" + String(m).padStart(2, "0"); })();
+    const TK = {}; let n = 0;
+    for (const mm of [mes, sig]) {
+    const ref = db.doc("turnos/" + mm), d = await ref.get();
+    if (!d.exists) continue;
+    const S = d.data().s || {}, W = {};
     const pushDe = async uid => { if (uid in TK) return TK[uid]; const x = (await db.doc("push/" + uid).get()).data() || {}; hist[uid] = x.h || []; return TK[uid] = x.tk || null; };
     const marca = (id, k, f) => { W[id] = W[id] || {}; W[id][k] = Object.assign(W[id][k] || {}, { [f]: ahora }); };
     const rolTx = (e, k) => /action leaders training/i.test(e.titulo || "") ? "ser ponente" : k === "p" ? "presentar" : "edificar";
     const cuando = e => { const dt = new Date(e.fecha + "T12:00:00Z"); const [h, m] = String(e.hora || "00:00").split(":").map(Number); return DIAS[dt.getUTCDay()] + " " + dt.getUTCDate() + " de " + MESES[dt.getUTCMonth()] + ", " + ((h % 12) || 12) + ":" + String(m).padStart(2, "0") + (h < 12 ? " a.m." : " p.m."); };
-    let n = 0;
     for (const id in S) {
       const e = EV[id]; if (!e) continue;
       const ms = Date.parse(e.fecha + "T" + (e.hora || "00:00") + ":00-06:00"); if (ms < ahora) continue;
@@ -746,12 +749,14 @@ async function main() {
           if (!v.nt && v.u) { const tk = await pushDe(v.u); if (tk) salida.push([v.u, tk, { title: "🏅 ¡Felicidades, " + primer(v.n) + "!", body: "Por su gran rendimiento, " + (v.pt || "el Director Nacional Edwin García Go") + " le confía " + rol + " en " + e.titulo + " · " + cu + ". Abra la app para aceptar." }]); marca(id, k, "nt"); n++; }
           else if (v.nt && !v.rr && v.u && ahora - (v.t || 0) > 24 * 36e5) { const tk = await pushDe(v.u); if (tk) salida.push([v.u, tk, { title: "⏳ " + primer(v.n) + ", ¿puede " + rol + "?", body: e.titulo + " · " + cu + ". Confirme en la app si acepta su turno." }]); marca(id, k, "rr"); n++; }
           if (!v.n12 && v.pu && ms - ahora < 12 * 36e5) { const tk = await pushDe(v.pu); if (tk) salida.push([v.pu, tk, { title: "⏳ " + quien + " aún no confirma", body: "Su turno para " + rol + " en " + e.titulo + " · " + cu + ". Toque para reasignar o esperar." }]); marca(id, k, "n12"); n++; }
-        } else if (v.st === "no" && !v.na && v.pu) { const tk = await pushDe(v.pu); if (tk) salida.push([v.pu, tk, { title: "✖ " + quien + " no puede " + rol, body: e.titulo + " · " + cu + (v.mot ? ". Motivo: " + v.mot : "") + ". Toque para reasignar." }]); marca(id, k, "na"); n++; }
+        } else if (v.st === "ok" && v.dir && !v.nt && v.u) { const tk = await pushDe(v.u); if (tk) salida.push([v.u, tk, { title: "🏅 ¡Felicidades, " + primer(v.n) + "!", body: (v.pt || "El Director Nacional Edwin García Go").replace(/^el /, "El ") + " le asignó " + rol + " en " + e.titulo + " · " + cu + ". Ya sale en la agenda." }]); marca(id, k, "nt"); n++; }
+        else if (v.st === "no" && !v.na && v.pu) { const tk = await pushDe(v.pu); if (tk) salida.push([v.pu, tk, { title: "✖ " + quien + " no puede " + rol, body: e.titulo + " · " + cu + (v.mot ? ". Motivo: " + v.mot : "") + ". Toque para reasignar." }]); marca(id, k, "na"); n++; }
         else if (v.st === "ok" && v.rt && !v.nk && v.pu) { const tk = await pushDe(v.pu); if (tk) salida.push([v.pu, tk, { title: "✅ " + quien + " aceptó " + rol, body: e.titulo + " · " + cu + ". Ya sale en la agenda y en el flyer." }]); marca(id, k, "nk"); n++; }
       }
     }
-    console.log("Turnos con aviso:", n);
     if (!DRY && Object.keys(W).length) await ref.set({ s: W }, { merge: true });
+    }
+    console.log("Turnos con aviso:", n);
   } else if (modo === "pon") {
     // 18 nov (Edwin): ponencias del Training. Un día antes: «ya está su ponencia, véala»; cuando se regenera (config.ponencias[id].act cambia): «descárguela otra vez, ya tiene los números reales».
     // Solo a los ponentes que aceptaron su lugar en Turnos. Dedupe en push_meta/pon.s (id:uid:l / id:uid:a:ACT).
