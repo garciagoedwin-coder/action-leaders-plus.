@@ -87,6 +87,7 @@ import os
 _fz = os.environ.get('RK_NOW') or cfg.get('rankingCongelado')  # config.rankingCongelado (UTC) congela el mes hasta que el admin lo quite
 now = datetime.datetime.fromisoformat(_fz.rstrip('Z')) if _fz else datetime.datetime.now(datetime.UTC).replace(tzinfo=None)  # RK_NOW=AAAA-MM-DDTHH:MM:SS (UTC) congela la fecha (cierre de mes)
 mes0 = now.strftime('%Y-%m-01T00:00:00')
+mes1 = (now.replace(day=28) + datetime.timedelta(days=4)).strftime('%Y-%m-01T00:00:00')  # 30 nov: tope (mes congelado no suma lo del mes siguiente)
 hn = now - datetime.timedelta(hours=6)
 wk0 = (hn - datetime.timedelta(days=hn.weekday())).replace(hour=0, minute=0, second=0, microsecond=0) + datetime.timedelta(hours=6)
 P = lambda s: datetime.datetime.fromisoformat(s.replace('Z', '')[:19])
@@ -97,7 +98,7 @@ for ln in open(reg_file, encoding='utf-8'):
     ln = ln.strip()
     if not ln: continue
     sid, nom, f = [x.strip() for x in ln.split('|')]
-    if f < mes0: continue
+    if f < mes0 or f[:19] >= mes1: continue
     nom = un(nom); sid = 'u:' + slug(nom) if UNIR and nom in UNIR.values() else sid
     g = G.setdefault(sid, {'nom': nom, 'r': 0, 'w': 0}); g['r'] += 1
     if P(f) >= wk0: g['w'] += 1
@@ -127,7 +128,7 @@ for g in G.values():
     if dup: dup['registros'] += g['r']; dup['regSemana'] += g['w']; continue
     e['registros'] = g['r']; e['regSemana'] = g['w']; put(e)
 
-acts = [dict(a, patrocinador=un(a['patrocinador'])) for a in d['activaciones'] if a['fecha'] >= mes0 and NUEVO(a)]
+acts = [dict(a, patrocinador=un(a['patrocinador'])) for a in d['activaciones'] if mes0 <= a['fecha'][:19] < mes1 and NUEVO(a)]
 for a in acts:
     if not any(same(e['nombre'], a['patrocinador']) for e in new):
         o = next((y for y in old if same(y['nombre'], a['patrocinador'])), None)

@@ -96,7 +96,7 @@ export function clSrv(team, C, users, ms = Date.now()) {
     const ex = (c.eq || {})[id]; if (ex) { const mE = M.find(z => esDe(z, ex)); if (mE) { const z = L.find(y => y.uid === mE.k); E[mE.k] = (E[mE.k] || 0) + v; act[id] = { u: mE.k, un: z ? z.n : mE.l.nombre, k: "e", v, sp: s }; continue; } }
     const pu = usrPat(a, users), pU = pu.length === 1 ? pu[0] : null, ld = (pU && L.find(z => z.uid === pU.uid)) || L.find(z => z.ns.some(n => ig(n, s)));
     if (ld) { P[ld.uid] = (P[ld.uid] || 0) + v; act[id] = { u: ld.uid, un: ld.n, k: "p", v }; continue; }
-    const m = (pU && M.find(z => z.u === pU.uid)) || M.find(z => esDe(z, s)); if (m && memAt(m, d)) { P[m.k] = (P[m.k] || 0) + v; act[id] = { u: m.k, un: m.l.nombre, k: "p", v, sc: 1 }; continue; }
+    // 30 nov (Edwin): miembro del Sistema sin compromiso → sube como equipo al primer comprometido de su línea.
     const f = pU ? [pU] : (users || []).filter(u => u.registro && ig(u.registro.nombre, s)); let ok = false;
     if (f.length === 1) for (const u of f[0].registro.linea || []) {
       if (S.has(u)) { const z = L.find(y => y.uid === u); E[u] = (E[u] || 0) + v; act[id] = { u, un: z ? z.n : "", k: "e", v, sp: s }; ok = true; break; }
