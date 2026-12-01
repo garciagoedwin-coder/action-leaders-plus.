@@ -11079,7 +11079,7 @@ function npSala9HTML(E){if(!salaOk())return "";const ok=salaYoOk();return ok?`<d
 const npSala9Pend=()=>{const E=npEstado();return !!(E&&E.fin&&!npSalaOk())};
 // 30 nov (Edwin): AUDIO DEL DÍA EN SPOTIFY DENTRO DE LA APP. config.audioDia {ep (id del episodio), t (título opcional)}.
 // El punto «Auto desarrollo personal» se marca solo al escucharlo hasta el 90 % (sin adelantar). Primero solo admins (SP_TODOS).
-const SP_TODOS=false;
+const SP_TODOS=true;
 function spCfg(){const a=(T.config||{}).audioDia;return a&&a.ep?a:null}
 function spOn(){try{return (SP_TODOS||!!isAdmin)&&!!spCfg()&&!npPend()&&!npSala9Pend()}catch(e){return false}}
 function spMin(){const a=spCfg();const n=a&&+a.min;return (n>0?n:5)*60000}
@@ -13096,7 +13096,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261130234150";var busy=false,pend=null;
+(function(){var V="20261201001111";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
