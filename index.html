@@ -3505,19 +3505,27 @@ function constStats(){const ini=k=>k<CONST_INI?CONST_INI:k,sc=k=>dayScore(k===TO
   else{const o=LS.get("wkp");if(o&&o.wk===pl)pSem=+o.pts||0}
   LS.set("wkp",{wk:lun,pts:W.pts});
   // 14 nov (Edwin): Mi Racha v3 — racha de por vida (rv) + 1 vida al mes (vg ganada al llegar a 7 días seguidos dentro del mes; vu = día que la usó; no se acumula)
-  const RV=(()=>{let run=0,broke=false,vg="",vu="";const m0=ini(mes+"-01");for(let d=parseK(m0);dkey(d)<=TODAY;d.setDate(d.getDate()+1)){const k=dkey(d),v=sc(k);if(v>=1){run++;if(run>=7&&!vg&&k>=RC3_DESDE)vg=k}else if(k!==TODAY){if(vg&&!vu)vu=k;else{run=0;broke=true}}}
-    const b=rvBase(mes);return{rv:broke?run:b+run,vg,vu,run,hoyOk:sc(TODAY)>=1}})();
-  return{rv:RV.rv,vg:RV.vg,vu:RV.vu,vr:RV.run,rvOk:RV.hoyOk?1:0,wk:lun,si,pwk:pl,pSemPts:pSem,racha,rr,semDias:W.act,semComp:W.comp,semPres:W.pres,semPresT:W.presT,semPts:W.pts,mes,mesDias:M.act,mesComp:M.comp,mesMejor:M.best,mesPres:M.pres,mesPresT:M.presT,mesPts:M.pts}}
+  // 1 dic (Edwin): VIDAS ACUMULABLES · se gana 1 al llegar a 7 días seguidos en el mes; las que no usa pasan al mes siguiente (máx. 3, VIDA_MAX); cada día fallado gasta 1
+  const RV=(()=>{let run=0,broke=false,vg="",vu="",vus=[];const b=rvBase(mes);let vn=rvVi(mes);const m0=ini(mes+"-01");for(let d=parseK(m0);dkey(d)<=TODAY;d.setDate(d.getDate()+1)){const k=dkey(d),v=sc(k);if(v>=1){run++;if(run>=7&&!vg&&k>=RC3_DESDE){vg=k;vn=Math.min(VIDA_MAX,vn+1)}}else if(k!==TODAY){if(vn>0){vn--;vu=k;vus.push(k)}else{run=0;broke=true}}}
+    return{rv:broke?run:b+run,vg,vu,vus,vn,run,hoyOk:sc(TODAY)>=1}})();
+  return{rv:RV.rv,vg:RV.vg,vu:RV.vu,vus:RV.vus,vn:RV.vn,vr:RV.run,rvOk:RV.hoyOk?1:0,wk:lun,si,pwk:pl,pSemPts:pSem,racha,rr,semDias:W.act,semComp:W.comp,semPres:W.pres,semPresT:W.presT,semPts:W.pts,mes,mesDias:M.act,mesComp:M.comp,mesMejor:M.best,mesPres:M.pres,mesPresT:M.presT,mesPts:M.pts}}
 // 14 nov (Edwin): la vida del mes solo existe desde el lanzamiento (sin vidas retroactivas en noviembre)
-const RC3_DESDE="2026-11-15";
+const RC3_DESDE="2026-11-15",VIDA_MAX=3;
+const vidaN=x=>x&&x.vn!=null?(+x.vn||0):(x&&x.vg&&!x.vu?1:0);
+// Vidas con las que empieza el mes: las que le quedaban el último día del mes pasado (profile.rvH.vn; antes h.v = 1 vida). Si el último día no lo completó, ese día gastó una.
+function rvVi(mes){const h=(profile&&profile.rvH)||{};if(h.b&&h.b.m===mes&&h.b.vi!=null)return +h.b.vi||0;
+  const m0=parseK(mes+"-01"),lp=new Date(m0);lp.setDate(lp.getDate()-1);const L=dkey(lp),lp2=new Date(lp);lp2.setDate(lp2.getDate()-1);const L2=dkey(lp2),vH=typeof h.vn==="number"?h.vn:(h.v?1:0);let vi=0;
+  if(h.f===L)vi=h.ok?vH:Math.max(0,vH-1);else if(h.f===L2&&h.ok&&vH)vi=vH-1;
+  else if(h.f&&h.f>=mes+"-01"){const lst=((T.config||{}).vidaNov)||[];vi=mes==="2026-12"&&store.uid&&lst.includes(ahF("v:"+store.uid))?1:0}
+  vi=Math.max(0,Math.min(VIDA_MAX,vi));try{const H=profile.rvH||{};profile.rvH=Object.assign({},H,{b:Object.assign({},H.b&&H.b.m===mes?H.b:{m:mes,n:0},{vi})})}catch(e){}return vi}
 // Base de la racha de por vida al empezar el mes: lo que traía el último día del mes anterior (profile.rvH = {f,n,ok,v,b:{m,n}})
 function rvBase(mes){const h=(profile&&profile.rvH)||{};if(h.b&&h.b.m===mes)return +h.b.n||0;
   const m0=parseK(mes+"-01"),lp=new Date(m0);lp.setDate(lp.getDate()-1);const L=dkey(lp),lp2=new Date(lp);lp2.setDate(lp2.getDate()-1);const L2=dkey(lp2);
   let n=0;if(h.f===L&&(h.ok||h.v))n=+h.n||0;else if(h.f===L2&&h.ok&&h.v)n=+h.n||0;
   try{profile.rvH=Object.assign({},h,{b:{m:mes,n}})}catch(e){}return n}
-function rvGuardar(c){try{if(!c||!profile)return;const h=profile.rvH||{},v=c.vg&&!c.vu?1:0;
-  if(h.f===TODAY&&h.n===c.rv&&h.ok===c.rvOk&&h.v===v&&h.b&&h.b.m===c.mes&&h._s)return;
-  profile.rvH={f:TODAY,n:c.rv,ok:c.rvOk,v,b:h.b||{m:c.mes,n:0},_s:1};store.set("perfil",profile)}catch(e){}}
+function rvGuardar(c){try{if(!c||!profile)return;const h=profile.rvH||{},vn=vidaN(c),v=vn>0?1:0;
+  if(h.f===TODAY&&h.n===c.rv&&h.ok===c.rvOk&&h.v===v&&h.vn===vn&&h.b&&h.b.m===c.mes&&h._s)return;
+  profile.rvH={f:TODAY,n:c.rv,ok:c.rvOk,v,vn,b:h.b||{m:c.mes,n:0},_s:1};store.set("perfil",profile)}catch(e){}}
 let resT;function pushResumen(){if(!store.db||!store.uid||esSoloAdminYo())return;clearTimeout(resT);resT=setTimeout(async()=>{try{
   const sum={contactos:0,seguimientos:0,presentaciones:0,videos:0};let dias=0,racha=0;
   for(let i=0;i<7;i++){const d=new Date(now);d.setDate(d.getDate()-i);const w=weekCache[dkey(d)];if(w){Object.keys(sum).forEach(k=>sum[k]+=(+w[k]||0));if(dayScore(w,dkey(d))>0)dias++}}
@@ -6002,25 +6010,25 @@ function rachaPremio(){const P=(T.config||{}).premios;if(!P||!P.racha||Date.now(
 // ---------- Mi Racha v3 (14 nov, Edwin; solo admin con acc3On) ----------
 // Ranking del MES = días completos del mes (mesComp), empate presentaciones y puntos. Racha de por vida (rv) da el nivel. 1 vida al mes (vg/vu).
 const rcNivel=n=>n>=30?{i:"👑",t:"Leyenda"}:n>=14?{i:"💎",t:"Imparable"}:n>=7?{i:"🔥🔥",t:"En llamas"}:n>=1?{i:"🔥",t:"Encendido"}:{i:"",t:"Sin racha"};
-const rcVidaI=x=>x.vu?"🛡️":x.vg?"❤️":"";
+const rcVidaI=x=>{const n=vidaN(x);return n>0?"❤️"+(n>1?n:""):x.vu?"🛡️":""};
 const rcDiaN=k=>+String(k||"").slice(8,10)||"";
 function rc3Premio(){const P=(T.config||{}).premios;if(!P||!P.racha||Date.now()>=Date.parse(P.fin))return"";const d=Math.max(0,Math.ceil((Date.parse(P.fin)-Date.now())/864e5));
   return `<div class="rc3P">${esc(P.racha.ic||"📚")} <span class="grow"><b>${esc(P.racha.t)}</b> · top ${+P.racha.top||3} del mes</span><small>⏳ ${d} ${d===1?"día":"días"}</small></div>`}
 function rc3Mio(L,mine){const c=constStats(),op=!!LS.get("rc3Open"),N=rcNivel(c.rv),dm=diasMes(),hp=Math.round(dayScore(day)*ROUTINE.length),fal=ROUTINE.length-hp;
-  const vida=c.vu?`🛡️ Vida usada el ${rcDiaN(c.vu)}`:c.vg?"❤️ Tiene su vida del mes":`❤️ Vida en ${Math.max(1,7-(+c.vr||0))} ${7-(+c.vr||0)===1?"día":"días"}`;
+  const vn=vidaN(c),f7=Math.max(1,7-(+c.vr||0)),vida=(vn>0?`❤️ ${vn} ${vn===1?"vida guardada":"vidas guardadas"}`:"❤️ Sin vidas guardadas")+(c.vu?` · 🛡️ usó una el ${rcDiaN(c.vu)}`:"")+(vn>=VIDA_MAX?" · máximo "+VIDA_MAX:c.vg?" · la próxima se gana el otro mes":` · ${vn>0?"otra":"gane una"} en ${f7} ${f7===1?"día":"días"}`);
   const pct=Math.min(100,Math.round((+c.vr||0)*100/Math.max(1,dm)));
-  const top=`<div class="rc3M" data-rc3t><span class="rc3R" style="--p:${pct}%"><b>${c.rv}</b></span><span class="grow" style="min-width:0"><b class="t">${N.i?N.i+" ":""}${c.rv} ${c.rv===1?"día":"días"} seguidos${c.vg&&!c.vu?" · ❤️":c.vu?" · 🛡️":""}</b><small>${esc(mesNom().split(" ")[0].replace(/^./,m=>m.toUpperCase()))} · racha del mes ${+c.vr||0}/${dm} · ${+c.mesPres||0} ${+c.mesPres===1?"persona":"personas"}${mine?" · va #"+mine.rk:""}</small></span><span class="rc3V">${op?"Cerrar ▴":"Ver ▾"}</span></div>`;
+  const top=`<div class="rc3M" data-rc3t><span class="rc3R" style="--p:${pct}%"><b>${c.rv}</b></span><span class="grow" style="min-width:0"><b class="t">${N.i?N.i+" ":""}${c.rv} ${c.rv===1?"día":"días"} seguidos${vn>0?" · ❤️"+(vn>1?vn:""):c.vu?" · 🛡️":""}</b><small>${esc(mesNom().split(" ")[0].replace(/^./,m=>m.toUpperCase()))} · racha del mes ${+c.vr||0}/${dm} · ${+c.mesPres||0} ${+c.mesPres===1?"persona":"personas"}${mine?" · va #"+mine.rk:""}</small></span><span class="rc3V">${op?"Cerrar ▴":"Ver ▾"}</span></div>`;
   if(!op)return `<div class="rc3W">${top}</div>`;
   const m0=TODAY.slice(0,7)+"-01",dd=parseK(m0),ult=new Date(dd.getFullYear(),dd.getMonth()+1,0).getDate();let cal="";
-  for(let i=1;i<=ult;i++){const k=m0.slice(0,8)+String(i).padStart(2,"0");let cl="";if(k<=TODAY&&k>=CONST_INI){const v=dayScore(k===TODAY?day:weekCache[k],k);cl=v>=1?"f":k===c.vu?"v":k===TODAY?"h":"x"}cal+=`<span class="${cl}">${k===c.vu?"🛡️":i}</span>`}
+  for(let i=1;i<=ult;i++){const k=m0.slice(0,8)+String(i).padStart(2,"0");let cl="";if(k<=TODAY&&k>=CONST_INI){const v=dayScore(k===TODAY?day:weekCache[k],k);cl=v>=1?"f":(c.vus||[c.vu]).includes(k)?"v":k===TODAY?"h":"x"}cal+=`<span class="${cl}">${cl==="v"?"🛡️":i}</span>`}
   return `<div class="rc3W op">${top}<div class="rc3D"><div class="rc3Two"><div><b>${c.rv}</b><small>🔥 Racha · días seguidos<br>no se reinicia el día 1</small></div><div><b class="c">${+c.vr||0}/${dm}</b><small>🏆 Racha del mes<br>si falla vuelve a 0 · cuenta para el premio</small></div></div>
-   <p class="rc3Bal">🎤 <b>${+c.mesPres||0}</b> ${+c.mesPres===1?"persona distinta":"personas distintas"} · ${+c.mesPresT||0} ${+c.mesPresT===1?"presentación":"presentaciones"} este mes</p><div class="rc3Cal">${cal}</div><p class="rc3H">${vida}${c.vg?"":" · se gana con 7 días seguidos"} · 🛡️ = día salvado (no suma)${fal>0?` · Hoy <b>le ${fal===1?"falta 1 acción":"faltan "+fal+" acciones"}</b>`:dayScore(day)<1?" · Hoy <b>le falta su declaración</b>":" · <b>¡Hoy ya sumó! ✅</b>"}</p>
+   <p class="rc3Bal">🎤 <b>${+c.mesPres||0}</b> ${+c.mesPres===1?"persona distinta":"personas distintas"} · ${+c.mesPresT||0} ${+c.mesPresT===1?"presentación":"presentaciones"} este mes</p><div class="rc3Cal">${cal}</div><p class="rc3H">${vida} · se gana una con 7 días seguidos y se guardan para el otro mes · 🛡️ = día salvado (no suma)${fal>0?` · Hoy <b>le ${fal===1?"falta 1 acción":"faltan "+fal+" acciones"}</b>`:dayScore(day)<1?" · Hoy <b>le falta su declaración</b>":" · <b>¡Hoy ya sumó! ✅</b>"}</p>
    <div class="rc3Lv"><span>🔥 1–6</span><span>🔥🔥 7–13</span><span>💎 14–29</span><span>👑 30+</span></div></div></div>`}
 function rc3Lista(L){if(!L.length)return"";const dm=diasMes();
   // 15 nov (Edwin): fila limpia. Número grande = presentaciones del mes; línea = racha de por vida + días del mes; punto verde = rutina de hoy completa; detalle al tocar.
   return `<div class="card rc3L">${L.map(x=>{const yo=x.uid===store.uid,cY=yo?(()=>{try{return constStats()}catch(e){return null}})():null,rv=Math.max(cY?+cY.rv||0:0,+x.rv||0),vr=Math.min(diasMes(),Math.max(cY?+cY.vr||0:0,+x.vr||0)),ok=hoyFull(x),pr=+x.mesPres||0;return `<div class="rc3Row${yo?" yo":""}${x.rk<=3?" t"+x.rk:""}" data-rc3d="${esc(x.uid)}"><span class="rc3Pos">${x.rk===1?"👑":x.rk}</span><span class="rc3Av">${avHTML(x.nombre,yo,false)}${ok?'<i class="rc3Ok" title="Rutina de hoy completa"></i>':""}</span><span class="grow" style="min-width:0"><b class="nm">${yo?"Usted":esc(nv(x.nombre))}</b><small>${rv?"🔥 "+rv+" "+(rv===1?"día seguido":"días seguidos"):"Sin racha"} · ${vr}/${dm}</small></span>${yo?"":constIc(x)}<span class="rc3N"><b>${pr}</b><small>${pr===1?"persona":"personas"}</small></span></div>`}).join("")}</div>`}
 function rc3Det(uid){const x=(constL||[]).find(y=>y.uid===uid);if(!x)return;const N=rcNivel(+x.rv||0),dm=diasMes(),yo=x.uid===store.uid,rv=+x.rv||0;
-  const vida=x.vu?"🛡️ Usó su vida del mes":x.vg?"❤️ Tiene su vida del mes":"Sin vida este mes";
+  const vn=vidaN(x),vida=vn>0?`❤️ ${vn} ${vn===1?"vida guardada":"vidas guardadas"}`:x.vu?"🛡️ Usó su vida":"Sin vidas guardadas";
   openSheet(`<div class="row" style="gap:12px;align-items:center"><span class="rc3Av">${avHTML(x.nombre,yo,false)}</span><div class="grow" style="min-width:0"><h2 style="margin:0">${yo?"Usted":esc(nv(x.nombre))}</h2>${premN(x.nombre)}<small class="muted" style="display:block">${N.i?N.i+" "+N.t:"Sin racha"} · ${vida}</small></div></div>
    <div class="rc3Dt"><div><b>${rv}</b><small>🔥 días seguidos</small></div><div><b>${+x.vr||0}/${dm}</b><small>🏆 racha del mes</small></div><div><b>${+x.mesPres||0}</b><small>🎤 personas presentadas<br>${+x.mesPresT||+x.mesPres||0} presentaciones</small></div><div><b>${+x.mesPts||0}</b><small>⭐ pts del mes</small></div></div>
    <p class="small" style="margin:0 0 6px">${hoyTxt(x)}</p>${yo?"":constBtn(x)}<div class="row" style="margin-top:14px"><button class="btn ghost grow" data-close>Cerrar</button></div>`,()=>{
@@ -6045,11 +6053,12 @@ function rc3Top(){try{const el=$("#rc3Strip");if(!el)return;if(!acc3On()||!const
   const g=el.querySelector("[data-rc3go]");if(g)g.onclick=()=>{eqTab="ranking";rankMetric="rutina";go("equipo");try{renderEquipo()}catch(x){}}}catch(e){}}
 // Ventanas de la vida del mes (una vez cada una)
 let rc3VT=0;function rc3Vida(){try{if(!acc3On()||!store.uid||yoPrueba())return;if(!constL&&!window._rc3L){window._rc3L=1;setTimeout(()=>{try{loadConst()}catch(e){}},5000)}const c=constStats(),mes=TODAY.slice(0,7);let k="",h="";
-  if(c.vu&&!LS.get("rc3vu:"+store.uid+":"+mes)){k="rc3vu:"+store.uid+":"+mes;h=`<div class="dt-cel" id="rc3Cel"><div style="font-size:46px">🛡️</div><div class="big">Su vida salvó su racha</div><p class="muted" style="margin:0">El ${rcDiaN(c.vu)} no completó la rutina, pero su racha sigue en <b>${c.rv} ${c.rv===1?"día":"días"}</b>. Ese día no sumó en el mes.<br>Ya no tiene vida este mes: ¡a cumplir cada día! 💪</p></div>`}
-  else if(c.vg&&!c.vu&&!LS.get("rc3vg:"+store.uid+":"+mes)){k="rc3vg:"+store.uid+":"+mes;h=`<div class="dt-cel" id="rc3Cel"><div style="font-size:46px">❤️</div><div class="big">¡Ganó su vida del mes!</div><p class="muted" style="margin:0">7 días seguidos 🔥 Si un día no completa su rutina, esta vida salva su racha (ese día no suma en el mes).<br>No se acumula: úsela o se pierde el día 1.</p></div>`}
+  const vn=vidaN(c);
+  if(c.vu&&!LS.get("rc3vu:"+store.uid+":"+c.vu)){k="rc3vu:"+store.uid+":"+c.vu;h=`<div class="dt-cel" id="rc3Cel"><div style="font-size:46px">🛡️</div><div class="big">Su vida salvó su racha</div><p class="muted" style="margin:0">El ${rcDiaN(c.vu)} no completó la rutina, pero su racha sigue en <b>${c.rv} ${c.rv===1?"día":"días"}</b>. Ese día no sumó en el mes.<br>${vn>0?`Le ${vn===1?"queda 1 vida guardada":"quedan "+vn+" vidas guardadas"}.`:"Ya no le quedan vidas guardadas: ¡a cumplir cada día! 💪"}</p></div>`}
+  else if(c.vg&&!LS.get("rc3vg:"+store.uid+":"+mes)){k="rc3vg:"+store.uid+":"+mes;h=`<div class="dt-cel" id="rc3Cel"><div style="font-size:46px">❤️</div><div class="big">¡Ganó una vida!</div><p class="muted" style="margin:0">7 días seguidos 🔥 Ahora tiene <b>${vn} ${vn===1?"vida guardada":"vidas guardadas"}</b>. Si un día no completa su rutina, una vida salva su racha (ese día no suma en el mes).<br>Las que no use pasan al mes siguiente (máximo ${VIDA_MAX}).</p></div>`}
   if(!k)return;clearTimeout(rc3VT);rc3VT=setTimeout(()=>{if(LS.get(k))return;if(!$("#sheet").hidden||document.querySelector(".avisoTop.on")){setTimeout(rc3Vida,6000);return}
     LS.set(k,1);openSheet(h+`<button type="button" class="btn btn-primary btn-block" style="margin-top:14px" id="rc3Ok">¡Vamos!</button>`,()=>{$("#rc3Ok").onclick=closeSheet;try{confeti($("#rc3Cel"),60)}catch(e){}})},2500)}catch(e){}}
-function renderConst(b){if(acc3On()){constVista="mes";if(constL){const me=constL.find(y=>y.uid===store.uid);if(me){try{const c=constStats();Object.assign(me,{mesComp:Math.max(+me.mesComp||0,c.mesComp),mesPres:Math.max(+me.mesPres||0,c.mesPres),mesPts:Math.max(+me.mesPts||0,c.mesPts),rv:c.rv,vg:c.vg,vu:c.vu})}catch(e){}}constSort(constL)}}const segs=`<div class="seg" role="tablist" id="rankMetric"><button aria-selected="false" data-k="nuevos">Activaciones</button><button aria-selected="false" data-k="presentaciones">Registros inCruises</button><button aria-selected="true" data-k="rutina"><span class="fuego">🔥</span> Mi Racha</button><button aria-selected="false" data-k="liderazgo">⭐ Liderazgo</button></div><div class="seg" id="rankSeg" hidden></div>
+function renderConst(b){if(acc3On()){constVista="mes";if(constL){const me=constL.find(y=>y.uid===store.uid);if(me){try{const c=constStats();Object.assign(me,{mesComp:Math.max(+me.mesComp||0,c.mesComp),mesPres:Math.max(+me.mesPres||0,c.mesPres),mesPts:Math.max(+me.mesPts||0,c.mesPts),rv:c.rv,vg:c.vg,vu:c.vu,vus:c.vus,vn:c.vn})}catch(e){}}constSort(constL)}}const segs=`<div class="seg" role="tablist" id="rankMetric"><button aria-selected="false" data-k="nuevos">Activaciones</button><button aria-selected="false" data-k="presentaciones">Registros inCruises</button><button aria-selected="true" data-k="rutina"><span class="fuego">🔥</span> Mi Racha</button><button aria-selected="false" data-k="liderazgo">⭐ Liderazgo</button></div><div class="seg" id="rankSeg" hidden></div>
    ${acc3On()?"":`<div class="seg" id="consV"><button aria-selected="${constVista==="sem"}" data-cv="sem">Esta semana</button><button aria-selected="${constVista==="mes"}" data-cv="mes">Este mes</button></div>
    <p class="small muted">Cada acción de la rutina da 1 punto al día (máximo 5). Orden: 1) ${constVista==="sem"?"racha actual (días seguidos con la rutina completa; si falla un día, vuelve a cero)":"mejor racha del mes"}, 2) presentaciones del plan, 3) puntos.${constVista==="sem"?" La semana va de lunes a domingo y se reinicia cada lunes.":""}</p>`}`;
   if(constL===null){b.innerHTML=segs+`<p class="muted small">Cargando…</p>`;bindRank();loadConst();return}
@@ -13110,7 +13119,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261201001753";var busy=false,pend=null;
+(function(){var V="20261201002726";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}

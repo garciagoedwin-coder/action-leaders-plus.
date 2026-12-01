@@ -441,7 +441,7 @@ async function main() {
     const ADM3 = modo === "racha2" ? new Set((await db.collection("users").where("email", "in", ADMINS).get()).docs.map(d => d.id)) : null;
     for (const p of P) { let m = null; if (modo === "manana") { m = msgCompManana(p.uid, C[p.uid], TJ, hoy); if (m) nComp++; else m = msgManana(p.uid, C[p.uid], hoy, ayer, lider); } else m = modo === "fin" ? msgFin(p.uid, C[p.uid], hoy, ayer) : msgRacha(modo, p.uid, C[p.uid], hoy, ayer);
       // 14 nov: Mi Racha v3 — la vida del mes en el aviso de racha en peligro (por ahora solo admins)
-      if (m && modo === "racha2" && ADM3 && ADM3.has(p.uid)) { const c = C[p.uid] || {}; if (c.mes === hoy.slice(0, 7)) m.body += c.vg && !c.vu ? " Si no llega, usará su ❤️ vida del mes." : " No tiene vida este mes: ¡no la pierda!"; }
+      if (m && modo === "racha2" && ADM3 && ADM3.has(p.uid)) { const c = C[p.uid] || {}; if (c.mes === hoy.slice(0, 7)) m.body += (c.vn != null ? +c.vn > 0 : (c.vg && !c.vu)) ? " Si no llega, usará una ❤️ vida guardada." : " No tiene vidas guardadas: ¡no la pierda!"; }
       if (m) salida.push([p.uid, p.tk, m]); }
     if (modo === "manana") console.log("Con compromiso en el aviso:", nComp);
   } else if (modo === "msg") {
@@ -897,10 +897,10 @@ async function main() {
           { title: `⚔️ ${nm2(sup.nombre)} acaba de pasarlo`, body: `Usted bajó al #${x.rk} en Mi Racha. ¡Complete su rutina hoy y recupere su lugar!` },
           { title: `⚔️ ¡${primer(sup.nombre)} lo pasó en Mi Racha!`, body: `Ahora va #${x.rk}. Un día completo más y vuelve a subir 💪` }], x.uid + hoy)]); }
       for (const x of L) {
-        if (x.vg && !vg[x.uid]) { vg[x.uid] = 1; if (ok(x.uid)) { const tk = await pushDe(x.uid); if (tk) salida.push([x.uid, tk, { title: "❤️ ¡Ganó su vida del mes!", body: "7 días seguidos 🔥 Si un día no completa su rutina, su racha está protegida." }]); }
+        if (x.vg && !vg[x.uid]) { vg[x.uid] = 1; if (ok(x.uid)) { const tk = await pushDe(x.uid); if (tk) salida.push([x.uid, tk, { title: "❤️ ¡Ganó una vida!", body: `7 días seguidos 🔥 Ya tiene ${+x.vn || 1} ${(+x.vn || 1) === 1 ? "vida guardada" : "vidas guardadas"}: si un día no completa su rutina, su racha está protegida.` }]); }
           if (mismo) { const u = await db.doc("users/" + x.uid).get(), up = [...new Set((((u.exists ? u.data() : {}).registro || {}).linea || []).filter(Boolean))].slice(0, 6);
-            for (const l of up) { if (!ok(l)) continue; const tk = await pushDe(l); if (tk) salida.push([l, tk, { title: `❤️ ${nm2(x.nombre)} ganó su vida del mes`, body: "7 días seguidos con su rutina completa. Felicítelo desde Mi Racha 👏" }]); } } }
-        if (x.vu && !vu[x.uid]) { vu[x.uid] = 1; if (mismo && ok(x.uid)) { const tk = await pushDe(x.uid); if (tk) salida.push([x.uid, tk, { title: `🛡️ Su vida salvó su racha de ${+x.rv || 0} días`, body: "Ese día no sumó en el mes y ya no tiene vida. ¡Hoy a cumplir!" }]); } }
+            for (const l of up) { if (!ok(l)) continue; const tk = await pushDe(l); if (tk) salida.push([l, tk, { title: `❤️ ${nm2(x.nombre)} ganó una vida`, body: "7 días seguidos con su rutina completa. Felicítelo desde Mi Racha 👏" }]); } } }
+        if (x.vu && vu[x.uid] !== x.vu) { vu[x.uid] = x.vu; if (mismo && ok(x.uid)) { const tk = await pushDe(x.uid); if (tk) salida.push([x.uid, tk, { title: `🛡️ Su vida salvó su racha de ${+x.rv || 0} días`, body: +x.vn > 0 ? `Ese día no sumó en el mes. Le ${+x.vn === 1 ? "queda 1 vida guardada" : "quedan " + x.vn + " vidas guardadas"}. ¡Hoy a cumplir!` : "Ese día no sumó en el mes y ya no le quedan vidas. ¡Hoy a cumplir!" }]); } }
       }
       if (!DRY) await ref.set({ m: mes, pos: nPos, pas, vg, vu, t: Date.now() });
     }
