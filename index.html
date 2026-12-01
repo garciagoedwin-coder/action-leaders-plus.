@@ -4145,7 +4145,11 @@ function recoDiaDatos(){const ant=mesK(Date.now()-3*864e5),H=RECO_H||{};
   const E=Object.entries(H).map(([uid,o])=>{const r=Math.max(0,...Object.entries(o||{}).filter(([,m])=>m===ant).map(([k])=>+k));return r?{uid,rk:RECO_K[r-1],nm:recoNomUid(uid)}:null}).filter(x=>x&&x.nm&&!fotosOc.includes(x.uid));
   E.sort((a,b)=>RECO_K.indexOf(b.rk)-RECO_K.indexOf(a.rk)||String(a.nm).localeCompare(b.nm,"es"));
   const lc=(T.config||{}).lcCierre,mn=mesTxK(ant);let esp=0,lid=0;if(lc&&Array.isArray(lc.lista)&&nrmN(lc.mes||"").includes(nrmN(mn))){lc.lista.forEach(x=>{if(+x.v>=500)esp++;else if(+x.v>=200)lid++})}
-  return {ant,mn,sig:mesTxK(mesSigK(ant)),rg:E.filter(x=>x.rk!=="tl"),tl:E.filter(x=>x.rk==="tl"),E,esp,lid}}
+  // 1 dic (Edwin): «Nuevas membresías gratuitas» = 500+ pts nuevos personales del mes (lcCierre), no el historial de Team Leader.
+  let mg=null;if(esp){const nu=(n)=>{const tE=E.find(y=>y.rk==="tl"&&sameN(y.nm,n));if(tE)return tE.uid;const f=(fotosFs||[]).find(z=>!z.oculto&&[z.rk,z.invNombre,z.nombre].some(w=>w&&sameN(w,n)));return f?f.id:""};
+    mg=lc.lista.filter(x=>+x.v>=500).map(x=>({uid:nu(x.n),rk:"tl",nm:x.n,v:+x.v,mg:1})).sort((a,b)=>b.v-a.v||String(a.nm).localeCompare(b.nm,"es"))}
+  const tlL=mg||E.filter(x=>x.rk==="tl"),rgL=E.filter(x=>x.rk!=="tl");
+  return {ant,mn,sig:mesTxK(mesSigK(ant)),rg:rgL,tl:tlL,E:[...rgL,...tlL],esp,lid,mg:!!mg}}
 function recoDiaPinta(){let el=$("#recoDia");if(!el){const v=$("#v-inicio"),h=$("#declStrip");if(!v||!h)return;el=document.createElement("div");el.id="recoDia";el.hidden=true;h.after(el)}
   const ver=window._recoDiaVer||(recoDiaEs()&&LS.get("recoDiaX")!==TODAY);if(!ver||!store.uid){el.hidden=true;return}
   if(!RECO_H){recoCargar().then(()=>{if(RECO_H)recoDiaPinta()});return}
@@ -4155,8 +4159,8 @@ function recoDiaPinta(){let el=$("#recoDia");if(!el){const v=$("#v-inicio"),h=$(
    <div class="rdK">🏅 DÍA DE RECONOCIMIENTOS</div><div class="rdT">¡Felicidades,<br>campeones de ${esc(D.mn)}!</div><div class="rdS">Hoy celebramos a quienes subieron de nivel</div><div class="rdO"><i></i><b></b><i></i></div>
    ${yo?`<div class="rdYo"><span class="rdA">${avV(yo.nm,yo.uid)}</span><div class="rdTx"><b>¡Usted está aquí, ${esc(String(nv(yo.nm)||yo.nm).split(" ")[0])}!</b><br>Llegó a ${esc(RECO_N[yo.rk])} 🎉</div><button type="button" class="rdMi">📣 Mi flyer</button></div>`:""}
    ${D.rg.length?`<div class="rdSec"><div class="rdH">⭐ Nuevos rangos <span>${D.rg.length}</span></div>${D.rg.slice(0,4).map(x=>`<div class="rdR"><span class="rdF">${avV(x.nm,x.uid)}<img src="media/cert/pin-${x.rk}.png" alt=""></span><div class="rdN">${esc(nv(x.nm)||x.nm)}<small style="color:${RECO_AC[x.rk][1]}">${esc(RECO_N[x.rk])}</small></div><button type="button" class="rdFel" data-rdo="${esc(x.uid)}">💬 Felicitar</button></div>`).join("")}${D.rg.length>4?`<div class="rdMas">+${D.rg.length-4} rangos más</div>`:""}</div>`:""}
-   ${D.tl.length?`<div class="rdSec"><div class="rdH">🏅 Nuevos Team Leader <span>${D.tl.length}</span></div><div class="rdSt">${D.tl.slice(0,6).map(x=>avV(x.nm,x.uid)).join("")}${D.tl.length>6?`<em>+${D.tl.length-6} líderes</em>`:""}</div></div>`:""}
-   ${D.esp+D.lid?`<div class="rdSec"><div class="rdH">⚔️ Sistema de liderazgo · ${esc(cap(D.sig))} <span>${D.esp+D.lid}</span></div><div class="rdTw"><div><b style="color:#F4DC9C">${D.esp}</b><small>⚔️ Líderes Espartanos</small></div><div><b>${D.lid}</b><small>🛡️ Líderes</small></div></div></div>`:""}
+   ${D.tl.length?`<div class="rdSec"><div class="rdH">${D.mg?"🎁 Nuevas membresías gratuitas de "+esc(D.mn):"🏅 Nuevos Team Leader"} <span>${D.tl.length}</span></div><div class="rdSt">${D.tl.slice(0,6).map(x=>avV(x.nm,x.uid)).join("")}${D.tl.length>6?`<em>+${D.tl.length-6} líderes</em>`:""}</div></div>`:""}
+   ${D.esp+D.lid?`<div class="rdSec"><div class="rdH">⚔️ Sistema de liderazgo · ${esc(cap(D.sig))} <span>${D.esp+D.lid}</span></div>${D.mg?`<div class="rdTw" style="grid-template-columns:1fr"><div><b>${D.lid}</b><small>🛡️ Líderes (200 a 499 pts) · más los ${D.esp} de arriba</small></div></div>`:`<div class="rdTw"><div><b style="color:#F4DC9C">${D.esp}</b><small>⚔️ Líderes Espartanos</small></div><div><b>${D.lid}</b><small>🛡️ Líderes</small></div></div>`}</div>`:""}
    <div class="rdB"><button type="button" class="rdB1">🏅 Ver todos y felicitar</button><button type="button" class="rdB2">📣 Flyer del equipo</button></div><div class="rdFt">Disponible todo el día de hoy · #HASTAQUEFUNCIONE</div></div>`;
   try{const c=el.querySelector(".rdCf"),R=el.getBoundingClientRect(),W=R.width||400,Hh=R.height||900;c.width=W*2;c.height=Hh*2;const g=c.getContext("2d");g.scale(2,2);const C=["#E2C27A","#F4DC9C","#2AC1F1","#7FE0FF","#ffffff","#4ADE80","#F97316"];let s=7;const rnd=()=>(s=(s*9301+49297)%233280)/233280;
     for(let i=0;i<110;i++){const sd=i%3;let x,y;if(sd===0){x=rnd()*W;y=rnd()*34}else if(sd===1){x=rnd()*14;y=rnd()*Hh}else{x=W-rnd()*14;y=rnd()*Hh}const w=4+rnd()*6,h=2+rnd()*4;g.save();g.translate(x,y);g.rotate(rnd()*6.28);g.globalAlpha=.85;g.fillStyle=C[i%C.length];if(i%3)g.fillRect(-w/2,-h/2,w,h);else{g.beginPath();g.arc(0,0,2.2,0,7);g.fill()}g.restore()}}catch(e){}
@@ -4166,12 +4170,12 @@ function recoDiaPinta(){let el=$("#recoDia");if(!el){const v=$("#v-inicio"),h=$(
   el.querySelectorAll("[data-rdo]").forEach(b=>b.onclick=()=>{const x=D.E.find(y=>y.uid===b.dataset.rdo);if(x)reconoAbrir(x)});
   el.querySelector(".rdB1").onclick=()=>recoDiaLista(D);el.querySelector(".rdB2").onclick=()=>recoEqFlyer(D)}
 function recoDiaLista(D){let f="all";
-  openSheet(`<div data-nofocus></div><h2 style="margin:0">🏅 Reconocimientos de ${esc(D.mn)}</h2><p class="small muted" style="margin:2px 0 10px">Nuevos Team Leader y rangos del equipo. Toque «Ver» para su flyer y para felicitarlos.</p>
-    <div class="mqlF">${[["all","Todos · "+D.E.length],["rg","⭐ Rangos · "+D.rg.length],["tl","🏅 Team Leader · "+D.tl.length]].map(([k,t])=>`<button type="button" data-rdf="${k}" class="${k==="all"?"on":""}">${t}</button>`).join("")}</div><div id="rdL"></div>
+  openSheet(`<div data-nofocus></div><h2 style="margin:0">🏅 Reconocimientos de ${esc(D.mn)}</h2><p class="small muted" style="margin:2px 0 10px">${D.mg?"Nuevas membresías gratuitas (500 pts nuevos personales) y rangos del equipo.":"Nuevos Team Leader y rangos del equipo."} Toque «Ver» para su flyer y para felicitarlos.</p>
+    <div class="mqlF">${[["all","Todos · "+D.E.length],["rg","⭐ Rangos · "+D.rg.length],["tl",(D.mg?"🎁 Membresía gratuita · ":"🏅 Team Leader · ")+D.tl.length]].map(([k,t])=>`<button type="button" data-rdf="${k}" class="${k==="all"?"on":""}">${t}</button>`).join("")}</div><div id="rdL"></div>
     <button class="btn" id="rdFlyE" type="button" style="width:100%;margin-top:10px">📣 Flyer del equipo</button><button class="btn ghost" data-close style="width:100%;margin-top:8px">Cerrar</button>`,()=>{
     const P=$("#sheetPanel"),pinta=()=>{const V=D.E.filter(x=>f==="all"||(f==="tl"?x.rk==="tl":x.rk!=="tl"));
-      $("#rdL").innerHTML=V.map(x=>{const c=RECO_AC[x.rk];return `<div class="mqlR"><span class="mqlA">${avV(x.nm,x.uid)}</span><div class="mqlT"><b>${esc(nv(x.nm)||x.nm)}</b><span style="display:inline-block;margin-top:4px;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:${c[0]};color:${x.rk==="ed"||x.rk==="bod"||x.rk==="tl"?"#0b0b0c":"#fff"}">${RECO_N[x.rk]}</span></div><button class="btn sm" data-rdv="${esc(x.uid)}" type="button">🏅 Ver</button></div>`}).join("")||`<p class="small muted" style="text-align:center;padding:12px 0">Nadie por aquí.</p>`;
-      $("#rdL").querySelectorAll("[data-rdv]").forEach(b=>b.onclick=()=>{const x=D.E.find(y=>y.uid===b.dataset.rdv);closeSheet();setTimeout(()=>reconoAbrir(x),250)})};
+      $("#rdL").innerHTML=V.map(x=>{const c=RECO_AC[x.rk];return `<div class="mqlR"><span class="mqlA">${avV(x.nm,x.uid)}</span><div class="mqlT"><b>${esc(nv(x.nm)||x.nm)}</b><span style="display:inline-block;margin-top:4px;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:${c[0]};color:${x.rk==="ed"||x.rk==="bod"||x.rk==="tl"?"#0b0b0c":"#fff"}">${x.mg?"🎁 Membresía gratuita · "+fmt(x.v)+" pts":RECO_N[x.rk]}</span></div><button class="btn sm" data-rdv="${esc(x.uid||x.nm)}" type="button">🏅 Ver</button></div>`}).join("")||`<p class="small muted" style="text-align:center;padding:12px 0">Nadie por aquí.</p>`;
+      $("#rdL").querySelectorAll("[data-rdv]").forEach(b=>b.onclick=()=>{const x=D.E.find(y=>(y.uid||y.nm)===b.dataset.rdv);closeSheet();setTimeout(()=>reconoAbrir(x),250)})};
     P.querySelectorAll("[data-rdf]").forEach(b=>b.onclick=()=>{f=b.dataset.rdf;P.querySelectorAll("[data-rdf]").forEach(z=>z.classList.toggle("on",z===b));pinta()});
     $("#rdFlyE").onclick=()=>{closeSheet();setTimeout(()=>recoEqFlyer(D),250)};pinta()})}
 // Flyer del equipo (1080×1350): todos los que subieron de nivel el mes pasado + el Sistema de liderazgo del nuevo mes
@@ -4191,13 +4195,13 @@ async function recoEqCanvas(D){await bienFonts();try{await rgFonts()}catch(e){}c
       const pin=await imgLoad("media/cert/pin-"+x.rk+".png");if(pin)g.drawImage(pin,cx+r*.45,cy+r*.35,64,64);
       g.fillStyle="#fff";g.font="800 28px Figtree,sans-serif";const nm=String(nv(x.nm)||x.nm).split(" ").slice(0,2).join(" ");g.fillText(nm,cx,cy+r+48,gap-10);g.fillStyle=RECO_AC[x.rk][1];g.font="700 22px Figtree,sans-serif";g.fillText(RECO_N[x.rk],cx,cy+r+80,gap-10)}
     y+=2*r+120}
-  const tl=D.tl;if(tl.length){if(rg.length)y+=24;g.fillStyle="#9fc6df";g.font="800 26px Figtree,sans-serif";g.fillText("🏅 "+tl.length+" NUEVOS TEAM LEADER",W/2,y);y+=24;
+  const tl=D.tl;if(tl.length){if(rg.length)y+=24;g.fillStyle="#9fc6df";g.font="800 26px Figtree,sans-serif";g.fillText(D.mg?"🎁 "+tl.length+" NUEVAS MEMBRESÍAS GRATUITAS":"🏅 "+tl.length+" NUEVOS TEAM LEADER",W/2,y);y+=24;
     const n=tlN,per=7,r=tlR,stepX=2*r+22,rows=tlRows;
     for(let i=0;i<n;i++){const row=Math.floor(i/per),inRow=Math.min(per,n-row*per),col=i%per,cx=W/2+(col-(inRow-1)/2)*stepX,cy=y+r+row*(2*r+22);
       g.beginPath();g.arc(cx,cy,r+4,0,7);g.fillStyle="#2AC1F1";g.fill();await circFoto(g,fotoDe(tl[i].nm,0,tl[i].uid),cx,cy,r,"",rdIni(g,tl[i].nm,cx,cy,r));g.textAlign="center"}
     y+=rows*(2*r+22)+10;if(tl.length>n){g.fillStyle="#cfe3f1";g.font="700 26px Figtree,sans-serif";g.fillText("+ "+(tl.length-n)+" líderes más",W/2,y+14);y+=40}}
   if(D.esp+D.lid&&y<H-200){y+=30;g.fillStyle="#9fc6df";g.font="800 26px Figtree,sans-serif";g.fillText("⚔️ SISTEMA DE LIDERAZGO · "+D.sig.toUpperCase(),W/2,y);y+=20;
-    [[D.esp,"Líderes Espartanos","#F4DC9C"],[D.lid,"Líderes","#ffffff"]].forEach(([v,t,co],i)=>{const bx=W/2+(i?20:-420),bw=400;g.fillStyle="rgba(255,255,255,.07)";g.beginPath();g.roundRect?g.roundRect(bx,y,bw,120,22):g.rect(bx,y,bw,120);g.fill();g.fillStyle=co;g.font="72px 'Bebas Neue',sans-serif";g.fillText(String(v),bx+bw/2,y+74);g.fillStyle="#cfe3f1";g.font="600 22px Figtree,sans-serif";g.fillText(t,bx+bw/2,y+104)})}
+    (D.mg?[[D.lid,"Líderes · más los "+D.esp+" de arriba","#ffffff"]]:[[D.esp,"Líderes Espartanos","#F4DC9C"],[D.lid,"Líderes","#ffffff"]]).forEach(([v,t,co],i)=>{const bx=D.mg?W/2-260:W/2+(i?20:-420),bw=D.mg?520:400;g.fillStyle="rgba(255,255,255,.07)";g.beginPath();g.roundRect?g.roundRect(bx,y,bw,120,22):g.rect(bx,y,bw,120);g.fill();g.fillStyle=co;g.font="72px 'Bebas Neue',sans-serif";g.fillText(String(v),bx+bw/2,y+74);g.fillStyle="#cfe3f1";g.font="600 22px Figtree,sans-serif";g.fillText(t,bx+bw/2,y+104)})}
   g.fillStyle="#E2C27A";g.font="700 24px Figtree,sans-serif";try{g.letterSpacing="4px"}catch(e){}g.fillText("#HASTAQUEFUNCIONE",W/2,H-62);try{g.letterSpacing="0px"}catch(e){}
   return c}
 async function recoEqFlyer(D){let cv=null;openSheet(`<div data-nofocus></div><h2 style="margin:0">📣 Flyer del equipo</h2><p class="small muted" style="margin:2px 0 10px">Reconocimientos de ${esc(D.mn)} para compartir en sus grupos.</p>
@@ -4994,7 +4998,8 @@ async function lzgLink(){const G=lzgCfg();if(!G)return"";if(G.link)return G.link
   try{const d=await store.db.doc("sisPriv/grupo").get();const z=d.exists?d.data():null;if(z&&z.link&&z.m===G.m){lzgLk=z;return z.link}}catch(e){}return""}
 function lzgLinkYa(){const G=lzgCfg();return G?(G.link||(lzgLk&&lzgLk.m===G.m?lzgLk.link:"")):""}
 function lzgYa(){const z=regDoc&&regDoc.lzG;return !!(z&&z.m===mesMeta())}
-function lzgComp(){const c=miComp();return !!(c&&!c.no)}
+// 1 dic (Edwin): el grupo del sistema ya NO pide el compromiso del mes (se trabaja a nivel de conciencia). Antes: miComp() sin no.
+function lzgComp(){return true}
 function lzgNo(){try{const yo=miRegistro().nombre||"";return ((T.config||{}).lzNoAuto||[]).some(x=>sameN(x,yo))}catch(e){return false}}
 function lzgDebe(){return !!store.uid&&lzSoyMiembro()&&!lzgNo()&&!!lzgCfg()&&!lzgYa()}
 async function lzgRevisar(){try{clStrip()}catch(e){}if(!store.uid||!lzSoyMiembro()||lzgNo()||lzgYa())return lzgStrip();try{await liderResCargar()}catch(e){}if(lzgCfg())lzgLink().catch(()=>{});lzgStrip()}
@@ -12654,7 +12659,9 @@ function lzFichaB(l){const c=calLid(l),R=liderDe(l),rg=RANGOS.find(g=>g.n===l.ra
    <div class="lz-t" style="gap:6px">${lzNvM(l)?`<span class="chip lzNew">🌱 Socio nuevo del mes</span>`:""}${ins}${rgC}${lzCompChip(l)}${lzAsisChip(l)}${lzgChip(l)}${ve&&px!=null?`<span class="chip lz-ix" style="color:${lzICc(l,px)}">⚡ Índice de Constancia · ${px}%</span>`:""}${mio&&R&&R.idx!=null?`<span class="chip lz-ix" style="color:${IDX_C(R.idx)}">👥 Duplicación ${R.idx}%</span>`:""}</div>${ve&&px!=null?`<p class="small muted" style="margin:0">⚡ IC = su rutina diaria del mes: cuántos días la hizo y qué tan completa.</p>`:""}
    ${ve?`<div><span class="lzBar"><i style="width:${Math.max(v?3:0,w)}%" class="${v>=C.esp?"e":v>=C.lider?"l":""}"></i><em style="left:${C.lider/C.esp*100}%"></em></span><p class="small muted" style="margin:6px 0 0">${fmt(v)} de ${fmt(C.esp)} pts este mes${v>=C.esp?" · ⚔️ ya volvió a calificar":v>=C.lider?" · 🛡️ ya es Líder":""}</p></div>`:`<p class="small muted" style="margin:0">🔒 Los números los ve su línea de arriba.</p>`}
    ${mio?`<button class="btn" id="lzFc" type="button" style="width:100%">📋 Ver ficha completa</button>`:""}<button class="btn ghost" data-close style="width:100%">Cerrar</button>`,()=>{const b=$("#lzFc");if(b)b.onclick=()=>{closeSheet();setTimeout(()=>leadFicha(l),250)}})}
-function llamLz(){const L=(T.config||{}).llamadaLz;if(!L||!L.zoom)return null;if((L.skip||[]).includes(TODAY))return null;return L} // 15 nov: skip = fechas canceladas (AAAA-MM-DD, hora HN)
+// 1 dic (Edwin): reunión extra del sistema en otro día: config.llamadaLz.extra ["AAAA-MM-DD HH:MM"] (hora HN). Ese día cuenta como día de reunión a esa hora.
+function lzEf(L){if(!L)return L;const e=(L.extra||[]).find(x=>String(x).slice(0,10)===TODAY);return e?{...L,dia:new Date().getDay(),hora:String(e).slice(11,16)||L.hora}:L}
+function llamLz(){const L=lzEf((T.config||{}).llamadaLz);if(!L||!L.zoom)return null;if((L.skip||[]).includes(TODAY))return null;return L} // 15 nov: skip = fechas canceladas (AAAA-MM-DD, hora HN)
 // 15 nov (Edwin): volumen del mes de los miembros que vienen del cierre pasado (sin los que entraron este mes)
 // 15 nov, 22:02 (Edwin): IC en rojo (<40%) → Zoom de liderazgo y grupo con 🔒 (visibles, sin link). Nuevos del mes calendario (auto===mes) nunca: su % en color neutro + 🌱 Nuevo.
 // 15 nov 22:36: «nuevo» = socio activado en este mes calendario (no «entró al sistema este mes»: Karen Lizeth es socia vieja).
@@ -12726,7 +12733,7 @@ function progSem(){let off=new Date().getDay()===0?1:0,file=null,D=null,txt="";
    $("#pgSh").onclick=async()=>{if(!file){toast("Un momento, se está armando…");return}if(navigator.canShare&&navigator.canShare({files:[file],text:txt})){try{try{await navigator.clipboard.writeText(txt)}catch(x){}await navigator.share({files:[file],text:txt});return}catch(x){if(x&&x.name==="AbortError")return}}
      const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;a.click();try{await navigator.clipboard.writeText(txt)}catch(x){}toast("Flyer guardado y mensaje copiado · péguelos en el grupo")}})}
 // Botón del Zoom de liderazgo: azul el día de la reunión (hasta 75 min después), gris el resto de la semana o si se canceló
-function lzZoomBtn(){const L0=(T.config||{}).llamadaLz;if(!L0||!L0.zoom)return"";const d=new Date(),[hh,mm]=String(L0.hora||"21:15").split(":").map(Number),dia=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][L0.dia||0];
+function lzZoomBtn(){const L0=lzEf((T.config||{}).llamadaLz);if(!L0||!L0.zoom)return"";const d=new Date(),[hh,mm]=String(L0.hora||"21:15").split(":").map(Number),dia=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"][L0.dia||0];
   const hoy=d.getDay()===(L0.dia||0),can=(L0.skip||[]).includes(TODAY),fin=d.getHours()*60+d.getMinutes()>hh*60+mm+75;
   const rj=lzRojo();if(rj!=null)return `<button type="button" class="lzZoom off" id="lzZoomLk">🔒 Zoom de liderazgo<small>${esc(lzRojoTx(rj))}</small></button>`;
   if(hoy&&!can&&!fin)return `<a class="lzZoom on" href="${esc(L0.zoom)}" target="_blank" rel="noopener">🎥 Entrar al Zoom de liderazgo · Hoy ${esc(h12(L0.hora||"21:15"))}</a>`;
@@ -13149,7 +13156,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261201075711";var busy=false,pend=null;
+(function(){var V="20261201175531";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
