@@ -1060,7 +1060,7 @@ button.hiPill{font:inherit;font-size:13px;font-weight:700;cursor:pointer}.hiPill
 .rut-al.rutDone .rdChk{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;border:3px solid var(--good);color:var(--good);font-weight:900;font-size:17px;animation:rdPop 2.6s ease-in-out infinite}
 .rut-al.rutDone .rdS{color:var(--muted);opacity:1}.rut-al.rutDone .rutTg{background:var(--surface-2)!important;border:0!important;color:var(--ink)!important}
 #rutCard.mini::before{display:none}#rutCard.mini{padding:12px 14px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent)!important;background:var(--surface)!important}
-#v-inicio #ganCard.min{display:none!important}
+#v-inicio #ganCard.min{display:none!important}body.h4on #v-inicio>#ganCard{display:none!important}
 .rkCard{gap:8px}.rkVer{white-space:nowrap;flex:none;border:0;background:transparent;color:var(--brand);font:inherit;font-weight:800;font-size:13px;cursor:pointer;padding:4px 0}
 .rkTabs{display:flex;gap:6px}.rkTabs button{border:0;font:inherit;font-size:12.5px;font-weight:800;border-radius:9px;padding:5px 10px;background:var(--surface-2);color:var(--muted);cursor:pointer}.rkTabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .rkRow{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line)}.rkRow .md{font-size:20px}.rkRow b{font-size:14.5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkRow .v{font-family:var(--f-num);font-weight:700;font-size:21px;color:var(--brand)}
@@ -3776,8 +3776,8 @@ function renderGan(){const c=$("#ganCard");if(!c)return;const G=(T.config||{}).g
   const it=(ic,k,x)=>x?`<div class="gn-it">${avHTML(x.n,false,false)}<div class="grow" style="min-width:0"><span class="gn-k">${ic} ${esc(k)}</span><b>${esc(nv(x.n))}${premN(x.n)}</b><small>${esc(x.s||"")}</small></div></div>`:"";
   c.innerHTML=`<div class="row between" style="align-items:center"><span class="gn-e">🏆 Ganadores de ${esc(G.mesN||mesNom(G.mes))}</span><button class="gn-x" type="button">Ocultar</button></div>
    <h2>¡Felicidades, campeones! 🎉</h2>
-   ${it("🏝️",G.roatan&&G.roatan.k||"Viaje a Roatán",G.roatan)}${it("📚",G.libros&&G.libros.k||"Pack de libros",G.libros)}
-   ${(G.racha||[]).length?`<span class="gn-k" style="margin-top:4px">🔥 Mi Racha · los 3 más constantes</span>${G.racha.map((x,i)=>`<div class="gn-r"><span class="gn-md">${md[i]||""}</span>${avHTML(x.n,false,false)}<div class="grow" style="min-width:0"><b>${esc(nv(x.n))}${premN(x.n)}</b><small>${esc(x.s||"")}</small></div></div>`).join("")}`:""}
+   ${it(G.roatan&&G.roatan.ic||"🏝️",G.roatan&&G.roatan.k||"Viaje a Roatán",G.roatan)}${it(G.roatan2&&G.roatan2.ic||"🎟️",G.roatan2&&G.roatan2.k||"",G.roatan2)}${it(G.libros&&G.libros.ic||"📚",G.libros&&G.libros.k||"Pack de libros",G.libros)}
+   ${(G.racha||[]).length?`<span class="gn-k" style="margin-top:4px">${esc(G.rachaK||"🔥 Mi Racha · los 3 más constantes")}</span>${G.racha.map((x,i)=>`<div class="gn-r"><span class="gn-md">${md[i]||""}</span>${avHTML(x.n,false,false)}<div class="grow" style="min-width:0"><b>${esc(nv(x.n))}${premN(x.n)}</b><small>${esc(x.s||"")}</small></div></div>`).join("")}`:""}
    <div class="gn-ch">${G.esp?`<span>⚔️ ${G.esp} Líderes Espartanos</span>`:""}${G.lid?`<span>🛡️ ${G.lid} Líderes</span>`:""}${E.socios?`<span>👥 ${E.socios} socios nuevos</span>`:""}${E.pts?`<span>⚡ ${fmt(E.pts)} pts</span>`:""}${E.reg?`<span>📝 ${E.reg} registros</span>`:""}</div>
    ${G.nota?`<p class="gn-p">${esc(G.nota)}</p>`:""}`;
   c.querySelector(".gn-x").onclick=e=>{e.stopPropagation();window._ganOpen=0;renderGan()};
@@ -6906,13 +6906,15 @@ function h4Rank(){try{const L=(T.ranking||[]).filter(r=>+r.volumen>0).sort((a,b)
   return{k:"rank",g:"r",c:"#D97706",ic:"🏆",kk:"RANKING DEL MES",t,s,b:"Ver ›",fn:()=>h4Abrir("rank")}}catch(e){return null}}
 function h4Cita(){try{const n=Date.now(),L=(citas||[]).filter(x=>x.fecha===TODAY&&!x.cancel&&!x.hecha&&!x.res).map(x=>({x,i:citaIni(x).getTime()})).filter(o=>o.i-36e5<=n&&o.i+(o.x.dur||60)*6e4>n).sort((a,b)=>a.i-b.i);if(!L.length)return null;const{x,i}=L[0],vivo=n>=i-10*6e4;
   return{k:"cita",g:"h",c:"#0A7DAD",ic:"📅",kk:vivo?"🔴 AHORA":"⏰ EN "+Math.max(1,Math.round((i-n)/6e4))+" MIN · "+h12(x.hora).toUpperCase(),t:x.titulo||("Cita con "+(x.nombre||"")),s:(x.tipo==="zoom"?"Por Zoom":x.tipo==="whatsapp"?"Por WhatsApp":x.tipo==="persona"?"En persona":"Mi agenda")+(L.length>1?` · y ${L.length-1} más`:""),b:"Ver ›",fn:()=>h4Abrir("cita")}}catch(e){return null}}
+// 1 dic: Ganadores del mes en el carrusel HOY (la tarjeta #ganCard ya no se ve en Inicio limpio)
+function h4Gan(){try{const G=(T.config||{}).ganadores;if(!G||!G.hasta||Date.now()>Date.parse(G.hasta))return null;return{k:"gan",g:"i",c:"#B45309",ic:"🏆",kk:"GANADORES DE "+String(G.mesN||mesNom(G.mes)).toUpperCase(),t:"¡Felicidades, campeones!",s:G.sub||"Incentivo de viaje, libros y Sistema de liderazgo",b:"Ver ›",fn:()=>h4Abrir("gan")}}catch(e){return null}}
 function h4Items(){const box=$("#avBox"),U=[],H=[],I=[];
   if(box)box.querySelectorAll(".avSl").forEach(sl=>{if(sl.hidden)return;const k=sl.dataset.k,el=document.getElementById(k);if(!el||el.hidden)return;const M=H4_M[k]||["i","#0A7DAD","🔔","AVISO"];
     if(M[0]==="h"){const i=h4Ini(k);if(i&&Date.now()<i-36e5)return}
     const X=h4Txt(el);if(!X.t)return;const bt=h4Bt(el),bl=bt?(bt.innerText||"").trim().replace(/\s+/g," "):"",corto=bl&&bl.length<=13;
     const it={k,g:M[0],c:M[1],ic:M[2],kk:X.kk||M[3],t:X.t,s:X.s,b:corto?bl:"Ver ›",fn:corto?()=>bt.click():null};(M[0]==="u"?U:M[0]==="h"?H:I).push(it)});
   {const c=h4Cita();if(c)H.push(c)}
-  const C=h4Comp(),R=h4Rank(),A=[...U];if(C&&C.g==="c1")A.push(C);A.push(...H);if(C&&C.g==="c2")A.push(C);if(R)A.push(R);A.push(...I);
+  const C=h4Comp(),R=h4Rank(),GN=h4Gan(),A=[...U];if(GN)A.push(GN);if(C&&C.g==="c1")A.push(C);A.push(...H);if(C&&C.g==="c2")A.push(C);if(R)A.push(R);A.push(...I);
   const mas=A.slice(4);if(C&&C.g==="x")mas.unshift(C);window._h4Mas=mas;return A.slice(0,4)}
 let h4Mv=[];function h4Back(){h4Mv.forEach(([el,p,nx])=>{try{if(el.parentNode!==p){if(nx&&nx.parentNode===p)p.insertBefore(el,nx);else p.appendChild(el)}}catch(e){}});h4Mv=[]}
 function h4Det(k){const ids=k==="comp"?(czOn()?["czIni","clStrip"]:["compStrip","clStrip"]):[k];
@@ -6920,7 +6922,7 @@ function h4Det(k){const ids=k==="comp"?(czOn()?["czIni","clStrip"]:["compStrip",
   openSheet(`<div id="h4Sh"></div><button class="btn ghost" data-close style="width:100%;margin-top:12px">Cerrar</button>`);const sh=$("#h4Sh");
   ids.forEach(id=>{const el=document.getElementById(id);if(!el||el.hidden||!el.innerHTML.trim())return;h4Mv.push([el,el.parentNode,el.nextSibling]);sh.appendChild(el)});
   if(!sh.children.length){closeSheet();toast("Ya no hay nada pendiente aquí ✅")}}
-function h4Abrir(k){if(k==="rank"){eqTab="ranking";rankMetric="nuevos";try{setSeg("eqSeg",eqTab)}catch(e){}go("equipo");renderEquipo();return}
+function h4Abrir(k){if(k==="gan"){window._ganOpen=1;window._ganConf=1;try{renderGan()}catch(e){}h4Det("ganCard");return}if(k==="rank"){eqTab="ranking";rankMetric="nuevos";try{setSeg("eqSeg",eqTab)}catch(e){}go("equipo");renderEquipo();return}
   if(k==="cita"){go("agenda");return}h4Det(k)}
 let h4R=0;function h4Q(){if(h4R)return;h4R=requestAnimationFrame(()=>{h4R=0;try{h4Pinta()}catch(e){}})}
 function h4Pinta(){const w=$("#h4");if(!w)return;const on=H4_ON();document.body.classList.toggle("h4on",on);if(!on){w.hidden=true;return}try{avMover()}catch(e){}
@@ -6935,7 +6937,7 @@ function h4Dots(){const w=$("#h4"),A=(w&&w._A)||[],c=Math.min(h4Cur(),Math.max(0
 (function(){const w=document.getElementById("h4");if(!w)return;const tr=w.querySelector("#h4Tr");
   tr.addEventListener("scroll",()=>h4Dots(),{passive:true});const tq=()=>{window._h4T=Date.now()};tr.addEventListener("touchstart",tq,{passive:true});tr.addEventListener("pointerdown",tq);
   tr.addEventListener("click",e=>{const A=w._A||[],b=e.target.closest(".h4G"),c=e.target.closest(".h4C");if(!c)return;const x=A[+c.dataset.i];if(!x)return;if(b&&x.fn){x.fn();return}
-    if(x.k==="rank"||x.k==="cita")h4Abrir(x.k);else h4Det(x.k)});
+    if(x.k==="rank"||x.k==="cita"||x.k==="gan")h4Abrir(x.k);else h4Det(x.k)});
   setInterval(()=>{try{if(document.hidden||!H4_ON())return;h4Pinta();if(Date.now()-(window._h4T||0)<9000)return;const A=w._A||[];if(A.length<2||w.hidden)return;const c=h4Cur();if(A[c]&&A[c].g==="u"&&c===0&&Date.now()-(window._h4T||0)<60000)return;tr.scrollTo({left:((c+1)%A.length)*tr.clientWidth,behavior:"smooth"})}catch(e){}},6000)})();
 // ---------- Incentivo con contador (5 nov) ----------
 // config.incentivo {id, desde, hasta (UTC), t, sub, fin}: franja #incStrip arriba en Inicio con cuenta regresiva; se oculta sola al pasar `hasta`.
@@ -13119,7 +13121,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261201002726";var busy=false,pend=null;
+(function(){var V="20261201002914";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
