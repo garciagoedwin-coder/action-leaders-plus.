@@ -1308,6 +1308,17 @@ body.acc3 #tasks .counter{background:var(--surface-2);border-radius:12px;gap:2px
 #goIR.ac5ir{background:var(--surface)!important;color:var(--ink)!important;border:0!important;box-shadow:0 0 0 1px var(--line)!important;padding:12px 14px!important}
 #goIR.ac5ir .ahR{width:46px;height:46px;background:conic-gradient(var(--brand) calc(var(--p)*1%),var(--line) 0)}#goIR.ac5ir .ahR:before{inset:5px;background:var(--surface)}#goIR.ac5ir .ahR b{font-size:13px;color:var(--brand)}
 #goIR.ac5ir small{color:var(--muted)!important;opacity:1}#goIR.ac5ir b{color:var(--ink)}#goIR.ac5ir em{color:var(--muted)}
+.atC{border-radius:20px;background:radial-gradient(120% 90% at 0% 0%,#0f4d3a 0,#0b1424 62%);color:#fff;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 28px -16px rgba(10,30,60,.55)}
+.atH{display:flex;justify-content:space-between;align-items:center}.atH b{font-size:17px}.atH em{font-style:normal;font-size:12px;opacity:.75}
+.atP{display:flex;gap:12px;align-items:center;text-align:left;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px;color:#fff;font:inherit}
+.atPi{flex:none;width:46px;height:46px;border-radius:50%;background:#1DB954;color:#04210f;display:grid;place-items:center;font-size:18px;box-shadow:0 0 0 6px rgba(29,185,84,.18)}
+.atP small{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;color:#7ee2a8}.atP b{display:block;font-size:16px}.atP em{display:block;font-style:normal;font-size:12px;opacity:.75}
+.atOk{margin:0;font-size:13px;opacity:.85}
+.atL{display:flex;flex-direction:column}
+.atR{display:flex;gap:10px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid rgba(255,255,255,.1);padding:9px 2px;color:#fff;font:inherit}
+.atR[disabled]{opacity:.45}.atN{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:rgba(255,255,255,.1)}
+.atR.ok .atN{background:#16A34A}.atR.hoy .atN{background:#1DB954;color:#04210f}
+.atG{flex:1;min-width:0}.atG b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.atG small{display:block;font-size:11.5px;opacity:.7}.atR em{font-style:normal;opacity:.8}
 .ac5C{background:var(--surface);border-radius:18px;box-shadow:0 0 0 1px var(--line)}
 .ac5C.ac4I{box-shadow:0 0 0 1px var(--line)}.ac5C .ac4Ih b{font-size:14px}.ac5C .ac4Ih em{color:var(--muted);font-weight:600}.ac5C .ac4Ig img{width:38px;height:42px}.ac5C .ac4Ig .g img{opacity:.22}
 .ac5L{font-size:11px;font-weight:800;letter-spacing:1.6px;color:var(--muted);margin:8px 4px -4px}
@@ -11111,6 +11122,22 @@ function spRutHTML(done){const a=spCfg();if(spFin())return `<br><span class="chi
     return `<br><button type="button" class="npRut" data-spe="1">🎧 <b>Termine su audio de hoy</b>${pc?` · va en ${pc} %`:""}${fl?` · le faltan ${fl} min`:""} ▶</button>`}
   const mn=spMin(),pc=p&&p.l?Math.min(99,Math.round(p.l*100/mn)):0;
   return `<br><button type="button" class="npRut" data-spe="1">🎧 ${pc?`Siga escuchando su audio de hoy · <b>va en ${pc} %</b>`:`<b>Escuche su audio de hoy</b> · cuenta a los ${Math.round(mn/60000)} min`} ▶</button>`}
+function spOido(i){const k=spIdx();return i<k||(i===k&&spM5())}
+function atHTML(){const L=spLista();if(!L.length)return "";const k=spIdx(),on=spOn(),hoy=L[k];
+  const st=i=>spOido(i)?"ok":i===k&&on?"hoy":"lk";
+  const fila=(x,i)=>{const s=st(i);return `<button type="button" class="atR ${s}" data-atv="${i}"${s==="lk"?" disabled":""}><span class="atN">${s==="ok"?"✓":i+1}</span><span class="atG"><b>${esc(x.t||("Audio "+(i+1)))}</b><small>${s==="ok"?"Escuchado · toque para repetirlo":s==="hoy"?"Su audio de hoy · cuenta para su rutina":i===k?"Se abre al terminar su video de Networker Pro":"🔒 Se abre cuando le toque en su rutina"}</small></span><em>${s==="lk"?"🔒":"▶"}</em></button>`};
+  const top=hoy&&on&&!spFin()?`<button type="button" class="atP" data-atv="${k}"><span class="atPi">▶</span><span><small>AUDIO DE HOY · ${k+1}</small><b>${esc(hoy.t||"Audio "+(k+1))}</b><em>${spM5()?"✅ Ya cuenta · termínelo":"Cuenta a los "+Math.round(spMin()/60000)+" min para su rutina"}</em></span></button>`:`<p class="atOk">${spFin()?"🎉 Ya terminó su audio de hoy. Mañana se abre el siguiente.":"Su próximo audio se abre en su rutina."}</p>`;
+  return `<div class="atC"><div class="atH"><b>🎧 Audioteca</b><em>${L.filter((x,i)=>spOido(i)).length} de ${L.length} escuchados</em></div>${top}<div class="atL">${L.map(fila).join("")}</div></div>`}
+function atBind(b){b.querySelectorAll("[data-atv]").forEach(e=>e.onclick=()=>{const i=+e.dataset.atv;if(i===spIdx()&&spOn())spAbrir();else if(spOido(i))spRep(i)})}
+function spRep(i){const x=spLista()[i];if(!x)return;const K="spR:"+x.ep,p0=+(LS.get(K)||0);
+  openSheet(`<h3 style="margin:0 0 4px">🎧 Audio ${i+1}${x.t?" · "+esc(x.t):""}</h3><p class="small muted" style="margin:0 0 12px">Repaso libre: puede adelantar o regresar. No cuenta para la rutina (ya lo escuchó).</p>
+  <div id="spEmb" style="border-radius:14px;overflow:hidden;min-height:152px;background:var(--surface-2)"></div><p id="spTx" class="small muted" style="margin:8px 0 12px">Cargando el reproductor…</p><button class="btn" id="spCerrar" style="width:100%">Cerrar</button>`);
+  $("#spCerrar").onclick=()=>closeSheet();
+  spLoadAPI().then(api=>{const el=$("#spEmb");if(!el)return;const div=document.createElement("div");el.appendChild(div);
+    api.createController(div,{uri:"spotify:episode:"+x.ep,width:"100%",height:152},c=>{window._spCtl=c;const t=$("#spTx");if(t)t.textContent=p0>5000?"Toque ▶: sigue donde se quedó.":"Toque ▶ para escuchar.";
+      if(p0>5000){try{c.seek(Math.floor(p0/1000))}catch(e){}}
+      c.addListener("playback_update",ev=>{const d=ev&&ev.data;if(d&&d.position!=null)LS.set(K,d.position)})})}).catch(()=>{const t=$("#spTx");if(t)t.innerHTML=`No cargó el reproductor. <a href="https://open.spotify.com/episode/${x.ep}" target="_blank" rel="noopener">Abrirlo en Spotify</a>`});
+  const ob=new MutationObserver(()=>{if(!document.getElementById("spEmb")){try{window._spCtl&&window._spCtl.pause()}catch(e){}ob.disconnect()}});ob.observe(document.body,{childList:true,subtree:true})}
 function spLoadAPI(){return new Promise((ok,ko)=>{if(window._spAPI)return ok(window._spAPI);window.onSpotifyIframeApiReady=api=>{window._spAPI=api;ok(api)};
   if(!document.getElementById("spApiJs")){const sc=document.createElement("script");sc.id="spApiJs";sc.src="https://open.spotify.com/embed/iframe-api/v1";sc.async=true;sc.onerror=()=>ko(new Error("spotify"));document.head.appendChild(sc)}
   setTimeout(()=>{if(!window._spAPI)ko(new Error("tiempo"))},15000)})}
@@ -11136,7 +11163,7 @@ function spAbrir(){const a=spCfg();if(!a)return;const p0=spProg()||{m:0,dur:0,l:
         if(hecho&&!fin&&dur&&max>=dur*.95){fin=true;spMarca("f");try{renderTasks()}catch(e){}{const k=$("#spOk");if(k)k.hidden=true}try{confeti(document.getElementById("sheetPanel"),60)}catch(e){}toast("🎉 ¡Terminó su audio de hoy! Mañana le toca el siguiente");pinta(pos)}})})
   }).catch(()=>{const t=$("#spTx");if(t)t.innerHTML=`No se pudo cargar el reproductor. <a href="https://open.spotify.com/episode/${esc(a.ep)}" target="_blank" rel="noopener">Abrirlo en Spotify</a>`});
   pinta(0);
-  const o=document.getElementById("sheetPanel");if(o){const mo=new MutationObserver(()=>{if(!document.getElementById("spEmb")){try{ctl&&ctl.pause&&ctl.pause();ctl&&ctl.destroy&&ctl.destroy()}catch(e){}mo.disconnect();try{renderTasks()}catch(e){}}});mo.observe(o,{childList:true,subtree:true})}}
+  const o=document.getElementById("sheetPanel");if(o){const mo=new MutationObserver(()=>{if(!document.getElementById("spEmb")){try{ctl&&ctl.pause&&ctl.pause();ctl&&ctl.destroy&&ctl.destroy()}catch(e){}mo.disconnect();try{renderTasks()}catch(e){}try{if(document.querySelector("#v-academia.on, #v-academia:not([hidden])"))renderAca()}catch(e){}}});mo.observe(o,{childList:true,subtree:true})}}
 function npRutHTML(){const E=npEstado();if(!E)return "";
   if(E.fin&&!npSalaOk()&&!day.audio)return `<br><button type="button" class="npRut" data-np9="1">✈️ Paso 9 · <b>Viva su presentación virtual</b> (como su prospecto) ▶</button>`;
   if(E.hoyN)return `<br><span class="chip c-good" style="display:inline-flex;margin-top:6px">🎓 Video ${E.hoyN} de Networker Pro visto ✓</span>`;
@@ -11384,7 +11411,7 @@ function ac5Row(c){const p=c.tot?Math.round(c.v*100/c.tot):0,st=c.st==="dn"?`<em
 function aca4(b){const hd=$("#v-academia > .row.between");if(hd){const e=hd.querySelector(".eyebrow"),h=hd.querySelector("h1"),gp=$("#goPrompts");if(e)e.textContent="Academia";if(h)h.textContent="Centro de entrenamiento";if(gp)gp.hidden=true}
   {const g=$("#goIR");if(g)g.classList.add("ac5ir")}
   const S=acadEstado(),TU=acadTut(),op=LS.get("acaCat")||{},tot=S.C.length;
-  let h="";
+  let h=atHTML();
   {const I=npIns(),NM={1:"Despegue",2:"Presentador",3:"Cerrador",4:"Duplicador",c:"Constancia",g:"Espartano"};
    h+=`<button type="button" class="ac5C ac4I" id="ac4I"><span class="ac4Ih"><b>Mis insignias</b><em>${I.filter(x=>x.ok).length} de ${I.length} ›</em></span><span class="ac4Ig">${I.map(x=>`<span class="${x.ok?"":"g"}"><img src="${insSrc(x.n)}" alt="" decoding="async">${NM[x.n]||""}</span>`).join("")}</span></button>`}
   try{if(irModo()&&irEstado().grad)h+=`<div class="ac5C" id="ac4Grad" style="display:flex;gap:12px;align-items:center;padding:12px 14px"><img src="media/insignias/v3-espartano-e.webp?v=3" alt="" style="width:46px;height:auto;flex:none"><span style="flex:1;min-width:0"><small class="muted" style="font-weight:800;letter-spacing:.08em;font-size:11px">MI GRADUACIÓN</small><b style="display:block">🛡️ Espartano · Networker Pro</b><span style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="ac4GD" style="background:#E8C766;color:#3b2a00">🎓 Mi diploma</button><button type="button" class="btn sm ghost" id="ac4GF">📣 Compartir mi logro</button></span></span></div>`}catch(e){}
@@ -11403,6 +11430,7 @@ function aca4(b){const hd=$("#v-academia > .row.between");if(hd){const e=hd.quer
    <button type="button" class="ac5R" id="ac4Caja"><span class="ac5I">🧰</span><span class="ac5G"><b>Caja de herramientas</b><small>Historia, bienvenida, membresía…</small></span><em class="lk">›</em></button></div>`;
   b.innerHTML=h;
   b.querySelectorAll("[data-tmg]").forEach(x=>x.onclick=()=>bajarPdf(TM_GUIA,"Como-preparar-su-Action-Leaders-Training.pdf"));
+  atBind(b);
   {const i=$("#ac4I");if(i)i.onclick=()=>{const g=$("#goIR");if(g)g.click()}}
   {const d=$("#ac4GD");if(d)d.onclick=()=>dipDescargar();const f=$("#ac4GF");if(f)f.onclick=()=>irFlyer(null)}
   {const a=$("#ac5Av");if(a)a.onclick=()=>{const O=LS.get("acaAvisar")||{};O[a.dataset.k]=Date.now();try{LS.set("acaAvisar",O)}catch(e){}a.textContent="✓ Le avisaremos";a.classList.add("on");toast("🔔 Listo, le avisaremos cuando abra el curso")}}
@@ -13121,7 +13149,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261201002914";var busy=false,pend=null;
+(function(){var V="20261201075711";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
