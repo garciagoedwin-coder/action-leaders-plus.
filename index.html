@@ -11091,12 +11091,13 @@ function spLoadAPI(){return new Promise((ok,ko)=>{if(window._spAPI)return ok(win
   if(!document.getElementById("spApiJs")){const sc=document.createElement("script");sc.id="spApiJs";sc.src="https://open.spotify.com/embed/iframe-api/v1";sc.async=true;sc.onerror=()=>ko(new Error("spotify"));document.head.appendChild(sc)}
   setTimeout(()=>{if(!window._spAPI)ko(new Error("tiempo"))},15000)})}
 function spAbrir(){const a=spCfg();if(!a)return;const p0=spProg()||{d:TODAY,m:0,dur:0,l:0},MN=spMin(),mnT=Math.round(MN/60000);
-  openSheet(`<h3 style="margin:0 0 4px">🎧 Su audio de hoy</h3><p class="small muted" style="margin:0 0 12px">${a.t?esc(a.t)+" · ":""}Su rutina se marca sola a los ${mnT} minutos de escucharlo (solo cuenta mientras suena). Si adelanta, regresa a donde iba.</p>
+  openSheet(`<h3 style="margin:0 0 4px">🎧 Su audio de hoy</h3><p class="small muted" style="margin:0 0 12px">${a.t?esc(a.t)+" · ":""}Con ${mnT} minutos su rutina de hoy ya cuenta. Lo demás es para usted.</p>
   <div id="spEmb" style="border-radius:14px;overflow:hidden;min-height:152px;background:var(--surface-2)"></div>
-  <div style="margin:12px 0 4px;height:8px;border-radius:6px;background:var(--surface-2);overflow:hidden"><i id="spBar" style="display:block;height:100%;width:0;background:var(--brand);transition:width .4s"></i></div>
+  <div id="spOk" hidden style="margin:12px 0 4px;padding:14px;border-radius:14px;background:color-mix(in srgb,#16A34A 10%,var(--surface));box-shadow:0 0 0 1px color-mix(in srgb,#16A34A 35%,transparent)"><b style="display:block;font-size:17px;color:#15803D">✅ ¡Acción completada!</b><span class="small" style="display:block;margin:4px 0 10px;color:var(--ink)">Su Auto desarrollo de hoy ya cuenta. Si quiere, siga escuchando; si no, puede volver a su rutina.</span><div style="display:flex;gap:8px"><button class="btn" id="spSeg" style="flex:1;background:#16A34A">🎧 Seguir escuchando</button><button class="btn ghost" id="spVol" style="flex:1">Volver a mi rutina</button></div></div>
+  <div id="spBarW" style="margin:12px 0 4px;height:8px;border-radius:6px;background:var(--surface-2);overflow:hidden"><i id="spBar" style="display:block;height:100%;width:0;background:var(--brand);transition:width .4s"></i></div>
   <p id="spTx" class="small muted" style="margin:4px 0 12px">Cargando el reproductor…</p>
   <button class="btn" id="spCerrar" style="width:100%">Cerrar</button>`);
-  $("#spCerrar").onclick=()=>closeSheet();
+  $("#spCerrar").onclick=()=>closeSheet();$("#spVol").onclick=()=>closeSheet();$("#spSeg").onclick=()=>{const k=$("#spOk");if(k)k.hidden=true};
   let max=p0.m||0,dur=p0.dur||0,lis=p0.l||0,last=Date.now(),hecho=!!day.audio,ctl=null;
   const meta=()=>dur&&dur<MN?dur*.9:MN,avance=()=>dur&&dur<MN?max:lis;
   const pinta=pos=>{const pc=hecho?100:Math.min(100,Math.round(avance()*100/meta())),b=$("#spBar"),t=$("#spTx");if(b)b.style.width=pc+"%";if(t)t.textContent=hecho?"✅ Ya cuenta para su rutina · puede seguir escuchando":avance()>0?`Va en ${pc} % · faltan ${Math.max(1,Math.ceil((meta()-avance())/60000))} min para marcarlo`:"Toque ▶ para empezar"};
@@ -11107,7 +11108,7 @@ function spAbrir(){const a=spCfg();if(!a)return;const p0=spProg()||{d:TODAY,m:0,
       c.addListener("playback_update",ev=>{const d=ev&&ev.data;if(!d)return;const pos=d.position||0,now=Date.now();if(d.duration)dur=d.duration;
         if(!d.isPaused&&!d.isBuffering){if(pos>max+4000+1.5*(now-last)){try{c.seek(Math.floor(max/1000))}catch(e){}last=now;return}if(pos>max)max=pos;lis+=Math.min(3000,Math.max(0,now-last))}
         last=now;guarda();pinta(pos);
-        if(!hecho&&avance()>=meta()){hecho=true;if(!day.audio){day.audio=1;try{renderTasks();saveDay()}catch(e){}try{confeti(document.getElementById("sheetPanel"),40)}catch(e){}toast("🎧 ¡Listo! Punto de Auto desarrollo marcado ✓")}pinta(pos)}})})
+        if(!hecho&&avance()>=meta()){hecho=true;if(!day.audio){day.audio=1;try{renderTasks();saveDay()}catch(e){}try{confeti(document.getElementById("sheetPanel"),40)}catch(e){}try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}{const k=$("#spOk"),w=$("#spBarW");if(k)k.hidden=false;if(w)w.hidden=true}toast("🎧 ¡Listo! Punto de Auto desarrollo marcado ✓")}pinta(pos)}})})
   }).catch(()=>{const t=$("#spTx");if(t)t.innerHTML=`No se pudo cargar el reproductor. <a href="https://open.spotify.com/episode/${esc(a.ep)}" target="_blank" rel="noopener">Abrirlo en Spotify</a>`});
   pinta(0);
   const o=document.getElementById("sheetPanel");if(o){const mo=new MutationObserver(()=>{if(!document.getElementById("spEmb")){try{ctl&&ctl.pause&&ctl.pause();ctl&&ctl.destroy&&ctl.destroy()}catch(e){}mo.disconnect()}});mo.observe(o,{childList:true,subtree:true})}}
@@ -13095,7 +13096,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261130233844";var busy=false,pend=null;
+(function(){var V="20261130234150";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
