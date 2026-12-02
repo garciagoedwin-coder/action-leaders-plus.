@@ -9938,7 +9938,7 @@ function c9Top(c){const id=esc(c.id),h=flH(c),P=crmV2P(c),pr=!!yaPresentado(c),a
   if(!P)return crmV2Sig0(c);
   const k=P.k;
   if((k==="sal"||k==="resal")&&!c7HolaHoy(c))return c9Card("v","PASO 1 · SALUDO",k==="resal"?"Vuelva a saludarlo":"Salúdelo para abrir la conversación",`<button type="button" class="c9B w" data-c7h="${id}">💬 Saludar por WhatsApp</button>`,c9Ft("Saludo listo · lo puede cambiar",an));
-  if(k==="preg"&&P.q==="sal"||((k==="sal"||k==="resal")&&c7HolaHoy(c)))return c9Card("q","PASO 1 · SALUDO","¿Le contestó?",c9Op(id,[["si","✅ Sí"],["nr","⏳ Todavía no"],["no","✖ No",1]]),c9Ft("Saludo enviado · "+esc(c9Hr(c.hola||h.sal||Date.now())),`<button type="button" data-c7o="${id}">Volver a abrir ›</button>`));
+  if(k==="preg"&&P.q==="sal"||((k==="sal"||k==="resal")&&c7HolaHoy(c)))return c9Card("q","PASO 1 · SALUDO","¿Le contestó?",c9Op(id,[["si","✅ Sí"],["nr","⏳ Todavía no"],["no","✖ No",1]]).replace(/data-flr="/g,'data-c9sa="'),c9Ft("Saludo enviado · "+esc(c9Hr(c.hola||h.sal||Date.now())),`<button type="button" data-c7o="${id}">Volver a abrir ›</button>`));
   if(k==="espera"){const inv=!!h.inv;return c9Card("q",inv?"PASO 2 · INVITAR":"PASO 1 · SALUDO",esc(P.txt),`<div class="c9O"><button type="button" data-flr="${id}|si">${inv?"✅ Ya me dijo que sí":"✅ Ya me contestó"}</button><button type="button" data-flgo="${id}|${inv?"rinv":"resal"}">💬 Escribirle ya</button></div>`,c9Ft("",an))}
   if(k==="inv"||k==="rinv")return c9Card("v","PASO 2 · INVITAR",k==="rinv"?"Retome la invitación":"Invítelo a escuchar la información",`<button type="button" class="c9B w" data-flgo="${id}|${k}">💬 Invitarlo · mensaje listo</button>`,c9Ft("Le pregunta si está abierto a escuchar",an));
   if(k==="preg"&&P.q==="inv")return c9Card("q","PASO 2 · INVITAR","¿Qué le respondió a su invitación?",c9Op(id,[["si","✅ Sí"],["pen","🤔 Lo pensará"],["no","✖ No",1]]),c9Ft("Invitación enviada · "+esc(c9Hr(h.inv||Date.now())),`<button type="button" data-flgo="${id}|inv">Volver a abrir ›</button>`));
@@ -9982,6 +9982,10 @@ function c9Vuelve(c){const f=String(c.name||"").split(" ")[0];
   openSheet(`<h2>👋 Saludó a ${esc(f)}</h2><p class="small muted" style="margin:0 0 14px">¿Ya le contestó?</p><button class="btn" id="c9Si" style="width:100%;background:#16A34A;color:#fff">✅ Ya me contestó</button><button class="btn ghost" id="c9No" style="width:100%;margin-top:8px">⏳ Aún no contesta</button><p class="small muted" style="margin:12px 0 0;text-align:center">«Aún no contesta» guarda el saludo y se lo recordamos en 2 días.</p>`,()=>{
    $("#c9Si").onclick=async()=>{closeSheet();await flResp(c,"si");setTimeout(()=>flEnviar(c,"inv"),350)};
    $("#c9No").onclick=async()=>{closeSheet();const d2=addD(TODAY,2);if(!c.next||c.next<d2)c.next=d2;await flResp(c,"nr");toast("⏳ Listo · se lo recordamos el "+niceDate(d2))}})}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-c9sa]");if(!b)return;e.preventDefault();e.stopPropagation();
+  const [id,v]=b.dataset.c9sa.split("|"),c=(contacts||[]).find(y=>y.id===id);if(!c)return; /* 2 dic: si el saludo quedó guardado pero el paso 1 no (p. ej. tras «Volver al paso anterior»), se marca antes de responder */
+  c.fl=Object.assign({h:{},r:""},c.fl||{});if(!c.fl.h.sal){c.fl.h=Object.assign({},c.fl.h,{sal:c.hola||Date.now()});c.fl.r=""}
+  if(v==="si"&&(c.stage||"Nuevo")==="Nuevo"){try{stAvanza(c,"Contactado","le contestó el saludo")}catch(x){}}flResp(c,v)},true);
 document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-c9no],[data-c9z],[data-c9u],[data-c9zr],[data-c9zx],[data-c9pr],[data-c9rp],[data-c9et],[data-c9gq],[data-c9gp],[data-c9sg]");if(!b)return;e.preventDefault();e.stopPropagation();
   const d=b.dataset,raw=d.c9no||d.c9z||d.c9u||d.c9zr||d.c9zx||d.c9pr||d.c9rp||d.c9et||d.c9gq||d.c9gp||d.c9sg||"",[id,x]=raw.split("|"),c=(contacts||[]).find(y=>y.id===id);if(!c)return;
   if(d.c9no!=null){if(!b.dataset.ok||Date.now()-b.dataset.ok>3000){b.dataset.ok=Date.now();b.dataset.tx=b.textContent;b.textContent="¿Seguro? Toque otra vez";b.classList.add("sure");setTimeout(()=>{if(b.isConnected&&b.dataset.ok&&Date.now()-b.dataset.ok>=2900){b.textContent=b.dataset.tx;b.classList.remove("sure");b.dataset.ok=""}},3000);return}flResp(c,x);return}
@@ -13306,7 +13310,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261202141750";var busy=false,pend=null;
+(function(){var V="20261202142244";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
