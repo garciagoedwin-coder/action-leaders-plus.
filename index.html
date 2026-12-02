@@ -3796,8 +3796,11 @@ function renderGan(){const c=$("#ganCard");if(!c)return;const G=(T.config||{}).g
 
 const COMP_R=[{k:"Líder",ic:"🛡️",t:"Líder",pts:200,d:"200 pts personales"},{k:"Team Leader",ic:"⚔️",t:"Espartano · Team Leader",pts:500,d:"500 pts personales"},{k:"Membresía gratuita",ic:"💎",t:"Membresía gratuita",pts:0,d:"Su membresía sin costo"},{k:"Marketing Director",ic:"🟢",t:"Marketing Director",pts:0,d:"Su primer rango de director"},{k:"SM Director",ic:"🔵",t:"SM Director",pts:0,d:"Senior Marketing Director"},{k:"Regional Director",ic:"🟠",t:"Regional Director",pts:0,d:""},{k:"National Director",ic:"🔴",t:"National Director",pts:0,d:""},{k:"International Director",ic:"🟣",t:"International Director",pts:0,d:""}];
 const compR=k=>COMP_R.find(r=>r.k===k)||null;
+// 1 dic (Edwin): los del Sistema de liderazgo hacen SOLO el compromiso de líderes (por rango); el compromiso del mes es para los demás socios (si no, se duplica)
+function compLzYo(){try{const c=T.config&&T.config.cierreLz;return !!(c&&c.rg&&clAbierto()&&lzSoyMiembro()&&!esSoloAdminYo())}catch(e){return false}}
+function compEsLz(n){try{const c=T.config&&T.config.cierreLz;if(!c||!c.rg||!n)return false;return (T.lideres||[]).some(l=>[l.nombre,l.nombreRanking].filter(Boolean).flatMap(x=>String(x).split("|")).some(x=>sameN(x,n)||sameN(aliasRank(x),aliasRank(n))))}catch(e){return false}}
 function miComp(){const c=(regDoc&&regDoc.comp)||null;return c&&c.mes===mesMeta()?c:null}
-function compPuede(){const C=(T.config||{}).compromiso;if(!C||!fbUser||!regDoc||SOLO_ADMIN.includes(String(fbUser.email||"").toLowerCase()))return false;return !(C.desde&&Date.now()<Date.parse(C.desde))}
+function compPuede(){const C=(T.config||{}).compromiso;if(!C||!fbUser||!regDoc||SOLO_ADMIN.includes(String(fbUser.email||"").toLowerCase()))return false;if(compLzYo())return false;return !(C.desde&&Date.now()<Date.parse(C.desde))}
 function compDias(){const n=new Date(),f=new Date(n.getFullYear(),n.getMonth()+1,1);return Math.max(0,Math.ceil((f-n)/864e5))}
 async function compGuardar(o){const nm=Object.assign({mes:mesMeta(),t:Date.now(),no:false},o); // no:false: el merge de Firestore dejaba pegado un "No" anterior (10 nov)
   await store.db.doc("users/"+store.uid).set({comp:nm},{merge:true});regDoc=Object.assign({},regDoc,{comp:nm});
@@ -3910,10 +3913,10 @@ function renderComp(solo){try{czIniPinta()}catch(e){}try{h4Q()}catch(e){}const s
 let mqL=null,mqT=0,mqTick=null;
 function mqCfg(){const M=(T.config||{}).metaEquipo;return M&&M.mes===mesMeta()&&+M.pts?M:null}
 function mqCargar(force){if(!store.db||!mqCfg())return;if(!force&&mqL&&Date.now()-mqT<600000)return;mqT=Date.now();
-  rdCache("mq"+mesMeta(),30*60e3,force,()=>store.db.collection("constancia").where("comp.mes",mesMeta()).getCache(),()=>store.db.collection("constancia").where("comp.mes",mesMeta()).get()).then(q=>{mqL=q.docs.map(d=>{const x=d.data()||{},c=x.comp||{};return{uid:d.id,n:x.nombre||"",no:!!c.no,v:+c.vol||(+c.act||0)*200,r:c.rango||"",t:+c.t||0}}).filter(x=>!x.no&&x.n);renderMetaEq(true);try{const ve=$("#v-equipo");if(ve&&!ve.hidden&&eqTab==="ranking"&&rankMetric==="liderazgo")renderEquipo()}catch(e){}}).catch(()=>{mqL=mqL||[]})}
+  rdCache("mq"+mesMeta(),30*60e3,force,()=>store.db.collection("constancia").where("comp.mes",mesMeta()).getCache(),()=>store.db.collection("constancia").where("comp.mes",mesMeta()).get()).then(q=>{mqL=q.docs.map(d=>{const x=d.data()||{},c=x.comp||{};return{uid:d.id,n:x.nombre||"",no:!!c.no,v:+c.vol||(+c.act||0)*200,r:c.rango||"",t:+c.t||0}}).filter(x=>!x.no&&x.n&&!compEsLz(x.n));renderMetaEq(true);try{const ve=$("#v-equipo");if(ve&&!ve.hidden&&eqTab==="ranking"&&rankMetric==="liderazgo")renderEquipo()}catch(e){}}).catch(()=>{mqL=mqL||[]})}
 function renderMetaEq(cargado){const c=$("#metaEq");if(!c)return;const M=mqCfg();if(!M||!fbUser){c.hidden=true;return}
   mqCargar(); // respeta su caché de 10 min; antes solo cargaba una vez y no se refrescaba
-  let L=(mqL||[]).slice();const yo=miComp();
+  let L=(mqL||[]).slice();const yo=compLzYo()?null:miComp();
   if(yo&&!yo.no&&store.uid){L=L.filter(x=>x.uid!==store.uid);L.push({uid:store.uid,n:miNombreFull()||miNombreCorto(),v:+yo.vol||(+yo.act||0)*200,r:yo.rango||"",t:+yo.t||Date.now()})}
   L.sort((a,b)=>b.t-a.t);
   const meta=+M.pts,comp=L.reduce((a,x)=>a+x.v,0),log=(T.ranking||[]).reduce((a,r)=>a+(+r.volumen||0),0),pc=v=>Math.max(v?2:0,Math.min(100,Math.round(v*100/meta)));
@@ -13183,7 +13186,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261201215541";var busy=false,pend=null;
+(function(){var V="20261201220229";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
