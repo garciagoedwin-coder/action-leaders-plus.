@@ -9930,16 +9930,16 @@ function c9Top(c){const id=esc(c.id),h=flH(c),P=crmV2P(c),pr=!!yaPresentado(c),a
   if(h.u1&&!h.agd&&!pr)return c9Card("q","PASO 3 · REUNIÓN 1 A 1","¿Qué le respondió?",`<button type="button" class="c9B" data-c9dia="${id}">✅ Ya me dijo el día</button><div class="c9O" style="margin-top:8px"><button type="button" data-c9w="${id}">⏳ Todavía no contesta</button><button type="button" class="no" data-c9no="${id}|no">✖ No le interesa</button></div>`,c9Ft("Mensaje enviado · "+esc(c9Hr(h.u1)),`<button type="button" data-c9re="${id}|u">Volver a abrir ›</button>`));
   // Zoom elegido
   if(h.zm&&!pr){const z=c.zm||{},ini=c9Ini(z.f,z.h),fa=Math.round((ini-Date.now())/6e4);
-    if(fa>0&&fa<=35)return c9Card("v","PASO 4 · ZOOM EN VIVO","⏰ Empieza en "+fa+" min · recuérdele",`<button type="button" class="c9B w" data-c9zr="${id}">💬 Recordarle con el enlace</button>`,c9Ft(esc((z.ti||"Presentación")+" · "+c9ZTx(z))));
-    if(Date.now()<ini)return c9Card("","PASO 4 · ZOOM EN VIVO","🌎 Invitado al Zoom",`<div class="c9Bx"><b>${esc(z.ti||"Presentación de negocios")}</b><small>${esc(z.f?c9ZTx(z):"")}</small></div><button type="button" class="c9B w" data-c9zr="${id}">💬 Recordarle el Zoom</button>`,c9Ft("Invitado · "+esc(c9Hr(h.zm)),`<button type="button" data-c9zx="${id}">Cambiar ›</button>`));
-    return c9Card("q","PASO 4 · ZOOM EN VIVO","¿Entró al Zoom?",`<div class="c9O"><button type="button" data-c9pr="${id}|z">✅ Sí entró</button><button type="button" data-c9zx="${id}">✖ No entró</button></div>`,c9Ft(esc((z.ti||"Presentación")+" · "+(z.f?c9ZTx(z):""))),"")}
+    if(fa>0&&fa<=35)return c9Card("v","PASO 3 · ZOOM EN VIVO","⏰ Empieza en "+fa+" min · recuérdele",`<button type="button" class="c9B w" data-c9zr="${id}">💬 Recordarle con el enlace</button>`,c9Ft(esc((z.ti||"Presentación")+" · "+c9ZTx(z))));
+    if(Date.now()<ini)return c9Card("","PASO 3 · ZOOM EN VIVO","🌎 Invitado al Zoom",`<div class="c9Bx"><b>${esc(z.ti||"Presentación de negocios")}</b><small>${esc(z.f?c9ZTx(z):"")}</small></div><button type="button" class="c9B w" data-c9zr="${id}">💬 Recordarle el Zoom</button>`,c9Ft("Invitado · "+esc(c9Hr(h.zm)),`<button type="button" data-c9zx="${id}">Cambiar ›</button>`));
+    return c9Card("q","PASO 3 · ZOOM EN VIVO","¿Entró al Zoom?",`<div class="c9O"><button type="button" data-c9pr="${id}|z">✅ Sí entró</button><button type="button" data-c9zx="${id}">✖ No entró</button></div>`,c9Ft(esc((z.ti||"Presentación")+" · "+(z.f?c9ZTx(z):""))),"")}
   // Reunión 1 a 1 elegida
   if(P&&P.k==="pres"&&!pr){const ci=c9Cita(c);
     if(!ci)return c9Card("v","PASO 3 · REUNIÓN 1 A 1","🤝 Ponga el día y la hora",`<button type="button" class="c9B" data-cita="${id}">📅 Poner la cita</button><div class="c9O" style="margin-top:8px"><button type="button" data-c9pr="${id}|u">✅ Ya nos reunimos</button></div>`,c9Ft("",an));
     const ini=c9Ini(ci.fecha,ci.hora);
-    {const fa=Math.round((ini-Date.now())/6e4);if(fa>0&&fa<=35)return c9Card("v","PASO 4 · REUNIÓN 1 A 1","⏰ Su cita es en "+fa+" min · confírmele",`<button type="button" class="c9B w" data-c9cf="${id}">💬 Confirmarle por WhatsApp</button>`,c9Ft(esc("Cita · "+citaCuando(ci)),`<button type="button" data-c9pr="${id}|u">✅ Ya nos reunimos</button>`))}
-    if(Date.now()<ini-30*6e4)return c9Card("","PASO 4 · REUNIÓN 1 A 1","🤝 Tiene reunión con "+esc(String(c.name||"").split(" ")[0]),`<div class="c9Bx"><b>${esc(citaCuando(ci))}</b><small>${ci.tipo==="zoom"?"Por Zoom":ci.tipo==="whatsapp"?"Por WhatsApp":"En persona"}${ci.lugar?" · "+esc(ci.lugar):""}</small></div>${presOk()?`<button type="button" class="c9B" data-pres="${id}">🎤 Presentarle con la app</button>`:""}`,c9Ft("Cita guardada en su agenda",`<button type="button" data-c9pr="${id}|u">✅ Ya nos reunimos</button>`));
-    return c9Card("q","PASO 4 · REUNIÓN 1 A 1","¿Se reunieron?",`<div class="c9O"><button type="button" data-c9pr="${id}|u">✅ Sí</button><button type="button" data-c9rp="${id}">✖ No, reprogramar</button></div>`,c9Ft(esc("Cita · "+citaCuando(ci))),"")}
+    {const fa=Math.round((ini-Date.now())/6e4);if(fa>0&&fa<=35)return c9Card("v","PASO 3 · REUNIÓN 1 A 1","⏰ Su cita es en "+fa+" min · confírmele",`<button type="button" class="c9B w" data-c9cf="${id}">💬 Confirmarle por WhatsApp</button>`,c9Ft(esc("Cita · "+citaCuando(ci)),`<button type="button" data-c9pr="${id}|u">✅ Ya nos reunimos</button>`))}
+    if(Date.now()<ini-30*6e4)return c9Card("","PASO 3 · REUNIÓN 1 A 1","🤝 Tiene reunión con "+esc(String(c.name||"").split(" ")[0]),`<div class="c9Bx"><b>${esc(citaCuando(ci))}</b><small>${ci.tipo==="zoom"?"Por Zoom":ci.tipo==="whatsapp"?"Por WhatsApp":"En persona"}${ci.lugar?" · "+esc(ci.lugar):""}</small></div>${presOk()?`<button type="button" class="c9B" data-pres="${id}">🎤 Presentarle con la app</button>`:""}`,c9Ft("Cita guardada en su agenda",`<button type="button" data-c9pr="${id}|u">✅ Ya nos reunimos</button>`));
+    return c9Card("q","PASO 3 · REUNIÓN 1 A 1","¿Se reunieron?",`<div class="c9O"><button type="button" data-c9pr="${id}|u">✅ Sí</button><button type="button" data-c9rp="${id}">✖ No, reprogramar</button></div>`,c9Ft(esc("Cita · "+citaCuando(ci))),"")}
   if(!P)return crmV2Sig0(c);
   const k=P.k;
   if((k==="sal"||k==="resal")&&!c7HolaHoy(c))return c9Card("v","PASO 1 · SALUDO",k==="resal"?"Vuelva a saludarlo":"Salúdelo para abrir la conversación",`<button type="button" class="c9B w" data-c7h="${id}">💬 Saludar por WhatsApp</button>`,c9Ft("Saludo listo · lo puede cambiar",an));
@@ -9985,8 +9985,9 @@ function c9Zoom(c,eid){const e=(T.eventos||[]).find(x=>x.id===eid);if(!e)return;
    <button class="btn ghost" id="c9ZWa" style="width:100%;margin-top:6px">💬 Enviar solo el mensaje${n?" a "+esc(f):""}</button>
    <p class="small muted" style="margin:6px 0 0">Con el flyer, el teléfono le pide elegir el chat de ${esc(f)} en WhatsApp.</p>`,()=>{
     const ta=$("#c9ZT");ta.value=c9ZMsg(c,e);tuBind(c,"c9ZTu",()=>{ta.value=c9ZMsg(c,e)});
+    // 2 dic: el iPhone a veces dice «cancelado» aunque sí se envió → se marca al tocar (se deshace con «Cambiar ›»)
     $("#c9ZGo").onclick=async()=>{const t=ta.value;if(!file){toast("El flyer aún se está creando");return}const d={text:t};if(navigator.canShare&&navigator.canShare({files:[file]}))d.files=[file];
-      if(navigator.share){try{window.__shWa=n||"";window.__shNm=f;await navigator.share(d);marca();closeSheet();toast("✅ Invitación enviada");return}catch(x){if(x&&x.name==="AbortError")return}}
+      if(navigator.share){const pr=navigator.share(d);marca();closeSheet();try{await pr;toast("✅ Invitación enviada")}catch(x){if(!(x&&x.name==="AbortError"))waIr("https://wa.me/"+(n||"")+"?text="+encodeURIComponent(t))}return}
       waIr("https://wa.me/"+(n||"")+"?text="+encodeURIComponent(t));marca();closeSheet()};
     $("#c9ZWa").onclick=()=>{waIr("https://wa.me/"+(n||"")+"?text="+encodeURIComponent(ta.value));marca();closeSheet()};
   });
@@ -13391,7 +13392,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261202154008";var busy=false,pend=null;
+(function(){var V="20261202155403";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
