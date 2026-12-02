@@ -452,8 +452,12 @@ async function main() {
     P.forEach(p => hist[p.uid] = p.h || []);
     // 15 nov: "sis": true → solo miembros del Sistema de liderazgo (push.sis) y los 3 admins
     const ADMS = D.sis ? new Set((await db.collection("users").where("email", "in", ADMINS).get()).docs.map(d => d.id)) : null;
+    // 1 dic: push.sis puede quedar viejo (lo pone la app); con "sis" se confirma con el claim sis de la cuenta (lo actualiza aprobar.mjs)
+    let SIS = null;
+    if (D.sis) { const { getAuth } = await import("firebase-admin/auth"); SIS = new Set(); const ids = P.map(p => ({ uid: p.uid }));
+      for (let i = 0; i < ids.length; i += 100) { const r = await getAuth().getUsers(ids.slice(i, i + 100)); r.users.forEach(u => { if ((u.customClaims || {}).sis) SIS.add(u.uid); }); } }
     let nS = 0;
-    for (const p of P) { if (ADMS && !p.sis && !ADMS.has(p.uid)) continue; nS++; salida.push([p.uid, p.tk, { title: D.title, body: D.body }]); }
+    for (const p of P) { if (ADMS && !SIS.has(p.uid) && !ADMS.has(p.uid)) continue; nS++; salida.push([p.uid, p.tk, Object.assign({ title: D.title, body: D.body }, D.v ? { v: D.v } : {})]); }
     if (ADMS) console.log("Solo sistema de liderazgo:", nS);
   } else if (modo === "recodia") {
     // 13 nov (Edwin): DÍA DE RECONOCIMIENTOS, el 1 de cada mes. Quienes llegaron por primera vez a Team Leader o a un rango el mes pasado
