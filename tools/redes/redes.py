@@ -554,7 +554,7 @@ def noche(d, fecha, ahora, R, carp, st):
     if g.get('mes') and st.get('gan') != g['mes']:
         st['gan'] = g['mes']
         L = []
-        for k in ['roatan', 'libros']:
+        for k in ['roatan', 'roatan2', 'libros']:
             if g.get(k) and g[k].get('n'):
                 L.append({'n': nom_corto(g[k]['n']), 's': re.sub(r'(?i)viaje a roat[aá]n|roat[aá]n', 'Incentivo de viaje', g[k].get('k', '')), 'foto': d.foto(g[k]['n'])})
         for i2, r in enumerate(g.get('racha') or []):
