@@ -550,7 +550,7 @@ async function main() {
     }
     let RC = [];
     if (tlCambio || rgCambio) { // 13 nov: llegó a Team Leader o a un rango POR PRIMERA VEZ → se guarda el mes en team/reco.h[uid][rk] (una sola vez)
-      const ref = db.doc("team/reco"), H = ((await ref.get()).data() || {}).h || {}, mes = mesUTC();
+      const ref = db.doc("team/reco"), H = ((await ref.get()).data() || {}).h || {}, mes = (NJ.config || {}).recoMes || mesUTC(); // 1 dic: config.recoMes = rangos logrados el mes pasado que se cargan tarde
       RC = recoCambios(VJ, NJ, users).filter(c => !(H[c.uid] || {})[c.rk]);
       console.log("Reconocimientos nuevos:", RC.length);
       if (!DRY && RC.length) { const up = {}; RC.forEach(c => { up[c.uid] = Object.assign({}, up[c.uid], { [c.rk]: mes }); }); await ref.set({ h: up, t: Date.now() }, { merge: true }); }
@@ -576,6 +576,10 @@ async function main() {
       const adm = users.filter(u => ADMINS.includes(String(u.email || "").toLowerCase())).map(u => u.uid);
       for (const c of RC) {
         const d = await db.doc("push/" + c.uid).get(); const x = d.exists ? d.data() : {}; hist[c.uid] = hist[c.uid] || x.h || [];
+        if (c.mes < mesUTC()) { // ya pasó su Día de reconocimientos: flyer libre, se avisa a la persona, su línea y los admins
+          if (x.tk) salida.push([c.uid, x.tk, msgReco(c, true)]);
+          for (const u of [...new Set([...c.linea, ...adm])]) { if (u === c.uid) continue; const t = await pushDe(u); if (t) salida.push([u, t, msgReco(c, false)]); }
+          continue; }
         if (x.tk) salida.push([c.uid, x.tk, msgRecoYa(c, c.mes)]); // solo a la persona; su línea lo celebra el día 1
       }
     }
