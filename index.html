@@ -1111,7 +1111,8 @@ nav.tabs{margin:0 10px calc(8px + env(safe-area-inset-bottom,0px));border:1px so
 @media (prefers-reduced-motion:reduce){.irSlim:not(.hero).urge,.rut-al.rutDone .rdChk{animation:none}header.top{transition:none}}
 
 /* Rendimiento: brillos decorativos se ven 3 veces y se quedan quietos; los avisos (pulso Inicio Rápido, fuego, en vivo, urgente) siguen. */
-.actBan::after,.rc-live::after,.rc-jm::after,.rcCard.vivo::before,.rutCard::before,#l3Card,#motto,.mq-bar i.c,.rut-al.rutDone .rdIc,.rut-al.rutDone .rdChk,.nxShare{animation-iteration-count:3!important}
+.actBan::after,.rc-live::after,.rc-jm::after,.rcCard.vivo::before,.rutCard::before,#l3Card,#motto,.mq-bar i.c,.rut-al.rutDone .rdIc,.rut-al.rutDone .rdChk,.nxShare,.evCard.evRes #evSeg,.audP,.czC::before,.czC .czV i,.czC .czN,.czC .czBar u::after,.presIni,.presIni .pmic,.npTag i,.cp6S span b,.cp6B::after,body.rk6on #metaEqR::before,.mq6H::before,#clStrip.sem,#clStrip .clSt .dt,#clStrip .clSB i{animation-iteration-count:3!important}
+/* 2 dic (Edwin «Hazlo»): animaciones de adorno 3 vueltas; siguen siempre: en vivo, urgente, fuego, IR, ondas del audio, giro de actualizar */
 @media (prefers-reduced-motion:reduce){#main *,#main *::before,#main *::after{animation-iteration-count:1!important;animation-duration:.01ms!important}}
 
 #v-inicio.simple>#pushStrip{order:4}
@@ -3076,7 +3077,9 @@ function f20Rut(c){try{const g=c.querySelector(".rh6 .grow");if(!g)return;let el
 function f20Pinta(){const on=f20On();document.body.classList.toggle("f20",on);if(!on)return;const A=f20Ab();{const rc=document.getElementById("rutCard");if(rc&&rc.classList.contains("done")&&A.rutCard&&LS.get("rutFoldD")!==TODAY){delete A.rutCard;LS.set("f20:"+(store.uid||""),JSON.stringify(A))}if(rc&&rc.classList.contains("done"))LS.set("rutFoldD",TODAY)}F20_ID.forEach(id=>{const c=document.getElementById(id);if(!c)return;const pend=id==="rutCard"&&!c.classList.contains("done");c.classList.toggle("f20o",pend||!!A[id]);c.classList.toggle("rutFija",pend);if(id==="rutCard"&&!c.classList.contains("done"))f20Rut(c);if(id==="rutCard"&&c.classList.contains("done")){const w=!!A[id];if(rutOpen!==w){rutOpen=w;try{renderTasks()}catch(e){}}}if(id==="rutCard"){let v=c.querySelector(":scope>.vm6");if(!v){v=document.createElement("div");v.className="vm6 f20k";c.appendChild(v)}else if(v!==c.lastElementChild)c.appendChild(v);const tx=pend?"":A[id]?"Ver menos ⌃":(c.classList.contains("done")?"Ver mi rutina ⌄":"Ver lo que me falta ⌄");v.hidden=pend;if(v.textContent!==tx)v.textContent=tx}
   const h=F20_HD[id]?c.querySelector(":scope>"+F20_HD[id]):c.firstElementChild;if(!h)return;h.classList.add("f20k");if(!h.querySelector(".f20v")){const t=h.querySelector("h3,b,h2,.npT,.lb6")||h;const v=document.createElement("span");v.className="f20v";v.textContent="▾";t.appendChild(v)}})}
 document.addEventListener("click",e=>{if(!document.body.classList.contains("f20"))return;const c=e.target.closest(F20_ID.map(x=>"#"+x).join(","));if(!c||!c.closest("#v-inicio"))return;if(c.id==="rutCard"&&!c.classList.contains("done"))return;const ab=c.classList.contains("f20o"),h=e.target.closest(".f20k");if(ab&&!h)return;if(e.target.closest("a,button,input,select,textarea,[data-k]")&&!e.target.closest(".f20v")&&(ab||h))return;e.preventDefault();e.stopPropagation();const A=f20Ab();if(ab)delete A[c.id];else A[c.id]=1;LS.set("f20:"+(store.uid||""),JSON.stringify(A));f20Pinta()},true);
-setInterval(()=>{try{if(document.visibilityState==="visible")f20Pinta()}catch(e){}},2500);
+// 2 dic (rendimiento): los relojes de Inicio solo corren con Inicio a la vista; go("inicio") los pone al día
+function enIni(){try{return !document.hidden&&!document.getElementById("v-inicio").hidden}catch(e){return false}}
+setInterval(()=>{try{if(enIni())f20Pinta()}catch(e){}},2500);
 // 19 nov (Edwin): arreglos de hábitos, Spotify y graduación. PRIMERO solo admin + cuenta de prueba; para todos: FX19_TODOS=true y publicar.
 const FX19_TODOS=true,fx19=()=>{try{return FX19_TODOS||isAdmin||yoPrueba()}catch(e){return false}};
 const HAB_MAX=Infinity,HAB_SUG_A={sal:["💧 Tomar 8 vasos de agua","🚶 Caminar 20 minutos","😴 Dormir antes de las 11","🍎 Comer una fruta al día","🧘 Estirarme 10 minutos","🏃 Hacer ejercicio 30 minutos"],men:["🤫 5 minutos de silencio al despertar","🌬️ Respirar profundo antes de reaccionar","✍️ Escribir cómo me siento","📵 Sin redes la primera hora","🗣️ Hacer mi declaración de éxito","🌙 Apagar el celular 30 min antes de dormir"],fam:["🍽️ Cenar sin celular","📞 Llamar a mis papás","🧸 15 minutos solo con mis hijos","💌 Decirle algo bonito a mi pareja","🏞️ Una salida familiar a la semana"],fin:["🧾 Anotar mis gastos del día","🐷 Ahorrar algo cada semana","📊 Revisar mi presupuesto el domingo","🛑 Un día sin compras innecesarias"],neg:["➕ Agregar 3 contactos nuevos","⏰ Hacer mi rutina antes del mediodía","🔁 Dar un seguimiento más","📲 Publicar mi historia del día"],cre:["📖 Leer 10 páginas","🎧 Escuchar un audio de desarrollo","🎓 Ver un video de Networker Pro","🎤 Practicar mi presentación 10 minutos","💡 Anotar una idea que aprendí","🎥 Ver un entrenamiento del equipo"],pro:["🙏 Orar o meditar","📜 Leer un versículo o reflexión","📝 Escribir 3 cosas por las que agradezco","🤝 Ayudar a alguien sin esperar nada"],div:["🎨 Una actividad que disfruto","🎶 Escuchar música que me alegra","🌳 Salir a la naturaleza","👏 Agradecer a alguien de mi equipo"]},HAB_SUG=["💧 Tomar 8 vasos de agua","🏃 Hacer ejercicio 30 minutos","🥗 Comer saludable","📖 Leer 10 páginas","🙏 Orar o meditar","😴 Dormir antes de las 11","📵 Sin redes la primera hora","🧘 Estirarme 10 minutos","🚶 Caminar 20 minutos","📝 Escribir 3 cosas por las que agradezco"];
@@ -3609,7 +3612,7 @@ function snVer(i){const SL=snItems();if(i<0||!SL[i])return;document.querySelecto
   const cerrar=()=>{clearInterval(snVT);v.remove()};
   v.querySelector("[data-x]").onclick=cerrar;
   v.querySelector("[data-e]").onclick=()=>{cerrar();if(x.cru)snEditCru();else snEdit(x)};
-  if(!x.ok)snVT=setInterval(()=>{f=(f+1)%SN_FR.length;const s=v.querySelector(".fr");if(s)s.innerHTML=`<span>${SN_FR[f]}</span>`},3500);
+  if(!x.ok)snVT=setInterval(()=>{if(document.hidden)return;f=(f+1)%SN_FR.length;const s=v.querySelector(".fr");if(s)s.innerHTML=`<span>${SN_FR[f]}</span>`},3500);
   let x0=null;v.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
   v.addEventListener("touchend",e=>{if(x0==null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)<50)return;const n=i+(d<0?1:-1);if(SL[n])snVer(n)});
   v.querySelector(".im").onclick=()=>{if(SL.length>1)snVer((i+1)%SL.length)}}
@@ -3693,7 +3696,7 @@ async function abrirMes(off){off=off||0;const b=new Date(now.getFullYear(),now.g
   $("#sheetPanel").querySelectorAll("[data-m]").forEach(x=>x.onclick=()=>abrirMes(+x.dataset.m))}
 
 (function(){const F=["Haz que suceda.","Manos a la obra.","Hoy se construye.","Acción vence excusas.","Un día más, un paso más."];let i=0;
- setInterval(()=>{const el=document.getElementById("motto");if(!el||document.hidden)return;el.className="out";
+ setInterval(()=>{const el=document.getElementById("motto");if(!el||!enIni())return;el.className="out";
   setTimeout(()=>{i=(i+1)%F.length;el.textContent=F[i];el.className="in"},350)},3200)})();
 $("#verMes").onclick=()=>abrirMes(0);$("#week").onclick=()=>abrirMes(0);$("#week").onkeydown=e=>{if(e.key==="Enter")abrirMes(0)};
 
@@ -3867,7 +3870,7 @@ function cpFrases(S,val,goal,vm){const E=cpEq(),L=[S.t];
   else L.push("💪 ¡Sí puede!","🎯 Cumpla su palabra","🔥 Una presentación hoy lo acerca","⚔️ Estamos en cierre: hoy cuenta");
   L.push("🤝 Vamos por la meta en equipo");if(E&&E.m)L.push("🤝 El equipo va "+fmt(E.lo)+" de "+fmt(E.m)+" pts");return L}
 function cpRotar(){document.querySelectorAll(".cp6S span[data-cpr]").forEach(sp=>{let L=[];try{L=JSON.parse(sp.dataset.cpr)}catch(e){}if(L.length<2)return;const q=sp.querySelector("q");if(!q)return;const i=((+sp.dataset.i||0)+1)%L.length;sp.dataset.i=i;q.classList.add("out");setTimeout(()=>{q.textContent=L[i];q.classList.remove("out");sp.classList.toggle("alt",i>0)},280)})}
-setInterval(()=>{if(document.visibilityState==="visible")cpRotar()},4000);
+setInterval(()=>{if(!document.hidden&&(enIni()||!$("#v-suenos").hidden))cpRotar()},4000);
 function cpFraseDia(S){const A=S.ok?["¡Lo logró! Ahora ayude a su equipo a cumplir el suyo.","Cumplió su palabra. Vaya por más: el cierre todavía no termina."]:S.c==="cg"?["Va al día. Siga así: el equipo cuenta con usted.","Va muy bien. Una presentación hoy lo deja más cerca."]:S.c==="cy"?["Todavía está a tiempo. Una presentación hoy lo acerca a su meta.","Estamos en cierre: cada conversación de hoy cuenta."]:["Es momento de acelerar. Hoy agende una presentación y dé seguimiento.","Usted dio su palabra. Hoy es un gran día para cumplirla."];return A[new Date().getDate()%A.length]}
 function cpPopVer(){try{if(!acc3On()||!compPuede())return false;const C=miComp();if(!C||C.no)return false;const K="cpPop:"+store.uid;if(LS.get(K)===TODAY||!$("#sheet").hidden)return false;
   let rk=null;try{rk=rankDe(miNombreFull()||miNombreCorto())}catch(e){}const A=rk?rk.A:0,V=rk?rk.V:0,vm=+C.vol||0,val=vm?V:A,goal=vm||+C.act||1,d=compDias(),S=cp6Est(val,goal,d,vm),r=compR(C.rango)||{ic:"🎯",t:C.rango||""},E=cpEq();
@@ -3928,7 +3931,7 @@ function renderMetaEq(cargado){const c=$("#metaEq");if(!c)return;const M=mqCfg()
      <div class="row between" style="align-items:center;gap:10px"><b class="mq-big"><span class="mq-lg">${fmt(log)}</span> <small>de ${fmt(meta)} pts</small></b><span class="mq-stk">${L.slice(0,5).map(x=>avHTML(x.n,false,false)).join("")}${L.length>5?`<em>+${L.length-5}</em>`:""}</span></div>
      <div class="mq-brw"><div class="mq-bar mq-dual"><i class="c" style="width:${pc(comp)}%"></i><i class="l" style="width:${pc(log)}%"></i></div><span class="mq-pc">${Math.floor(log*100/meta)} %</span></div>
      <div class="mq-tk"><span>${tk[0]}</span></div>`;
-    let i=0;const sp=c.querySelector(".mq-tk span");if(tk.length>1)mqTick=setInterval(()=>{if(!document.body.contains(sp)){clearInterval(mqTick);return}sp.classList.remove("in");void sp.offsetWidth;i=(i+1)%tk.length;sp.innerHTML=tk[i];sp.classList.add("in")},3500);
+    let i=0;const sp=c.querySelector(".mq-tk span");if(tk.length>1)mqTick=setInterval(()=>{if(!document.body.contains(sp)){clearInterval(mqTick);return}if(document.hidden)return;sp.classList.remove("in");void sp.offsetWidth;i=(i+1)%tk.length;sp.innerHTML=tk[i];sp.classList.add("in")},3500);
     c.onclick=()=>{try{LS.set("mqOpen","1")}catch(e){}renderMetaEq()};return}
   c.onclick=null;
   c.innerHTML=`<div class="row between" style="align-items:center;cursor:pointer" data-mqc><span class="mq-k">🎯 META DEL EQUIPO · ${esc(mesNom().toUpperCase())}</span><span class="mq-d">⏳ ${dias} ${dias===1?"día":"días"} ▴</span></div>
@@ -4459,7 +4462,7 @@ function avMover(){const tr=$("#avTrack");if(!tr||!tr.dataset.m3)return;let ref=
     const el=document.getElementById(id);if(el&&el.parentNode!==sl){sl.append(el);avBoxQ()}})}
 function avBox3(){const tr=$("#avTrack");if(!tr||tr.dataset.m3)return;tr.dataset.m3="1";avMover();
   const tq=()=>{window._avT=Date.now()};tr.addEventListener("touchstart",tq,{passive:true});tr.addEventListener("pointerdown",tq);
-  setInterval(()=>{try{avMover();if(document.hidden||Date.now()-(window._avT||0)<9000)return;const box=$("#avBox");if(!box||box.hidden)return;const vis=[...tr.querySelectorAll(".avSl")].filter(x=>!x.hidden);if(vis.length<2)return;
+  setInterval(()=>{try{if(!enIni())return;avMover();if(H4_ON()||Date.now()-(window._avT||0)<9000)return;const box=$("#avBox");if(!box||box.hidden)return;const vis=[...tr.querySelectorAll(".avSl")].filter(x=>!x.hidden);if(vis.length<2)return;
     const cur=Math.max(0,Math.min(vis.length-1,Math.round(tr.scrollLeft/Math.max(1,tr.clientWidth+10))));if(vis[cur].dataset.k==="urgStrip")return;const nx=vis[(cur+1)%vis.length];tr.scrollTo({left:nx.offsetLeft-tr.offsetLeft,behavior:"smooth"})}catch(e){}},5000);avBoxQ()}
 // Caja de herramientas aparte (se abre desde «Más ›» y desde Academia)
 function cajaAbrir(){const L=((T.config&&Array.isArray(T.config.accesos))?T.config.accesos:[]).filter(a=>safeUrl(a.u)&&!(a.d&&Date.now()<Date.parse(a.d))&&!(a.x&&Date.now()>Date.parse(a.x)));
@@ -6954,10 +6957,13 @@ function h4Cita(){try{const n=Date.now(),L=(citas||[]).filter(x=>x.fecha===TODAY
   return{k:"cita",g:"h",c:"#0A7DAD",ic:"📅",kk:vivo?"🔴 AHORA":"⏰ EN "+Math.max(1,Math.round((i-n)/6e4))+" MIN · "+h12(x.hora).toUpperCase(),t:x.titulo||("Cita con "+(x.nombre||"")),s:(x.tipo==="zoom"?"Por Zoom":x.tipo==="whatsapp"?"Por WhatsApp":x.tipo==="persona"?"En persona":"Mi agenda")+(L.length>1?` · y ${L.length-1} más`:""),b:"Ver ›",fn:()=>h4Abrir("cita")}}catch(e){return null}}
 // 1 dic: Ganadores del mes en el carrusel HOY (la tarjeta #ganCard ya no se ve en Inicio limpio)
 function h4Gan(){try{const G=(T.config||{}).ganadores;if(!G||!G.hasta||Date.now()>Date.parse(G.hasta))return null;return{k:"gan",g:"i",c:"#B45309",ic:"🏆",kk:"GANADORES DE "+String(G.mesN||mesNom(G.mes)).toUpperCase(),t:"¡Felicidades, campeones!",s:G.sub||"Incentivo de viaje, libros y Sistema de liderazgo",b:"Ver ›",fn:()=>h4Abrir("gan")}}catch(e){return null}}
+// 2 dic (rendimiento): el texto de cada aviso se lee una sola vez (innerText obliga al teléfono a recalcular la pantalla); se vuelve a leer solo si su texto cambió.
+const h4Cache=new WeakMap();
+function h4Sucio(){let sg=TODAY+"|"+Math.floor(Date.now()/6e4);try{const box=$("#avBox");if(box)box.querySelectorAll(".avSl").forEach(sl=>{const el=document.getElementById(sl.dataset.k);sg+="|"+sl.dataset.k+(sl.hidden?"0":"1")+(el&&!el.hidden?el.textContent:"")})}catch(e){}if(sg!==window._h4S){window._h4S=sg;return true}return false}
 function h4Items(){const box=$("#avBox"),U=[],H=[],I=[];
   if(box)box.querySelectorAll(".avSl").forEach(sl=>{if(sl.hidden)return;const k=sl.dataset.k,el=document.getElementById(k);if(!el||el.hidden)return;const M=H4_M[k]||["i","#0A7DAD","🔔","AVISO"];
     if(M[0]==="h"){const i=h4Ini(k);if(i&&Date.now()<i-36e5)return}
-    const X=h4Txt(el);if(!X.t)return;const bt=h4Bt(el),bl=bt?(bt.innerText||"").trim().replace(/\s+/g," "):"",corto=bl&&bl.length<=13;
+    const tc=el.textContent;let Q=h4Cache.get(el);if(!Q||Q.tc!==tc){const X0=h4Txt(el),bt0=h4Bt(el);Q={tc,X:X0,bt:bt0,bl:bt0?(bt0.innerText||"").trim().replace(/\s+/g," "):""};h4Cache.set(el,Q)}const X=Q.X;if(!X.t)return;const bt=Q.bt,bl=Q.bl,corto=bl&&bl.length<=13;
     const it={k,g:M[0],c:M[1],ic:M[2],kk:X.kk||M[3],t:X.t,s:X.s,b:corto?bl:"Ver ›",fn:corto?()=>bt.click():null};(M[0]==="u"?U:M[0]==="h"?H:I).push(it)});
   {const c=h4Cita();if(c)H.push(c)}
   const C=h4Comp(),R=h4Rank(),GN=h4Gan(),A=[...U];if(GN)A.push(GN);if(C&&C.g==="c1")A.push(C);A.push(...H);if(C&&C.g==="c2")A.push(C);if(R)A.push(R);A.push(...I);
@@ -6984,7 +6990,7 @@ function h4Dots(){const w=$("#h4"),A=(w&&w._A)||[],c=Math.min(h4Cur(),Math.max(0
   tr.addEventListener("scroll",()=>h4Dots(),{passive:true});const tq=()=>{window._h4T=Date.now()};tr.addEventListener("touchstart",tq,{passive:true});tr.addEventListener("pointerdown",tq);
   tr.addEventListener("click",e=>{const A=w._A||[],b=e.target.closest(".h4G"),c=e.target.closest(".h4C");if(!c)return;const x=A[+c.dataset.i];if(!x)return;if(b&&x.fn){x.fn();return}
     if(x.k==="rank"||x.k==="cita"||x.k==="gan")h4Abrir(x.k);else h4Det(x.k)});
-  setInterval(()=>{try{if(document.hidden||!H4_ON())return;h4Pinta();if(Date.now()-(window._h4T||0)<9000)return;const A=w._A||[];if(A.length<2||w.hidden)return;const c=h4Cur();if(A[c]&&A[c].g==="u"&&c===0&&Date.now()-(window._h4T||0)<60000)return;tr.scrollTo({left:((c+1)%A.length)*tr.clientWidth,behavior:"smooth"})}catch(e){}},6000)})();
+  setInterval(()=>{try{if(!enIni()||!H4_ON())return;if(h4Sucio())h4Pinta();if(Date.now()-(window._h4T||0)<9000)return;const A=w._A||[];if(A.length<2||w.hidden)return;const c=h4Cur();if(A[c]&&A[c].g==="u"&&c===0&&Date.now()-(window._h4T||0)<60000)return;tr.scrollTo({left:((c+1)%A.length)*tr.clientWidth,behavior:"smooth"})}catch(e){}},6000)})();
 // ---------- Incentivo con contador (5 nov) ----------
 // config.incentivo {id, desde, hasta (UTC), t, sub, fin}: franja #incStrip arriba en Inicio con cuenta regresiva; se oculta sola al pasar `hasta`.
 function incCfg(){const c=(T.config||{}).incentivo;return c&&c.hasta&&Date.now()<Date.parse(c.hasta)&&(!c.desde||Date.now()>=Date.parse(c.desde))?c:null}
@@ -6994,7 +7000,7 @@ function incStrip(){const el=$("#incStrip");if(!el)return;const c=incCfg();if(!c
   el.classList.toggle("ult",ms<36e5);
   if(el.dataset.ok!==c.id+"|2"){el.dataset.ok=c.id+"|2";el.innerHTML=`<span class="tx"><span class="lb">⏱ CIERRE DEL INCENTIVO</span><span class="cd"></span></span><span class="fin">${esc(c.fin||"")} ›</span>`;el.onclick=()=>avisoTop(c.t||"¡Aproveche!",c.sub||"",null)}
   el.querySelector(".cd").innerHTML=cd;el.hidden=false}
-setInterval(()=>{try{if(document.visibilityState==="visible")incStrip()}catch(e){}try{if(document.visibilityState==="visible")cieStrip()}catch(e){}},1000);
+setInterval(()=>{if(!enIni())return;try{incStrip()}catch(e){}try{cieStrip()}catch(e){}},1000);
 // 11 nov (Edwin): DECLARACIÓN DE ÉXITO · ritual de la mañana (no suma a la rutina). Sale arriba en Inicio antes de las 12 m. HN.
 // Masculino/femenino según el socio (profile.decG "m"|"f", se pregunta una vez). Hecha: profile.dec {d:día, r:racha, b:mejor}.
 const DECL=[["¡YO SOY {UN GANADOR|UNA GANADORA}!","¡YO SOY {UN LÍDER|UNA LÍDER}!","¡YO SOY CAPAZ!","¡YO SOY *IMPARABLE*!"],
@@ -7100,7 +7106,7 @@ function declAbrir(){let ov=$("#declOv");if(ov)ov.remove();ov=document.createEle
     muBind();ov.querySelector(".dgo").onclick=()=>{cerrar();try{go("inicio")}catch(e){}}}
   auPlay(0); // 12 nov (Edwin): la música arranca al abrir la declaración (el toque que la abre permite el sonido)
   pinta()}
-setInterval(()=>{try{if(document.visibilityState==="visible")declStrip()}catch(e){}},30000);setTimeout(()=>{try{declStrip()}catch(e){}},2500);
+setInterval(()=>{try{if(enIni())declStrip()}catch(e){}},30000);setTimeout(()=>{try{declStrip()}catch(e){}},2500);
 // 11 nov (Edwin): BANNERS DE COMPETENCIA (opción A, tinte suave). Mañana 7–12: Mi Racha (Libros Go Pro, top 3) + Incentivo de viaje (1.º en volumen), se deslizan.
 // Noche 19–24: «Cierre del día». Cada uno sale una vez por turno (LS cmp:uid:fecha:am|pm). 0 lecturas extra (la racha usa constL si ya está o loadConst con caché).
 function cmpTurno(){const h=declHN().getUTCHours();return h>=7&&h<12?"am":h>=19?"pm":""}
@@ -7123,7 +7129,7 @@ function cmpStrip(){const el=$("#cmpStrip");if(!el)return;const t=cmpTurno();if(
   el.querySelectorAll("[data-cg]").forEach(b=>b.onclick=()=>{const g=b.dataset.cg;if(g!=="m")try{confeti(b,60)}catch(e){}
     setTimeout(()=>{off();if(g==="r"||g==="n"){const r=$("#rutCard");if(r)try{r.scrollIntoView({behavior:"smooth",block:"center"})}catch(e){}}else if(g==="a"){try{rankMetric="nuevos";eqTab="ranking";go("equipo")}catch(e){}}},g==="m"?0:900)});
   const tr=el.querySelector(".cmpTr");if(tr){tr.onscroll=()=>{const i=Math.round(tr.scrollLeft/tr.clientWidth);el.querySelectorAll(".cmpDots i").forEach((d,j)=>d.classList.toggle("on",j===i))}}}
-setInterval(()=>{try{if(document.visibilityState==="visible")cmpStrip()}catch(e){}},60000);setTimeout(()=>{try{cmpStrip()}catch(e){}},3000);
+setInterval(()=>{try{if(enIni())cmpStrip()}catch(e){}},60000);setTimeout(()=>{try{cmpStrip()}catch(e){}},3000);
 // 11 nov (Edwin): «Quedan para el cierre semanal» debajo del compromiso. Cierra el domingo 11:59 p.m. hora de Honduras (UTC-6).
 function cieFin(){const hn=new Date(Date.now()-6*36e5),dw=hn.getUTCDay(),dd=(7-dw)%7;return Date.UTC(hn.getUTCFullYear(),hn.getUTCMonth(),hn.getUTCDate()+dd,23,59,59)+6*36e5}
 function cieStrip(){const el=$("#cieStrip");if(!el)return;if(!store.uid||esSoloAdminYo()||czOn()){el.hidden=true;return} // 29 nov: durante el cierre del mes manda la tarjeta de cierre
@@ -11611,7 +11617,7 @@ async function sendIA(){const text=$("#iaInput").value.trim();if(!text||busy)ret
 
 // ---------- navegación y hojas ----------
 function setSeg(id,k){document.querySelectorAll("#"+id+" button").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k))}
-function go(v){document.querySelectorAll("section.view").forEach(s=>s.hidden=s.id!=="v-"+v);setTimeout(()=>{try{f20Pinta()}catch(e){}try{crmNavPinta()}catch(e){}try{renderMeBtn()}catch(e){}},60);document.body.classList.toggle("vIni",v==="inicio");
+function go(v){document.querySelectorAll("section.view").forEach(s=>s.hidden=s.id!=="v-"+v);setTimeout(()=>{if(v==="inicio"){try{incStrip()}catch(e){}try{cieStrip()}catch(e){}try{declStrip()}catch(e){}try{cmpStrip()}catch(e){}try{window._h4S="";h4Pinta()}catch(e){}}try{f20Pinta()}catch(e){}try{crmNavPinta()}catch(e){}try{renderMeBtn()}catch(e){}},60);document.body.classList.toggle("vIni",v==="inicio");
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));$("#main").scrollTop=0;
   try{localStorage.setItem("alp:tab",v)}catch(e){}if(v==="inicio")rutShake();if(v==="suenos"){crPinta()}}
 function rutShake(){const a=$("#rutAlert .rut-al");if(a&&!a.classList.contains("ok")){a.classList.remove("shake");void a.offsetWidth;a.classList.add("shake")}}
@@ -12613,7 +12619,7 @@ function czPinta(){const segs=$("#rankSeg")||$("#rankMetric");if(!segs)return;le
   clearInterval(czLT);czLT=setInterval(()=>{const r=document.querySelector("#czCard .czLr");if(!r||!czOn()){clearInterval(czLT);return}if(!document.hidden)r.textContent=czReloj()},1000)}
 // 29 nov (Edwin «hazlo»): la misma tarjeta fija en Inicio, debajo del saludo
 function czIniPinta(){const el=$("#czIni");if(!el)return;if(!fbUser||!czOn()){el.hidden=true;el.innerHTML="";return}czBind(el);el.hidden=false;el.innerHTML=czHTML();czTick()}
-let mqRT=null;function mqEnRanking(){if(czOn()){const b0=$("#eqBody");if(b0&&eqTab==="ranking"&&rankMetric==="nuevos"){clearInterval(mqRT);try{czPinta()}catch(e){}}return}const b=$("#eqBody"),o=$("#metaEq");clearInterval(mqRT);if(!b||!o||eqTab!=="ranking"||rankMetric!=="nuevos"||!o.innerHTML.trim())return;const segs=$("#rankSeg")||$("#rankMetric");if(!segs)return;let c=$("#metaEqR");if(!c){c=document.createElement("div");c.id="metaEqR";segs.insertAdjacentElement("afterend",c);c.onclick=e=>{if(e.target.closest("a"))return;if(e.target.closest("[data-mql]")){mqLista();return}o.click();setTimeout(cp,60)}}const cp=()=>{const x=$("#metaEqR");if(!x){clearInterval(mqRT);return}x.className=o.className;x.hidden=false;x.innerHTML=o.innerHTML};cp();mqRT=setInterval(cp,3500)}
+let mqRT=null;function mqEnRanking(){if(czOn()){const b0=$("#eqBody");if(b0&&eqTab==="ranking"&&rankMetric==="nuevos"){clearInterval(mqRT);try{czPinta()}catch(e){}}return}const b=$("#eqBody"),o=$("#metaEq");clearInterval(mqRT);if(!b||!o||eqTab!=="ranking"||rankMetric!=="nuevos"||!o.innerHTML.trim())return;const segs=$("#rankSeg")||$("#rankMetric");if(!segs)return;let c=$("#metaEqR");if(!c){c=document.createElement("div");c.id="metaEqR";segs.insertAdjacentElement("afterend",c);c.onclick=e=>{if(e.target.closest("a"))return;if(e.target.closest("[data-mql]")){mqLista();return}o.click();setTimeout(cp,60)}}const cp=()=>{const x=$("#metaEqR");if(!x){clearInterval(mqRT);return}if(document.hidden&&x.innerHTML)return;if(x.className!==o.className)x.className=o.className;x.hidden=false;if(x.innerHTML!==o.innerHTML)x.innerHTML=o.innerHTML};cp();mqRT=setInterval(cp,3500)}
 function rankBeta(){if(!irSimple())return;try{mqEnRanking()}catch(e){}try{const g=$("#actVacGo");if(g)g.onclick=()=>go("crm");if(eqTab==="ranking"&&rankMetric!=="liderazgo"){document.querySelectorAll("#eqBody b,#eqBody .nm,#eqBody .pd-n").forEach(el=>{if(el.dataset.ins||el.children.length)return;const h=insigDe(el.textContent);el.dataset.ins=1;if(h)el.insertAdjacentHTML("beforeend",h)})}}catch(e){}document.querySelectorAll('#rankMetric [data-k="presentaciones"]').forEach(b=>b.remove());document.querySelectorAll('#rankMetric [data-k="liderazgo"]').forEach(b=>{b.textContent="⭐ Sistema"})}
 // ---- Vista del patrocinador ----
 let irVals=null,irValsT=0;
@@ -13186,7 +13192,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261201220229";var busy=false,pend=null;
+(function(){var V="20261202004455";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
