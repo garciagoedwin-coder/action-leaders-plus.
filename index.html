@@ -9489,7 +9489,7 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)return;let 
 async function flGuardar(c){c.updated=Date.now();try{await store.saveContact(Object.assign({},c))}catch(e){}renderCRM()}
 // 19 nov (Edwin): poder regresar un paso si se abrió WhatsApp por error → c.fl.u = fotos del camino antes de cada cambio (máx. 10)
 function flSnap(c){c.fl=Object.assign({h:{},r:""},c.fl||{});const u=Array.isArray(c.fl.u)?c.fl.u.slice(-9):[];u.push({h:Object.assign({},c.fl.h||{}),r:c.fl.r||""});c.fl.u=u}
-const FL_ATR=["pvs","pva","agd","rinv","inv","resal","sal"],FL_ATR_R={pvs:"si",pva:"si",agd:"si",rinv:"pen",inv:"si",resal:"nr",sal:""};
+const FL_ATR=["zm","zp","u1","pvs","pva","agd","rinv","inv","resal","sal"],FL_ATR_R={zm:"si",zp:"si",u1:"si",pvs:"si",pva:"si",agd:"si",rinv:"pen",inv:"si",resal:"nr",sal:""};
 function flPuedeAtras(c){const f=c.fl||{};if(c.stage==="Socio"||c.stage==="Cliente"||c.stage==="No interesado")return false;if(c.pres&&c.pres.t)return false;return !!((f.u&&f.u.length)||f.r||FL_ATR.some(k=>(f.h||{})[k]))}
 async function flAtras(c){const f=c.fl=Object.assign({h:{},r:""},c.fl||{});
   if(Array.isArray(f.u)&&f.u.length){const s=f.u.pop();f.h=s.h||{};f.r=s.r||""}
@@ -9922,17 +9922,22 @@ function c9ZTx(e){const f=e.fecha||e.f,hh=e.hora||e.h;if(!f)return "";const d=pa
 function c9Cita(c){const L=(citas||[]).filter(x=>x.cid===c.id&&!x.cancel&&x.fecha>=addD(TODAY,-7));if(!L.length)return null;const fu=L.filter(x=>x.fecha>=TODAY).sort(citaSort)[0];return fu||L.sort(citaSort).pop()}
 function c9Forma(c){const h=flH(c);if(h.zm)return "z";if(h.pvs||salaDe(c.id))return "v";return "u"}
 function c9Ok(c){const f=c.fl||{},h=f.h||{},r=f.r||"",id=esc(c.id);if(yaPresentado(c))return "";if(!(Array.isArray(f.u)&&f.u.length)||!flPuedeAtras(c))return "";
-  const t=r==="si"?(h.inv?"✅ Le dijo que sí":"✅ Le contestó"):r==="nr"?"⏳ Marcó que aún no contesta":r==="pen"?"🤔 Marcó que lo va a pensar":h.zm?"🌎 Lo invitó al Zoom":h.agd?"🤝 Eligió reunión 1 a 1":h.pvs?"✈️ Le envió la presentación":h.pva?"✈️ Eligió presentación virtual":h.inv?"💬 Le envió la invitación":h.sal?"👋 Lo saludó":"";
+  const t=r==="si"?(h.inv?"✅ Le dijo que sí":"✅ Le contestó"):r==="nr"?"⏳ Marcó que aún no contesta":r==="pen"?"🤔 Marcó que lo va a pensar":h.zm?"🌎 Lo invitó al Zoom":h.zp?"🌎 Le ofreció el Zoom":h.agd?"🤝 Quedaron en reunirse":h.u1?"🤝 Le propuso reunirse":h.pvs?"✈️ Le envió la presentación":h.pva?"✈️ Eligió presentación virtual":h.inv?"💬 Le envió la invitación":h.sal?"👋 Lo saludó":"";
   return t?`<div class="c9Ok"><span>${t}</span><button type="button" data-flb="${id}">↩ Me equivoqué</button></div>`:""}
 function c9Top(c){const id=esc(c.id),h=flH(c),P=crmV2P(c),pr=!!yaPresentado(c),an=`<button type="button" data-c7a="${id}">✍️ Anotar</button>`;
+  // 2 dic (Edwin): Zoom y 1 a 1 con compromiso primero (como la presentación virtual)
+  if(h.zp&&!h.zm&&!pr){const Z=c9Zooms();return c9Card("q","PASO 3 · ZOOM EN VIVO","¿Qué le respondió?",`<div class="c9F3">${Z.map(e=>`<button type="button" data-c9z="${id}|${esc(e.id)}"><em>✅</em><span><b>Se conecta · ${/europa/i.test(e.titulo||"")?"🇪🇸 Europa":"🌎 Latinoamérica"}</b><small>${esc(c9ZTx(e))}</small></span><i>›</i></button>`).join("")||`<p class="c9S">No hay presentación por Zoom en la agenda.</p>`}</div><div class="c9O" style="margin-top:8px"><button type="button" data-c9w="${id}">⏳ Todavía no contesta</button><button type="button" class="no" data-c9no="${id}|no">✖ No le interesa</button></div>`,c9Ft("Mensaje enviado · "+esc(c9Hr(h.zp)),`<button type="button" data-c9re="${id}|z">Volver a abrir ›</button>`))}
+  if(h.u1&&!h.agd&&!pr)return c9Card("q","PASO 3 · REUNIÓN 1 A 1","¿Qué le respondió?",`<button type="button" class="c9B" data-c9dia="${id}">✅ Ya me dijo el día</button><div class="c9O" style="margin-top:8px"><button type="button" data-c9w="${id}">⏳ Todavía no contesta</button><button type="button" class="no" data-c9no="${id}|no">✖ No le interesa</button></div>`,c9Ft("Mensaje enviado · "+esc(c9Hr(h.u1)),`<button type="button" data-c9re="${id}|u">Volver a abrir ›</button>`));
   // Zoom elegido
-  if(h.zm&&!pr){const z=c.zm||{},ini=c9Ini(z.f,z.h);
+  if(h.zm&&!pr){const z=c.zm||{},ini=c9Ini(z.f,z.h),fa=Math.round((ini-Date.now())/6e4);
+    if(fa>0&&fa<=35)return c9Card("v","PASO 4 · ZOOM EN VIVO","⏰ Empieza en "+fa+" min · recuérdele",`<button type="button" class="c9B w" data-c9zr="${id}">💬 Recordarle con el enlace</button>`,c9Ft(esc((z.ti||"Presentación")+" · "+c9ZTx(z))));
     if(Date.now()<ini)return c9Card("","PASO 4 · ZOOM EN VIVO","🌎 Invitado al Zoom",`<div class="c9Bx"><b>${esc(z.ti||"Presentación de negocios")}</b><small>${esc(z.f?c9ZTx(z):"")}</small></div><button type="button" class="c9B w" data-c9zr="${id}">💬 Recordarle el Zoom</button>`,c9Ft("Invitado · "+esc(c9Hr(h.zm)),`<button type="button" data-c9zx="${id}">Cambiar ›</button>`));
     return c9Card("q","PASO 4 · ZOOM EN VIVO","¿Entró al Zoom?",`<div class="c9O"><button type="button" data-c9pr="${id}|z">✅ Sí entró</button><button type="button" data-c9zx="${id}">✖ No entró</button></div>`,c9Ft(esc((z.ti||"Presentación")+" · "+(z.f?c9ZTx(z):""))),"")}
   // Reunión 1 a 1 elegida
   if(P&&P.k==="pres"&&!pr){const ci=c9Cita(c);
     if(!ci)return c9Card("v","PASO 3 · REUNIÓN 1 A 1","🤝 Ponga el día y la hora",`<button type="button" class="c9B" data-cita="${id}">📅 Poner la cita</button><div class="c9O" style="margin-top:8px"><button type="button" data-c9pr="${id}|u">✅ Ya nos reunimos</button></div>`,c9Ft("",an));
     const ini=c9Ini(ci.fecha,ci.hora);
+    {const fa=Math.round((ini-Date.now())/6e4);if(fa>0&&fa<=35)return c9Card("v","PASO 4 · REUNIÓN 1 A 1","⏰ Su cita es en "+fa+" min · confírmele",`<button type="button" class="c9B w" data-c9cf="${id}">💬 Confirmarle por WhatsApp</button>`,c9Ft(esc("Cita · "+citaCuando(ci)),`<button type="button" data-c9pr="${id}|u">✅ Ya nos reunimos</button>`))}
     if(Date.now()<ini-30*6e4)return c9Card("","PASO 4 · REUNIÓN 1 A 1","🤝 Tiene reunión con "+esc(String(c.name||"").split(" ")[0]),`<div class="c9Bx"><b>${esc(citaCuando(ci))}</b><small>${ci.tipo==="zoom"?"Por Zoom":ci.tipo==="whatsapp"?"Por WhatsApp":"En persona"}${ci.lugar?" · "+esc(ci.lugar):""}</small></div>${presOk()?`<button type="button" class="c9B" data-pres="${id}">🎤 Presentarle con la app</button>`:""}`,c9Ft("Cita guardada en su agenda",`<button type="button" data-c9pr="${id}|u">✅ Ya nos reunimos</button>`));
     return c9Card("q","PASO 4 · REUNIÓN 1 A 1","¿Se reunieron?",`<div class="c9O"><button type="button" data-c9pr="${id}|u">✅ Sí</button><button type="button" data-c9rp="${id}">✖ No, reprogramar</button></div>`,c9Ft(esc("Cita · "+citaCuando(ci))),"")}
   if(!P)return crmV2Sig0(c);
@@ -9944,8 +9949,8 @@ function c9Top(c){const id=esc(c.id),h=flH(c),P=crmV2P(c),pr=!!yaPresentado(c),a
   if(k==="preg"&&P.q==="inv")return c9Card("q","PASO 2 · INVITAR","¿Qué le respondió a su invitación?",c9Op(id,[["si","✅ Sí"],["pen","🤔 Lo pensará"],["no","✖ No",1]]),c9Ft("Invitación enviada · "+esc(c9Hr(h.inv||Date.now())),`<button type="button" data-flgo="${id}|inv">Volver a abrir ›</button>`));
   if(k==="agd"){const Z=c9Zooms();
     return c9Card("v","PASO 3 · PRESENTAR","¿Cómo le va a presentar?",`<div class="c9F3">${salaOk()?`<button type="button" data-flgo="${id}|pva"><em>✈️</em><span><b>Presentación virtual</b><small>La ve cuando pueda · 20 min</small></span><i>›</i></button>`:""}
-      <div class="c9Z"><em>🌎</em><span><b>Zoom en vivo</b><small>${Z.length?"Con el equipo · elija cuál":"No hay presentación por Zoom en la agenda"}</small>${Z.map(e=>`<button type="button" data-c9z="${id}|${esc(e.id)}">${/europa/i.test(e.titulo||"")?"🇪🇸 Europa":"🌎 Latinoamérica"} · ${esc(c9ZTx(e))} ›</button>`).join("")}</span></div>
-      <button type="button" data-c9u="${id}"><em>🤝</em><span><b>Reunión 1 a 1</b><small>Quedan en día y hora · se guarda en su agenda</small></span><i>›</i></button></div>`,"")}
+      ${Z.length?`<button type="button" data-c9re="${id}|z"><em>🌎</em><span><b>Zoom en vivo</b><small>Con el equipo · ${esc(Z.map(e=>c9ZTx(e).replace(" (HN)","")).join(" o "))}</small></span><i>›</i></button>`:`<div class="c9Z"><em>🌎</em><span><b>Zoom en vivo</b><small>No hay presentación por Zoom en la agenda</small></span></div>`}
+      <button type="button" data-c9re="${id}|u"><em>🤝</em><span><b>Reunión 1 a 1</b><small>Se reúnen esta semana · se guarda en su agenda</small></span><i>›</i></button></div>`,c9Ft("Primero sale un mensaje corto · con la respuesta sigue el link o la cita"))}
   if(k==="preg"&&P.q==="pva")return c9Card("q","PASO 3 · PRESENTACIÓN VIRTUAL","¿Cuándo la va a ver?",c9Op(id,[["pvl","⚡ Ahorita"],["pvt","🌙 Más tarde"],["no","✖ No",1]]),c9Ft("Le preguntó cuándo la vería · "+esc(c9Hr(h.pva||Date.now()))));
   if(k==="nada"&&h.pvs){const v=salaDe(c.id),p=v?Math.min(100,+v.pct||0):0,vivo=v&&Date.now()-(+v.t||0)<10*6e4;
     return c9Card("","PASO 4 · VER LA PRESENTACIÓN",v?(vivo?"✈️ Está viéndola ahora 🔴":"✈️ Va en "+p+" %"):"✈️ Presentación enviada",`<div class="c9Bar"><u style="width:${p}%"></u></div><p class="c9S">${v?"Le avisamos cuando la termine":"Aún no la abre · le avisamos cuando la abra"}</p>`,c9Ft("Enviada · "+esc(c9Hr(h.pvs)),`<button type="button" data-flgo="${id}|pvl">Reenviar ›</button>`))}
@@ -9970,14 +9975,75 @@ function c9Ficha(c,due){return `${c9Ok(c)}${c9Top(c)}${flPasosHTML(c)}${c7Cam(c)
 async function c9Pres(c,k){const ok=await sumarPres(c,null,k);if(!c.presD)c.presD=TODAY;c.pres=Object.assign({},c.pres||{},{t:Date.now(),como:k});
   if(k==="z"&&c.zm)c.zm=Object.assign({},c.zm,{ok:Date.now()});c.updated=Date.now();await flGuardar(c);if(!ok)toast("✅ Anotado · ahora el seguimiento")}
 function c9Zoom(c,eid){const e=(T.eventos||[]).find(x=>x.id===eid);if(!e)return;const n=waNum(c.phone,c.cc),f=String(c.name||"").split(" ")[0],U=!c.tu;
-  const t=(U?`¡Excelente, ${f}! 🙌\n\nLe invito a nuestra presentación de negocios por Zoom. Ahí verá en vivo cómo funciona todo:`:`¡Excelente, ${f}! 🙌\n\nTe invito a nuestra presentación de negocios por Zoom. Ahí verás en vivo cómo funciona todo:`)+"\n\n"+evMsg(e)+"\n\n"+(U?"Cuando termine, me cuenta qué fue lo que más le gustó 😉":"Cuando termine, me cuentas qué fue lo que más te gustó 😉");
+  const t=c9ZMsg(c,e);
   waIr("https://wa.me/"+(n||"")+"?text="+encodeURIComponent(t)); // abrir WhatsApp antes de guardar (iPhone)
   flMarca(c,"zm");c.zm={id:e.id,f:e.fecha,h:e.hora,ti:e.titulo||"Presentación de negocios"};
   c.seg=(c.seg||[]).concat([{t:Date.now(),k:"ivz",n:"Lo invité al Zoom: "+(e.titulo||"")+" · "+niceDate(e.fecha)+(e.hora?" · "+h12(e.hora):"")}]).slice(-SG_MAX);nextBump(c);if(!c.next||c.next<e.fecha)c.next=e.fecha;flGuardar(c)}
 function c9ZRec(c){const z=c.zm||{},e=(T.eventos||[]).find(x=>x.id===z.id);const n=waNum(c.phone,c.cc),f=String(c.name||"").split(" ")[0],U=!c.tu;
-  const t=(U?`¡Hola, ${f}! 😊 Le recuerdo nuestra presentación por Zoom:`:`¡Hola, ${f}! 😊 Te recuerdo nuestra presentación por Zoom:`)+"\n\n"+(e?evMsg(e):(z.ti||"")+" · "+(z.f?c9ZTx(z):""))+"\n\n"+(U?"¡Le espero! 🙌":"¡Te espero! 🙌");
+  const fa=Math.round((c9Ini(z.f,z.h)-Date.now())/6e4),lk=(e&&e.enlace)||"",cu=fa>0&&fa<=60?"En "+fa+" minutos empezamos":(e?c9ZCu(e,1):"Hoy")+" es la presentación por Zoom";
+  const t=`¡Hola, ${f}! 😊 ${cu} 🙌`+(lk?"\n\n"+(U?"Aquí tiene el enlace:":"Aquí tienes el enlace:")+"\n"+lk:"")+"\n\n"+(U?"¡Le espero!":"¡Te espero!");
   waIr("https://wa.me/"+(n||"")+"?text="+encodeURIComponent(t));c.seg=(c.seg||[]).concat([{t:Date.now(),k:"ivz",n:"Le recordé el Zoom"}]).slice(-SG_MAX);segAuto(c);flGuardar(c)}
 async function c9ZQuita(c){c.fl=Object.assign({h:{},r:""},c.fl||{});flSnap(c);const h=Object.assign({},c.fl.h);delete h.zm;c.fl.h=h;c.fl.r="si";delete c.zm;await flGuardar(c);toast("Elija otra forma de presentarle")}
+
+// 2 dic (Edwin «hazlo»): mensajes con postura · intro breve + cierre (varias versiones que la app combina)
+const C9_PRE=[["¡Claro, {n}! 😊","¡Claro, {n}! 😊"],["¡Con gusto, {n}! 🙌","¡Con gusto, {n}! 🙌"],["¡Qué bueno que le interesa, {n}! 😊","¡Qué bueno que te interesa, {n}! 😊"]];
+const C9_IN=["Es un proyecto de negocio internacional en la industria de los viajes que estoy desarrollando aquí en la ciudad, y está creciendo bastante.","Se trata de un negocio internacional que combina viajes y emprendimiento, y lo estoy abriendo aquí en la ciudad con un equipo muy bueno.","Es un proyecto de negocios internacional en la industria de los viajes, con mucho potencial aquí en la ciudad.","Estoy trabajando con una empresa internacional de viajes y estamos abriendo mercado aquí en la ciudad.","Es un negocio que se maneja desde el celular, en la industria de los viajes, y estoy armando equipo aquí en la ciudad."];
+const C9_CU=[["Lo ideal es que nos veamos en persona para explicarle bien. ¿Le parece si nos reunimos esta semana, ya sea en la tarde o en la noche?","Lo ideal es que nos veamos en persona para explicarte bien. ¿Te parece si nos reunimos esta semana, ya sea en la tarde o en la noche?"],
+ ["Es mejor platicarlo en persona para que vea todo bien. ¿Nos reunimos esta semana? ¿Le queda mejor en la tarde o en la noche?","Es mejor platicarlo en persona para que veas todo bien. ¿Nos reunimos esta semana? ¿Te queda mejor en la tarde o en la noche?"],
+ ["Por mensaje se queda corto, mejor se lo explico en persona. ¿Qué día de esta semana tiene un espacio, en la tarde o en la noche?","Por mensaje se queda corto, mejor te lo explico en persona. ¿Qué día de esta semana tienes un espacio, en la tarde o en la noche?"],
+ ["Para que entienda bien cómo funciona, lo mejor es vernos. ¿Le parece si nos reunimos esta semana?","Para que entiendas bien cómo funciona, lo mejor es vernos. ¿Te parece si nos reunimos esta semana?"],
+ ["Se lo explico mejor en persona. ¿Le queda bien esta semana, en la tarde o en la noche?","Te lo explico mejor en persona. ¿Te queda bien esta semana, en la tarde o en la noche?"]];
+function c9ZCu(e,may){const d=parseK(e.fecha),dia=e.fecha===TODAY?"hoy":e.fecha===addD(TODAY,1)?"mañana":"el "+DAYS_L[d.getDay()]+" "+d.getDate(),t=dia+" a las "+h12(e.hora).replace(" pm"," p.m.").replace(" am"," a.m.");return may?t[0].toUpperCase()+t.slice(1):t}
+function c9CierreZ(U,v){const Z=c9Zooms();if(!Z.length)return U?"Lo ideal es que lo vea en vivo. En estos días tenemos presentación por Zoom; ¿le paso el enlace?":"Lo ideal es que lo veas en vivo. En estos días tenemos presentación por Zoom; ¿te paso el enlace?";
+  const a=c9ZCu(Z[0]),b=Z[1]?c9ZCu(Z[1]):"",A=c9ZCu(Z[0],1);
+  const L=[[`${A} presentamos en vivo por Zoom${b?`, y ${b} hay otra`:""}. Si le paso el enlace, ¿a cuál se conectaría?`,`${A} presentamos en vivo por Zoom${b?`, y ${b} hay otra`:""}. Si te paso el enlace, ¿a cuál te conectarías?`],
+   [`${A} tenemos presentación en vivo con líderes del equipo${b?` (y otra ${b})`:""}. ¿Le reservo el enlace?`,`${A} tenemos presentación en vivo con líderes del equipo${b?` (y otra ${b})`:""}. ¿Te reservo el enlace?`],
+   [`Hay una presentación por Zoom ${a}${b?` y otra ${b}`:""}. ¿A cuál se conecta?`,`Hay una presentación por Zoom ${a}${b?` y otra ${b}`:""}. ¿A cuál te conectas?`]];return L[v%L.length][U?0:1]}
+function c9Hash(c){let h=0;for(const ch of String(c.id||""))h=(h*31+ch.charCodeAt(0))>>>0;return h}
+function c9MsgTx(c,k,v){const U=!c.tu,n=String(c.name||"").trim().split(/\s+/)[0]||"",h=c9Hash(c)+(v||0)*7;
+  const pre=C9_PRE[h%3][U?0:1].replace("{n}",n),intro=C9_IN[(h+(v||0))%C9_IN.length],cie=k==="z"?c9CierreZ(U,h+(v||0)):C9_CU[(h*3+(v||0))%C9_CU.length][U?0:1];
+  return pre+"\n\n"+intro+"\n\n"+cie}
+// Mensaje del Zoom personalizado: presenta a quienes van a estar, horarios y enlace
+function c9ZMsg(c,e){const U=!c.tu,n=String(c.name||"").trim().split(/\s+/)[0]||"";const P=[e.responsable,e.edifica].map(x=>String(x||"").trim()).filter(x=>x&&!/por asignar|pendiente/i.test(x));
+  const nm=x=>{let s="*"+(()=>{try{return nv(x)}catch(z){return x}})()+"*";try{const r=rangoDe(x);if(r&&idxRango(rangoTxt(r))>=2)s+=" ("+rangoTxt(r)+")"}catch(z){}return s};
+  const quien=P.length>1?`presentan ${nm(P[0])} y ${nm(P[1])}, dos personas que han construido un gran equipo y han viajado por muchos lugares con este proyecto. ${U?"Le":"Te"} va a encantar escucharlos.`:P.length?`presenta ${nm(P[0])}, una persona que ha construido un gran equipo y ha viajado por muchos lugares con este proyecto. ${U?"Le":"Te"} va a encantar escucharle.`:`presentan líderes de nuestro equipo con grandes resultados, que han viajado por muchos lugares con este proyecto. ${U?"Le":"Te"} va a encantar escucharlos.`;
+  let zn="";try{const Z=lzZonas(e.fecha,e.hora),eu=/europa/i.test(e.titulo||"");zn=Z.filter(z=>/Honduras/.test(z.n)||(eu?/España/.test(z.n):/Miami/.test(z.n))).map(z=>`${z.fl} ${z.n}: ${z.h}${z.sig?" (día siguiente)":""}`).join("\n")}catch(x){}
+  const lk=e.enlace||"";
+  return `¡Perfecto, ${n}! 🙌\n\n${c9ZCu(e,1)} ${quien}\n\n${zn?zn+"\n\n":""}${lk?(U?"👉 Conéctese aquí:":"👉 Conéctate aquí:")+"\n"+lk+"\n\n":""}${U?"Le escribo 30 minutos antes para recordárselo. ¿Le parece? 😊":"Te escribo 30 minutos antes para recordártelo. ¿Te parece? 😊"}`}
+// Hoja del mensaje (paso 1 de Zoom / 1 a 1)
+function c9MsgAbrir(c,k){if(!c)return;let v=0;const f=String(c.name||"").split(" ")[0];
+  openSheet(`<h2>${k==="z"?"🌎 Zoom en vivo":"🤝 Reunión 1 a 1"} · ${esc(f)}</h2>${tuSel(c,"c9Tu")}<p class="small muted" style="margin:0 0 8px">Primero un mensaje corto con postura. Cuando le conteste, aquí sigue ${k==="z"?"el enlace":"la cita"}.</p>
+   <textarea class="inp" id="c9T" rows="9" style="width:100%;font-size:15px;line-height:1.45"></textarea>
+   <div class="row" style="gap:8px;margin-top:8px"><button class="btn" id="c9W" style="flex:1;background:#25D366;color:#fff">📲 Enviar por WhatsApp</button><button class="btn ghost" id="c9V" style="flex:none">🔄 Otra</button></div>
+   <button class="btn ghost" data-close style="width:100%;margin-top:10px">Cerrar</button>`,()=>{const T=$("#c9T"),pinta=()=>{T.value=c9MsgTx(c,k,v)};pinta();tuBind(c,"c9Tu",pinta);
+   $("#c9V").onclick=()=>{v++;pinta()};
+   $("#c9W").onclick=()=>{const t=T.value.trim();if(!t)return;const n=waNum(c.phone,c.cc);closeSheet();waIr("https://wa.me/"+(n||"")+"?text="+encodeURIComponent(t)); // WhatsApp primero (iPhone)
+     flMarca(c,k==="z"?"zp":"u1");c.seg=(c.seg||[]).concat([{t:Date.now(),k:k==="z"?"ivz":"agd",n:k==="z"?"Le ofrecí la presentación por Zoom":"Le propuse reunirnos en persona"}]).slice(-SG_MAX);nextBump(c);flGuardar(c)}})}
+// «¿Cuándo se reúnen?» → crea la cita y manda la confirmación
+function c9Dia(c){if(!c)return;const f=String(c.name||"").split(" ")[0];let fe=addD(TODAY,1),ho="19:00",ti="persona";
+  const D=[["Hoy",TODAY],["Mañana",addD(TODAY,1)],["Pasado",addD(TODAY,2)]],H=[["3",15],["4",16],["5",17],["6",18],["7",19],["8",20]];
+  openSheet(`<h2>📅 ¿Cuándo se reúnen?</h2><p class="small muted" style="margin:0 0 6px">Con ${esc(f)} · se guarda en su agenda y le mandamos la confirmación.</p>
+   <p style="margin:10px 0 6px;font-weight:800">Día</p><div class="ntc" id="c9D">${D.map(([t,d])=>`<button type="button" data-d="${d}">${t}</button>`).join("")}</div><input class="inp" id="c9DF" type="date" min="${TODAY}" style="width:100%;margin-top:6px">
+   <p style="margin:12px 0 6px;font-weight:800">Hora</p><div class="ntc" id="c9H"><span class="small muted" style="align-self:center">Tarde</span>${H.slice(0,3).map(([t,h])=>`<button type="button" data-h="${h}:00">${t} p.m.</button>`).join("")}<span class="small muted" style="align-self:center">Noche</span>${H.slice(3).map(([t,h])=>`<button type="button" data-h="${h}:00">${t} p.m.</button>`).join("")}</div><input class="inp" id="c9HF" type="time" style="width:100%;margin-top:6px">
+   <p style="margin:12px 0 6px;font-weight:800">Dónde</p><div class="ntc" id="c9P"><button type="button" data-p="persona">📍 En persona</button><button type="button" data-p="zoom">💻 Zoom</button><button type="button" data-p="whatsapp">📱 WhatsApp</button></div>
+   <input class="inp" id="c9L" placeholder="Lugar (opcional): café, oficina, centro comercial…" style="width:100%;margin-top:8px"><input class="inp" id="c9Z" type="url" placeholder="Enlace de Zoom" value="${esc(profile.zoom||"")}" style="width:100%;margin-top:8px" hidden>
+   <button class="btn" id="c9Ok" style="width:100%;margin-top:14px;background:#16A34A;color:#fff">✅ Crear la cita y enviarle la confirmación</button><button class="btn ghost" data-close style="width:100%;margin-top:6px">Cancelar</button>`,()=>{
+   try{document.activeElement&&document.activeElement.blur()}catch(x){}   const pinta=()=>{$("#c9D").querySelectorAll("[data-d]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.d===fe));$("#c9H").querySelectorAll("[data-h]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.h===ho));$("#c9P").querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===ti));$("#c9L").hidden=ti!=="persona";$("#c9Z").hidden=ti!=="zoom";$("#c9DF").value=fe;$("#c9HF").value=ho};pinta();
+   $("#c9D").onclick=e=>{const b=e.target.closest("[data-d]");if(b){fe=b.dataset.d;pinta()}};$("#c9DF").oninput=e=>{fe=e.target.value;pinta()};
+   $("#c9H").onclick=e=>{const b=e.target.closest("[data-h]");if(b){ho=b.dataset.h.padStart(5,"0");pinta()}};$("#c9HF").oninput=e=>{ho=e.target.value;pinta()};
+   $("#c9P").onclick=e=>{const b=e.target.closest("[data-p]");if(b){ti=b.dataset.p;pinta()}};
+   $("#c9Ok").onclick=async()=>{if(!fe||!ho){toast("Elija el día y la hora");return}const bt=$("#c9Ok");if(bt.disabled)return;bt.disabled=true;bt.textContent="Guardando…";
+     const n={tipo:ti,fecha:fe,hora:ho,dur:60,cid:c.id,nombre:c.name,titulo:"",enlace:ti==="zoom"?$("#c9Z").value.trim():"",lugar:ti==="persona"?$("#c9L").value.trim():"",nota:notaDef(ti)};
+     const cid=await saveCita(n);if(!cid){bt.disabled=false;bt.textContent="✅ Crear la cita y enviarle la confirmación";return}n.id=cid;citas.push(n);
+     flMarca(c,"agd");c.seg=(c.seg||[]).concat([{t:Date.now(),k:"agd",n:"Quedamos: "+citaCuando(n)+(n.lugar?" · "+n.lugar:"")}]).slice(-SG_MAX);
+     if(FLOW.indexOf(c.stage||"Nuevo")<FLOW.indexOf("Presentación")&&!PAUSA.includes(c.stage)){c.stage="Presentación";c.stT=Date.now();c.stAuto="le agendó una cita"}c.next=fe;
+     await flGuardar(c);try{renderHoyCitas();renderMiAgenda()}catch(x){}closeSheet();setTimeout(()=>citaListo(n),250)}})}
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-c9re],[data-c9dia],[data-c9w],[data-c9cf]");if(!b)return;e.preventDefault();e.stopPropagation();
+  const d=b.dataset,[id,x]=(d.c9re||d.c9dia||d.c9w||d.c9cf||"").split("|"),c=(contacts||[]).find(y=>y.id===id);if(!c)return;
+  if(d.c9re!=null){c9MsgAbrir(c,x);return}if(d.c9dia!=null){c9Dia(c);return}
+  if(d.c9w!=null){const d2=addD(TODAY,2);if(!c.next||c.next<d2)c.next=d2;c.seg=(c.seg||[]).concat([{t:Date.now(),k:"nota",n:"⏳ Todavía no contesta"}]).slice(-SG_MAX);await flGuardar(c);toast("⏳ Listo · se lo recordamos el "+niceDate(d2));return}
+  if(d.c9cf!=null){const ci=c9Cita(c),n=waNum(c.phone,c.cc),f=String(c.name||"").split(" ")[0];const t=`¡Hola, ${f}! 😊 ¿Seguimos en pie para hoy a las ${ci?h12(ci.hora).replace(" pm"," p.m.").replace(" am"," a.m."):"la hora que quedamos"}?`;
+    waIr("https://wa.me/"+(n||"")+"?text="+encodeURIComponent(t));c.seg=(c.seg||[]).concat([{t:Date.now(),k:"nota",n:"Le confirmé la cita"}]).slice(-SG_MAX);segAuto(c);flGuardar(c)}},true);
 function c9Vuelve(c){const f=String(c.name||"").split(" ")[0];
   openSheet(`<h2>👋 Saludó a ${esc(f)}</h2><p class="small muted" style="margin:0 0 14px">¿Ya le contestó?</p><button class="btn" id="c9Si" style="width:100%;background:#16A34A;color:#fff">✅ Ya me contestó</button><button class="btn ghost" id="c9No" style="width:100%;margin-top:8px">⏳ Aún no contesta</button><p class="small muted" style="margin:12px 0 0;text-align:center">«Aún no contesta» guarda el saludo y se lo recordamos en 2 días.</p>`,()=>{
    $("#c9Si").onclick=async()=>{closeSheet();await flResp(c,"si");setTimeout(()=>flEnviar(c,"inv"),350)};
@@ -13310,7 +13376,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261202142244";var busy=false,pend=null;
+(function(){var V="20261202143713";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
