@@ -9974,13 +9974,27 @@ function c9Et(c,due){const id=esc(c.id);return `<div class="c9Et"><span>Etapa: <
 function c9Ficha(c,due){return `${c9Ok(c)}${c9Top(c)}${flPasosHTML(c)}${c7Cam(c)}${c9Et(c,due)}${c7Act(c)}`}
 async function c9Pres(c,k){const ok=await sumarPres(c,null,k);if(!c.presD)c.presD=TODAY;c.pres=Object.assign({},c.pres||{},{t:Date.now(),como:k});
   if(k==="z"&&c.zm)c.zm=Object.assign({},c.zm,{ok:Date.now()});c.updated=Date.now();await flGuardar(c);if(!ok)toast("✅ Anotado · ahora el seguimiento")}
-function c9Zoom(c,eid){const e=(T.eventos||[]).find(x=>x.id===eid);if(!e)return;const n=waNum(c.phone,c.cc),f=String(c.name||"").split(" ")[0],U=!c.tu;
-  const t=c9ZMsg(c,e);
-  waIr("https://wa.me/"+(n||"")+"?text="+encodeURIComponent(t)); // abrir WhatsApp antes de guardar (iPhone)
-  flMarca(c,"zm");c.zm={id:e.id,f:e.fecha,h:e.hora,ti:e.titulo||"Presentación de negocios"};
-  c.seg=(c.seg||[]).concat([{t:Date.now(),k:"ivz",n:"Lo invité al Zoom: "+(e.titulo||"")+" · "+niceDate(e.fecha)+(e.hora?" · "+h12(e.hora):"")}]).slice(-SG_MAX);nextBump(c);if(!c.next||c.next<e.fecha)c.next=e.fecha;flGuardar(c)}
+function c9ZMarca(c,e){flMarca(c,"zm");c.zm={id:e.id,f:e.fecha,h:e.hora,ti:e.titulo||"Presentación de negocios"};
+  c.seg=(c.seg||[]).concat([{t:Date.now(),k:"ivz",n:"Lo invité al Zoom: "+(e.titulo||"")+" · "+niceDate(e.fecha)+(e.hora?" · "+h12(e.hora):"")}]).slice(-SG_MAX);nextBump(c);if(!c.next||c.next<e.fecha)c.next=e.fecha;return flGuardar(c)}
+// 2 dic (Edwin «hazlo»): «Se conecta» = hoja con el flyer de esa presentación + mensaje (horarios y link); compartir juntos o solo mensaje
+function c9Zoom(c,eid){const e=(T.eventos||[]).find(x=>x.id===eid);if(!e)return;const n=waNum(c.phone,c.cc),f=String(c.name||"").split(" ")[0];let file=null,hecho=0;
+  const marca=()=>{if(hecho)return;hecho=1;c9ZMarca(c,e)};
+  openSheet(`<h2>🌎 Invitarle al Zoom · ${esc(f)}</h2><div id="c9Fly" style="aspect-ratio:1080/1350;border-radius:14px;background:#0b1a36;display:flex;align-items:center;justify-content:center;margin:0 0 10px"><span class="small" style="color:#fff">Creando flyer…</span></div>
+   ${tuSel(c,"c9ZTu")}<textarea class="inp" id="c9ZT" rows="11" style="width:100%;font-size:15px;line-height:1.45"></textarea>
+   <button class="btn" id="c9ZGo" style="width:100%;margin-top:8px">📣 Enviar flyer y mensaje</button>
+   <button class="btn ghost" id="c9ZWa" style="width:100%;margin-top:6px">💬 Enviar solo el mensaje${n?" a "+esc(f):""}</button>
+   <p class="small muted" style="margin:6px 0 0">Con el flyer, el teléfono le pide elegir el chat de ${esc(f)} en WhatsApp.</p>`,()=>{
+    const ta=$("#c9ZT");ta.value=c9ZMsg(c,e);tuBind(c,"c9ZTu",()=>{ta.value=c9ZMsg(c,e)});
+    $("#c9ZGo").onclick=async()=>{const t=ta.value;if(!file){toast("El flyer aún se está creando");return}const d={text:t};if(navigator.canShare&&navigator.canShare({files:[file]}))d.files=[file];
+      if(navigator.share){try{window.__shWa=n||"";window.__shNm=f;await navigator.share(d);marca();closeSheet();toast("✅ Invitación enviada");return}catch(x){if(x&&x.name==="AbortError")return}}
+      waIr("https://wa.me/"+(n||"")+"?text="+encodeURIComponent(t));marca();closeSheet()};
+    $("#c9ZWa").onclick=()=>{waIr("https://wa.me/"+(n||"")+"?text="+encodeURIComponent(ta.value));marca();closeSheet()};
+  });
+  (async()=>{try{const sp=espDe(e);let b=null;if(sp&&sp.img){const r=await fetch(sp.img);b=await r.blob()}else{const cv=await presCanvas(e,"p");b=await new Promise(ok=>cv.toBlob(ok,"image/jpeg",.9))}
+    file=new File([b],"Presentacion-"+e.fecha+".jpg",{type:"image/jpeg"});const bx=$("#c9Fly");if(bx){bx.innerHTML="";bx.style.display="block";bx.style.aspectRatio="auto";const im=new Image();im.src=URL.createObjectURL(b);im.style.cssText="width:100%;height:auto;display:block;border-radius:14px";bx.appendChild(im)}}
+   catch(x){const bx=$("#c9Fly");if(bx)bx.innerHTML='<span class="small" style="color:#fff">No se pudo crear el flyer</span>'}})()}
 function c9ZRec(c){const z=c.zm||{},e=(T.eventos||[]).find(x=>x.id===z.id);const n=waNum(c.phone,c.cc),f=String(c.name||"").split(" ")[0],U=!c.tu;
-  const fa=Math.round((c9Ini(z.f,z.h)-Date.now())/6e4),lk=(e&&e.enlace)||"",cu=fa>0&&fa<=60?"En "+fa+" minutos empezamos":(e?c9ZCu(e,1):"Hoy")+" es la presentación por Zoom";
+  const fa=Math.round((c9Ini(z.f,z.h)-Date.now())/6e4),lk=e?evLink(e):"",cu=fa>0&&fa<=60?"En "+fa+" minutos empezamos":(e?c9ZCu(e,1):"Hoy")+" es la presentación por Zoom";
   const t=`¡Hola, ${f}! 😊 ${cu} 🙌`+(lk?"\n\n"+(U?"Aquí tiene el enlace:":"Aquí tienes el enlace:")+"\n"+lk:"")+"\n\n"+(U?"¡Le espero!":"¡Te espero!");
   waIr("https://wa.me/"+(n||"")+"?text="+encodeURIComponent(t));c.seg=(c.seg||[]).concat([{t:Date.now(),k:"ivz",n:"Le recordé el Zoom"}]).slice(-SG_MAX);segAuto(c);flGuardar(c)}
 async function c9ZQuita(c){c.fl=Object.assign({h:{},r:""},c.fl||{});flSnap(c);const h=Object.assign({},c.fl.h);delete h.zm;c.fl.h=h;c.fl.r="si";delete c.zm;await flGuardar(c);toast("Elija otra forma de presentarle")}
@@ -10004,12 +10018,13 @@ function c9MsgTx(c,k,v){const U=!c.tu,n=String(c.name||"").trim().split(/\s+/)[0
   const pre=C9_PRE[h%3][U?0:1].replace("{n}",n),intro=C9_IN[(h+(v||0))%C9_IN.length],cie=k==="z"?c9CierreZ(U,h+(v||0)):C9_CU[(h*3+(v||0))%C9_CU.length][U?0:1];
   return pre+"\n\n"+intro+"\n\n"+cie}
 // Mensaje del Zoom personalizado: presenta a quienes van a estar, horarios y enlace
+function c9Tc(x){x=String(x||"");return x===x.toUpperCase()?x.toLowerCase().replace(/(^|[\s(-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase()).replace(/ (De|Del|La|Los|Y) /g,m=>m.toLowerCase()):x}
 function c9ZMsg(c,e){const U=!c.tu,n=String(c.name||"").trim().split(/\s+/)[0]||"";const P=[e.responsable,e.edifica].map(x=>String(x||"").trim()).filter(x=>x&&!/por asignar|pendiente/i.test(x));
-  const nm=x=>{let s="*"+(()=>{try{return nv(x)}catch(z){return x}})()+"*";try{const r=rangoDe(x);if(r&&idxRango(rangoTxt(r))>=2)s+=" ("+rangoTxt(r)+")"}catch(z){}return s};
+  const nm=x=>{let s="*"+c9Tc((()=>{try{return nv(x)}catch(z){return x}})())+"*";try{const r=rangoDe(x);if(r&&idxRango(rangoTxt(r))>=2)s+=" ("+rangoTxt(r)+")"}catch(z){}return s};
   const quien=P.length>1?`presentan ${nm(P[0])} y ${nm(P[1])}, dos personas que han construido un gran equipo y han viajado por muchos lugares con este proyecto. ${U?"Le":"Te"} va a encantar escucharlos.`:P.length?`presenta ${nm(P[0])}, una persona que ha construido un gran equipo y ha viajado por muchos lugares con este proyecto. ${U?"Le":"Te"} va a encantar escucharle.`:`presentan líderes de nuestro equipo con grandes resultados, que han viajado por muchos lugares con este proyecto. ${U?"Le":"Te"} va a encantar escucharlos.`;
-  let zn="";try{const Z=lzZonas(e.fecha,e.hora),eu=/europa/i.test(e.titulo||"");zn=Z.filter(z=>/Honduras/.test(z.n)||(eu?/España/.test(z.n):/Miami/.test(z.n))).map(z=>`${z.fl} ${z.n}: ${z.h}${z.sig?" (día siguiente)":""}`).join("\n")}catch(x){}
-  const lk=e.enlace||"";
-  return `¡Perfecto, ${n}! 🙌\n\n${c9ZCu(e,1)} ${quien}\n\n${zn?zn+"\n\n":""}${lk?(U?"👉 Conéctese aquí:":"👉 Conéctate aquí:")+"\n"+lk+"\n\n":""}${U?"Le escribo 30 minutos antes para recordárselo. ¿Le parece? 😊":"Te escribo 30 minutos antes para recordártelo. ¿Te parece? 😊"}`}
+  let zn="";try{const Z=lzZonas(e.fecha,e.hora),eu=/europa/i.test(e.titulo||"");zn=Z.filter(z=>/honduras/i.test(z.n)||(eu?/españa/i.test(z.n):/miami/i.test(z.n))).map(z=>`${z.fl} ${c9Tc(z.n)}: ${z.h}${z.sig?" (día siguiente)":""}`).join("\n")}catch(x){}
+  const lk=evLink(e);
+  return `¡Perfecto, ${n}! 🙌\n\n${c9ZCu(e,1)} ${quien}\n\n${zn?"🕗 "+(U?"Horarios":"Horarios")+":\n"+zn+"\n\n":""}${lk?(U?"👉 Conéctese aquí:":"👉 Conéctate aquí:")+"\n"+lk+"\n\n":""}${U?"Le escribo 30 minutos antes para recordárselo. ¿Le parece? 😊":"Te escribo 30 minutos antes para recordártelo. ¿Te parece? 😊"}`}
 // Hoja del mensaje (paso 1 de Zoom / 1 a 1)
 function c9MsgAbrir(c,k){if(!c)return;let v=0;const f=String(c.name||"").split(" ")[0];
   openSheet(`<h2>${k==="z"?"🌎 Zoom en vivo":"🤝 Reunión 1 a 1"} · ${esc(f)}</h2>${tuSel(c,"c9Tu")}<p class="small muted" style="margin:0 0 8px">Primero un mensaje corto con postura. Cuando le conteste, aquí sigue ${k==="z"?"el enlace":"la cita"}.</p>
@@ -13376,7 +13391,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261202143713";var busy=false,pend=null;
+(function(){var V="20261202154008";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
