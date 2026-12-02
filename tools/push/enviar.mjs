@@ -592,7 +592,7 @@ async function main() {
       if (x.tk) salida.push([c.uid, x.tk, msgCompOk(c, true)]);
       for (const u of c.linea) { if (u === c.uid) continue; const t = await pushDe(u); if (t) salida.push([u, t, msgCompOk(c, false)]); }
     }
-    if (CL && CLN.length) {
+    if (CL && CLN.length && NJ.config.cierreLz.fly !== false) {
       // 29 nov (Edwin): el flyer del reto solo le llega al patrocinador, su línea de arriba y los admins (ya no a todo el Sistema).
       const adm = users.filter(u => ADMINS.includes(String(u.email || "").toLowerCase())).map(u => u.uid);
       for (const x of CLN) { const m = msgCl(CL, null, x); m.v = "clf_" + x.id; const a = N.find(y => String(y.id || y.socio) === x.id) || {};
