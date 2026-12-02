@@ -753,13 +753,34 @@ async function main() {
       for (const k of ["p", "e", "p3", "p4"]) {
         const v = (S[id] || {})[k]; if (!v || typeof v !== "object" || !v.n || !v.a) continue;
         const rol = rolTx(e, k), cu = cuando(e), quien = corto(v.n);
+        // 2 dic (Edwin): «X le ha asignado… oportunidad para crecer y mostrarse», recordatorio diario 9 a.m. HN hasta que conteste,
+        // el día del evento «hoy es su turno» y 4 h antes «último aviso»; a quien asignó «aún no confirma» a las 24 h.
+        // Marcas nuevas atadas a la asignación (v.t): rd = "AAAA-MM-DD|t", rc = cuántos recordatorios, r4/n24 = hora (válidas si ≥ v.t).
+        const quienA = String(v.pt || "el Director Nacional Edwin García Go"), quienC = quienA.replace(/^el (director nacional|coordinador del sistema) /i, "");
+        const esTr = /action leaders training/i.test(e.titulo || ""), dC = (() => { const dt = new Date(e.fecha + "T12:00:00Z"); return DIAS[dt.getUTCDay()] + " " + dt.getUTCDate(); })();
+        const que = esTr ? "como ponente del " + e.titulo : k === "p" ? "para presentar " + e.titulo : "para edificar en " + e.titulo;
+        const queC = esTr ? "ser ponente" : k === "p" ? "presentar" : "edificar";
+        const hHN = new Date(ahora - 6 * 36e5), hoyK = hHN.toISOString().slice(0, 10), hr = hHN.getUTCHours(), vt = +v.t || 0, ok = x => +x >= vt && +x > 0;
         if (v.st === "p") {
-          if (!v.nt && v.u) { const tk = await pushDe(v.u); if (tk) salida.push([v.u, tk, { title: "🏅 ¡Felicidades, " + primer(v.n) + "!", body: "Por su gran rendimiento, " + (v.pt || "el Director Nacional Edwin García Go") + " le confía " + rol + " en " + e.titulo + " · " + cu + ". Abra la app para aceptar." }]); marca(id, k, "nt"); n++; }
-          else if (v.nt && !v.rr && v.u && ahora - (v.t || 0) > 24 * 36e5) { const tk = await pushDe(v.u); if (tk) salida.push([v.u, tk, { title: "⏳ " + primer(v.n) + ", ¿puede " + rol + "?", body: e.titulo + " · " + cu + ". Confirme en la app si acepta su turno." }]); marca(id, k, "rr"); n++; }
-          if (!v.n12 && v.pu && ms - ahora < 12 * 36e5) { const tk = await pushDe(v.pu); if (tk) salida.push([v.pu, tk, { title: "⏳ " + quien + " aún no confirma", body: "Su turno para " + rol + " en " + e.titulo + " · " + cu + ". Toque para reasignar o esperar." }]); marca(id, k, "n12"); n++; }
-        } else if (v.st === "ok" && v.dir && !v.nt && v.u) { const tk = await pushDe(v.u); if (tk) salida.push([v.u, tk, { title: "🏅 ¡Felicidades, " + primer(v.n) + "!", body: (v.pt || "El Director Nacional Edwin García Go").replace(/^el /, "El ") + " le asignó " + rol + " en " + e.titulo + " · " + cu + ". Ya sale en la agenda." }]); marca(id, k, "nt"); n++; }
-        else if (v.st === "no" && !v.na && v.pu) { const tk = await pushDe(v.pu); if (tk) salida.push([v.pu, tk, { title: "✖ " + quien + " no puede " + rol, body: e.titulo + " · " + cu + (v.mot ? ". Motivo: " + v.mot : "") + ". Toque para reasignar." }]); marca(id, k, "na"); n++; }
-        else if (v.st === "ok" && v.rt && !v.nk && v.pu) { const tk = await pushDe(v.pu); if (tk) salida.push([v.pu, tk, { title: "✅ " + quien + " aceptó " + rol, body: e.titulo + " · " + cu + ". Ya sale en la agenda y en el flyer." }]); marca(id, k, "nk"); n++; }
+          const nm = primer(v.n);
+          if (!v.nt && v.u) { const tk = await pushDe(v.u); if (tk) salida.push([v.u, tk, { title: "🏅 ¡Felicidades, " + nm + "!", body: quienA.replace(/^el /, "El ") + " le ha asignado " + que + " · " + cu + ". Es una oportunidad para crecer como líder y mostrarse ante el equipo. Abra la app y confirme." }]); marca(id, k, "nt"); n++; }
+          else if (v.nt && v.u) {
+            const diaEv = e.fecha === hoyK, ntK = new Date(+v.nt - 6 * 36e5).toISOString().slice(0, 10), rdOk = String(v.rd || "") === hoyK + "|" + vt;
+            if (diaEv && ms - ahora <= 4 * 36e5 && !ok(v.r4)) { const tk = await pushDe(v.u); if (tk) salida.push([v.u, tk, { title: "⚠️ Último aviso, " + nm, body: "Faltan 4 horas para " + e.titulo + ". Si no confirma, su turno podrá pasar a otro líder." }]); marca(id, k, "r4"); n++; }
+            else if (hr >= 9 && hr < 20 && !rdOk && ntK !== hoyK && ms - ahora > 4 * 36e5) {
+              const tk = await pushDe(v.u), rc = ok(v.t) && String(v.rd || "").endsWith("|" + vt) ? (+v.rc || 0) : 0;
+              const R = [
+                { title: "⏳ " + nm + ", su turno lo espera", body: quienC + " le asignó " + queC + " el " + dC + ", " + h12(e.hora || "20:00") + ". Cada vez que usted toma el micrófono, crece usted y crece su equipo. Confirme en la app." },
+                { title: "🎤 " + nm + ", ¿acepta su turno?", body: "Es su oportunidad para mostrarse como líder y que el equipo lo conozca. " + quienC + " lo eligió para el " + dC + ". Toque Acepto o No puedo." },
+                { title: "🌟 " + nm + ", el equipo cuenta con usted", body: quienC + " le confió " + e.titulo + " del " + dC + ". Los líderes se forman al frente. Confírmelo hoy en la app." }];
+              const m = diaEv ? { title: "🔔 " + nm + ", hoy es su turno", body: e.titulo + " · hoy, " + h12(e.hora || "20:00") + ". Confirme ahora para que salga en la agenda y en el flyer." } : R[rc % 3];
+              if (tk) salida.push([v.u, tk, m]); W[id] = W[id] || {}; W[id][k] = Object.assign(W[id][k] || {}, { rd: hoyK + "|" + vt, rc: rc + 1 }); n++; }
+          }
+          if (v.pu && !ok(v.n24) && vt && ahora - vt > 24 * 36e5 && ms - ahora > 12 * 36e5) { const tk = await pushDe(v.pu); if (tk) salida.push([v.pu, tk, { title: "⏳ " + quien + " aún no confirma", body: "Su turno para " + queC + " en " + e.titulo + " · " + cu + ". Le seguimos recordando. Toque para reasignar o esperar." }]); marca(id, k, "n24"); n++; }
+          if (!v.n12 && v.pu && ms - ahora < 12 * 36e5) { const tk = await pushDe(v.pu); if (tk) salida.push([v.pu, tk, { title: "⏳ " + quien + " aún no confirma", body: "Su turno para " + queC + " en " + e.titulo + " · " + cu + ". Toque para reasignar o esperar." }]); marca(id, k, "n12"); n++; }
+        } else if (v.st === "ok" && v.dir && !v.nt && v.u) { const tk = await pushDe(v.u); if (tk) salida.push([v.u, tk, { title: "🏅 ¡Felicidades, " + primer(v.n) + "!", body: quienA.replace(/^el /, "El ") + " le ha asignado " + que + " · " + cu + ". Es una oportunidad para crecer y mostrarse como líder. Ya sale en la agenda y en el flyer." }]); marca(id, k, "nt"); n++; }
+        else if (v.st === "no" && !v.na && v.pu) { const tk = await pushDe(v.pu); if (tk) salida.push([v.pu, tk, { title: "✖ " + quien + " no puede " + queC, body: e.titulo + " · " + cu + (v.mot ? ". Motivo: " + v.mot : "") + ". Toque para reasignar." }]); marca(id, k, "na"); n++; }
+        else if (v.st === "ok" && v.rt && !v.nk && v.pu) { const tk = await pushDe(v.pu); if (tk) salida.push([v.pu, tk, { title: "✅ " + quien + " aceptó " + queC, body: e.titulo + " del " + dC + " · ya sale en la agenda y en el flyer." }]); marca(id, k, "nk"); n++; }
       }
     }
     if (!DRY && Object.keys(W).length) await ref.set({ s: W }, { merge: true });
