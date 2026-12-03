@@ -1,0 +1,14 @@
+# Planificar mi mes · diseño para enero
+
+Maquetas: tools/maquetas/plan-rango/m.png, m2.png, m3.png, m4.png (nombres de abajo = ejemplo).
+**Para TODOS los socios, una sola pantalla que se adapta** (si no tiene equipo, esas secciones no salen). Reemplaza «Mi compromiso del mes» (conectar Meta del equipo, aviso de la mañana, lista de comprometidos, Mi equipo). Lanzamiento sugerido: el 1 de enero, ritual de inicio de mes.
+1. **Rango meta** → puntos del rango. Revisa 40/40/20 (máx. 40 % una pierna, máx. 40 % otra, mín. 20 % el resto) solo en los rangos donde aplica. No deja guardar hasta llegar a la meta; sugiere «≈ N Premium / M Classic» para lo que falta.
+2. **Volumen personal fijo** (sí o sí; incluye Gloria en el caso de Edwin).
+3. **Líderes frontales** (detectados de la red de inCruises; «➕ Agregar» a mano): a cada uno **rango proyectado** + lo que espera: **meta → ahorro + activaciones**. Ahorro esperado = ahorro del mes anterior (MANUAL) + nuevos del mes anterior × 100 × 80 % (el 80 % solo a los nuevos; «nuevos» sale de las activaciones de su pierna, editable). Activaciones = meta − ahorro esperado. «Me cuenta» = con el tope del 40 %. Ej. Mayckol: meta 50,000, ahorro 20,000 + 50 nuevos → 24,000 ahorro + 26,000 activaciones; le cuentan 40,000.
+4. **Directos que solo cuentan ahorro**: socios sin equipo y clientes/miembros (detectados con su plan: Classic 100, Premium 250). Se tocan para ver la lista: ajustar o poner 0 por persona, agregar a mano, poner activaciones a alguno. «⬆️ Pasar a mi equipo» si ese mes quiere trabajar (pasa a la sección 3; «⬇️ Volver a solo ahorro»).
+5. **Aviso al líder**: «X espera de usted N: ahorro + activaciones» · ✅ Me comprometo / ✏️ Poner otro número. Su plan es libre: el de arriba solo ve y habla con él. Casilla «🔕 No avisarle» (líder que no trabaja, ej. Jorge).
+6. **Trabajar una pierna por dentro**: elegir personas debajo de un frontal (a ellos SOLO se les piden activaciones; su ahorro lo calculan/declaran ellos). Es una PARTE de lo que espera de esa pierna, nunca suma aparte: «Joel 5,000 · Cecilia 3,000 · Resto de la pierna (sale solo)». Si lo repartido pasa la meta de la pierna, pregunta si subirla.
+7. **Mi tablero**: por línea «Espero / Planificó / Logrado» (✓ cubre · faltan → hablar con él · ⏳ aún no planifica). Tocar a un líder = ver cómo repartió su equipo, y así hacia abajo (solo observar). «🏃 Corriendo rango» = todos de mi red con rango meta del mes. Logrado = volumen real de toda la pierna, trabaje quien trabaje.
+8. **Privacidad**: cada quien ve solo de su línea para abajo; nadie de arriba ve su plan.
+9. **Ahorro logrado**: guardar historial mensual desde ya (red + reporte de pendientes + correos de pago).
+- Impacto estimado: sin lecturas nuevas importantes (constancia/constres + red), sin reglas nuevas, 1 publicación.

@@ -10037,7 +10037,7 @@ function crmV2Sig0(c){let P=flPaso(c);const st=c.stage||"Nuevo",tarde=["Presenta
   return `<div class="cvN cvNx"><span class="kx">👉 SIGUIENTE PASO</span><b>${esc(tit)}</b><small>${esc(sub)}</small><em data-flgo="${esc(c.id)}|${P.k}">${btn}</em></div>`}
 // ===== 2 dic (Edwin «hazlo»): ficha del prospecto v9 · PRUEBA solo admins (C9_TODOS=false) =====
 // Arriba de todo la acción del momento (una tarjeta), luego Pasos, Cómo se le ha presentado, Etapa en una línea y Actividad.
-const C9_TODOS=false;
+const C9_TODOS=true;
 function c9On(c){try{return (C9_TODOS||isAdmin)&&c7On(c)&&!PAUSA.includes(c.stage)&&!gcHTML(c)}catch(e){return false}}
 const c9Hr=t=>{try{return new Date(t).toLocaleTimeString("es-HN",{hour:"numeric",minute:"2-digit"})}catch(e){return ""}};
 const c9Ft=(t,a)=>`<div class="c9F"><span>${t||""}</span>${a||""}</div>`;
@@ -13520,7 +13520,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261202155403";var busy=false,pend=null;
+(function(){var V="20261202222608";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}

@@ -1,0 +1,100 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8">
+<style>
+@font-face{font-family:F;src:url(../../../media/fonts/Figtree-VF.ttf)}
+@font-face{font-family:B;src:url(../../../media/fonts/BarlowCondensed-Bold.ttf)}
+@font-face{font-family:G;src:url(../../../media/fonts/BricolageGrotesque-Bold.ttf)}
+*{box-sizing:border-box;margin:0}
+body{font-family:F;background:#dfe6ec;color:#2B2A2D;padding:28px;display:flex;gap:26px;align-items:flex-start}
+.ph{width:430px;background:#F3F6F9;border-radius:34px;padding:22px 16px 26px;box-shadow:0 10px 40px #0002}
+.cap{font:700 13px F;letter-spacing:.12em;color:#0A7DAD;text-transform:uppercase;margin:0 0 4px 4px}
+h1{font:700 24px G;margin:0 0 14px 4px}
+.card{background:#fff;border-radius:18px;padding:14px;box-shadow:0 0 0 1px #e3e8ee;margin-bottom:12px}
+.hero{background:radial-gradient(120% 120% at 0 0,#143b5c,#0b1424);color:#fff;border-radius:20px;padding:16px;margin-bottom:12px}
+.k{font:700 11px F;letter-spacing:.14em;text-transform:uppercase;opacity:.75}
+.big{font:700 44px B;line-height:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.chip{font:600 12px F;padding:6px 10px;border-radius:99px;background:#ffffff14;border:1px solid #ffffff30}
+.chip.on{background:#7B3FE4;border-color:#7B3FE4}
+.bar{height:10px;border-radius:9px;background:#ffffff1c;overflow:hidden;display:flex;margin-top:10px}
+.bar i{display:block;height:100%}
+.leg{display:flex;gap:10px;margin-top:8px;font:500 11.5px F;opacity:.9;flex-wrap:wrap}
+.leg b{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #eef1f4}
+.row:first-child{border-top:0;padding-top:2px}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 14px F;color:#fff;flex:none}
+.nm{font:700 14.5px F}.sm{font:500 12px F;color:#6b7480}
+.inp{display:flex;gap:6px;margin-top:6px}
+.in{flex:1;border:1px solid #dbe2e8;border-radius:10px;padding:6px 8px;font:600 13px F;background:#fafcfd}
+.in s{text-decoration:none;font:600 10.5px F;color:#6b7480;display:block}
+.pct{margin-left:auto;text-align:right;font:700 18px B}
+.warn{font:600 11.5px F;color:#b45309;background:#fff4e5;border-radius:8px;padding:5px 8px;margin-top:6px}
+.ok{color:#16A34A}.bad{color:#DC2626}.amb{color:#D97706}
+.btn{display:block;text-align:center;font:700 15px F;padding:13px;border-radius:14px;background:#0A7DAD;color:#fff;margin-top:6px}
+.btn.g{background:#16A34A}
+.add{font:700 13.5px F;color:#0A7DAD;padding:10px 0 2px;border-top:1px solid #eef1f4}
+.tot{display:flex;justify-content:space-between;font:700 15px F;padding-top:10px;border-top:2px solid #e3e8ee}
+.note{font:500 11.5px F;color:#6b7480;margin:6px 4px 0}
+.ask{background:linear-gradient(135deg,#7B3FE4,#4b1fa8);color:#fff;border-radius:20px;padding:16px;margin-bottom:12px}
+.ask .two{display:flex;gap:8px;margin-top:10px}
+.ask .two div{flex:1;background:#ffffff1f;border-radius:12px;padding:9px}
+.ask .two b{font:700 26px B;display:block}
+.three{display:flex;gap:6px;margin-top:6px}
+.three div{flex:1;border-radius:10px;padding:6px 7px;background:#f5f7f9}
+.three s{text-decoration:none;display:block;font:600 10px F;color:#6b7480;text-transform:uppercase;letter-spacing:.05em}
+.three b{font:700 17px B}
+.st{font:700 11.5px F;padding:3px 8px;border-radius:99px;display:inline-block;margin-top:6px}
+.st.ok{background:#16A34A18}.st.bad{background:#DC262618}.st.amb{background:#D9770618}
+.pr{height:6px;border-radius:6px;background:#eef1f4;margin-top:6px;overflow:hidden}.pr i{display:block;height:100%;background:#0A7DAD}
+.sub{margin-left:20px;padding-left:10px;border-left:2px dashed #cfd8e0}
+.lock{font:600 11.5px F;color:#6b7480;text-align:center;margin-top:10px}
+</style><style>
+.crumb{font:600 12.5px F;color:#0A7DAD;margin:0 0 10px 4px}.crumb b{color:#2B2A2D}
+.tap{margin-left:auto;font:700 20px F;color:#b8c2cc}
+.rg{font:700 10.5px F;padding:3px 8px;border-radius:99px;color:#fff;display:inline-block;margin-left:6px;vertical-align:2px}
+.run{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #eef1f4}
+.run:first-child{border-top:0}
+.mini{height:6px;border-radius:6px;background:#eef1f4;overflow:hidden;margin-top:5px;position:relative}
+.mini i{position:absolute;left:0;top:0;height:100%}
+.filt{display:flex;gap:6px;margin-bottom:10px}.filt span{font:600 12px F;padding:6px 10px;border-radius:99px;background:#fff;box-shadow:0 0 0 1px #e3e8ee}.filt .on{background:#2B2A2D;color:#fff}
+</style></head><body><div class="ph"><div class="cap">Pantalla 4 · Usted toca a Mayckol</div>
+<div class="crumb">Mi tablero › <b>Mayckol Turcios</b></div>
+<div class="hero"><div class="k">Plan de Mayckol · National Director · 50,000</div>
+<div class="three" style="margin-top:10px"><div style="background:#ffffff14"><s style="color:#cfe3ef">Su meta</s><b>50,000</b></div><div style="background:#ffffff14"><s style="color:#cfe3ef">Su línea planificó</s><b style="color:#7FE0FF">46,000</b></div><div style="background:#ffffff14"><s style="color:#cfe3ef">Logrado</s><b style="color:#F5B841">12,300</b></div></div>
+<div class="bar"><i style="width:25%;background:#F5B841"></i><i style="width:67%;background:#2AC1F1;opacity:.45"></i></div>
+<div style="font:600 12.5px F;margin-top:8px">Usted espera de él 40,000 · ✓ su plan lo cubre</div></div>
+<div class="card"><div class="sm" style="font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:11px;margin-bottom:4px">Cómo repartió Mayckol</div>
+<div class="row"><div class="av" style="background:#16A34A">AR</div><div style="flex:1"><div class="nm">Ana Rivera<span class="rg" style="background:#16A34A">MD</span></div>
+<div class="three"><div><s>Espera</s><b>20,000</b></div><div><s>Planificó</s><b class="ok">20,000</b></div><div><s>Logrado</s><b>6,100</b></div></div><span class="st ok">✓ Cubre</span></div><div class="tap">›</div></div>
+<div class="row"><div class="av" style="background:#D97706">LP</div><div style="flex:1"><div class="nm">Luis Paredes<span class="rg" style="background:#0A7DAD">TL</span></div>
+<div class="three"><div><s>Espera</s><b>12,000</b></div><div><s>Planificó</s><b class="bad">8,000</b></div><div><s>Logrado</s><b>2,900</b></div></div><span class="st bad">Faltan 4,000</span></div><div class="tap">›</div></div>
+<div class="row"><div class="av" style="background:#7B3FE4">SC</div><div style="flex:1"><div class="nm">Sofía Castro</div>
+<div class="three"><div><s>Espera</s><b>8,000</b></div><div><s>Planificó</s><b class="amb">—</b></div><div><s>Logrado</s><b>1,300</b></div></div><span class="st amb">⏳ Aún no planifica</span></div><div class="tap">›</div></div>
+<div class="row"><div class="av" style="background:#2B2A2D">👤</div><div style="flex:1"><div class="nm">Personal de Mayckol</div><div class="three"><div><s>Planificó</s><b class="ok">18,000</b></div><div><s>Logrado</s><b>2,000</b></div></div></div></div>
+</div><div class="note">Toque a cualquier líder para ver cómo planificó su equipo, y así hacia abajo.</div></div><div class="ph"><div class="cap">Pantalla 5 · Un nivel más abajo</div>
+<div class="crumb">Mi tablero › Mayckol › <b>Ana Rivera</b></div>
+<div class="hero"><div class="k">Plan de Ana · SM Director · 10,000</div>
+<div class="three" style="margin-top:10px"><div style="background:#ffffff14"><s style="color:#cfe3ef">Su meta</s><b>10,000</b></div><div style="background:#ffffff14"><s style="color:#cfe3ef">Planificó</s><b style="color:#7FE0FF">20,000</b></div><div style="background:#ffffff14"><s style="color:#cfe3ef">Logrado</s><b style="color:#F5B841">6,100</b></div></div>
+<div style="font:600 12.5px F;margin-top:8px">Mayckol espera de ella 20,000 · ✓ cubre</div></div>
+<div class="card">
+<div class="row"><div class="av" style="background:#0A7DAD">DM</div><div style="flex:1"><div class="nm">Diego Martínez</div>
+<div class="three"><div><s>Espera</s><b>7,000</b></div><div><s>Planificó</s><b class="ok">7,000</b></div><div><s>Logrado</s><b>2,400</b></div></div><span class="st ok">✓ Cubre</span></div><div class="tap">›</div></div>
+<div class="row"><div class="av" style="background:#DC2626">KR</div><div style="flex:1"><div class="nm">Karla Ruiz</div>
+<div class="three"><div><s>Espera</s><b>5,000</b></div><div><s>Planificó</s><b class="bad">3,000</b></div><div><s>Logrado</s><b>900</b></div></div><span class="st bad">Faltan 2,000</span></div><div class="tap">›</div></div>
+<div class="row"><div class="av" style="background:#2B2A2D">👤</div><div style="flex:1"><div class="nm">Personal de Ana</div><div class="three"><div><s>Planificó</s><b class="ok">10,000</b></div><div><s>Logrado</s><b>2,800</b></div></div></div></div>
+</div><div class="lock">🔒 Ana y Mayckol NO ven lo que usted espera de ellos más arriba en otras líneas. Usted ve todo de su línea para abajo.</div></div><div class="ph"><div class="cap">Pantalla 6 · Toda su red</div><h1>🏃 Corriendo rango</h1>
+<div class="filt"><span class="on">Todos · 9</span><span>⚠️ Les falta plan · 3</span><span>⏳ Sin plan · 2</span></div>
+<div class="card">
+<div class="run"><div class="av" style="background:#0A7DAD">MT</div><div style="flex:1"><div class="nm">Mayckol Turcios</div><div class="sm">va por <span class="rg" style="background:#DC2626;margin:0">National Director</span> · 50,000</div>
+<div class="mini"><i style="width:92%;background:#2AC1F1;opacity:.45"></i><i style="width:25%;background:#F5B841"></i></div><div class="sm" style="font-size:11px;margin-top:3px">Planificado 92% · <b class="amb">logrado 25%</b></div></div><div class="tap">›</div></div>
+<div class="run"><div class="av" style="background:#16A34A">ZF</div><div style="flex:1"><div class="nm">Zamir Fuentes</div><div class="sm">va por <span class="rg" style="background:#F97316;margin:0">Regional Director</span> · 25,000</div>
+<div class="mini"><i style="width:56%;background:#2AC1F1;opacity:.45"></i><i style="width:25%;background:#F5B841"></i></div><div class="sm" style="font-size:11px;margin-top:3px">Planificado 56% · <b class="amb">logrado 25%</b></div></div><div class="tap">›</div></div>
+<div class="run"><div class="av" style="background:#16A34A">AR</div><div style="flex:1"><div class="nm">Ana Rivera</div><div class="sm">va por <span class="rg" style="background:#2563EB;margin:0">SM Director</span> · 10,000</div>
+<div class="mini"><i style="width:100%;background:#2AC1F1;opacity:.45"></i><i style="width:61%;background:#F5B841"></i></div><div class="sm" style="font-size:11px;margin-top:3px">Planificado 100% · <b class="ok">logrado 61%</b></div></div><div class="tap">›</div></div>
+<div class="run"><div class="av" style="background:#D97706">JT</div><div style="flex:1"><div class="nm">Jorge Turcios</div><div class="sm">va por <span class="rg" style="background:#2563EB;margin:0">SM Director</span> · 10,000</div>
+<div class="mini"><i style="width:100%;background:#2AC1F1;opacity:.45"></i><i style="width:51%;background:#F5B841"></i></div><div class="sm" style="font-size:11px;margin-top:3px">Planificado 100% · <b class="ok">logrado 51%</b></div></div><div class="tap">›</div></div>
+<div class="run"><div class="av" style="background:#D97706">LP</div><div style="flex:1"><div class="nm">Luis Paredes</div><div class="sm">va por <span class="rg" style="background:#16A34A;margin:0">Marketing Director</span> · 3,000</div>
+<div class="mini"><i style="width:100%;background:#2AC1F1;opacity:.45"></i><i style="width:30%;background:#F5B841"></i></div><div class="sm" style="font-size:11px;margin-top:3px">Planificado 100% · <b class="amb">logrado 30%</b></div></div><div class="tap">›</div></div>
+<div class="run"><div class="av" style="background:#7B3FE4">CM</div><div style="flex:1"><div class="nm">Carlos Mejía</div><div class="sm">va por <span class="rg" style="background:#16A34A;margin:0">Marketing Director</span> · 3,000</div>
+<div class="mini"><i style="width:100%;background:#2AC1F1;opacity:.45"></i><i style="width:33%;background:#F5B841"></i></div><div class="sm" style="font-size:11px;margin-top:3px">Planificado 100% · <b class="amb">logrado 33%</b></div></div><div class="tap">›</div></div>
+</div>
+<div class="note">Todos los de su red que eligieron un rango meta este mes, de mayor a menor rango. Toque uno para ver su plan.</div></div></body></html>
