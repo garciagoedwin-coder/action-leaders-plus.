@@ -74,6 +74,7 @@ export function compCumplidos(viejo, nuevo, C, users, ms = Date.now()) {
 // 23 nov (Edwin): Compromiso de líderes (config.cierreLz). Misma cuenta que clCalc de la app.
 // 25 nov (Edwin): TODO cuenta para la meta. Comprometido → personal; miembro del Sistema que YA estaba (con o sin compromiso) → personal suyo;
 // quien no estaba (o entró con esa activación) → equipo del primer miembro del Sistema de su línea de arriba; nadie arriba → solo meta (k "g").
+const apHu = uid => { let h = 0x811c9dc5; for (const b of new TextEncoder().encode("alp|cu:" + uid)) { h = (h ^ b) >>> 0; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, "0").slice(0, 6); };
 export function clSrv(team, C, users, ms = Date.now()) {
   const c = (team.config || {}).cierreLz; if (!c || !c.id) return null;
   const d = Date.parse(c.desde), h = Date.parse(c.hasta); if (!(ms >= d && ms <= h + 18 * 36e5)) return null;
@@ -94,7 +95,9 @@ export function clSrv(team, C, users, ms = Date.now()) {
     const t = Date.parse(a.fecha); if (!(t >= d && t < h)) continue; const v = PKV[a.paquete], s = a.patrocinador, id = String(a.id || a.socio || t);
     // 27 nov (Edwin): excepción config.cierreLz.eq {idActivación: "Nombre del líder"} → cuenta al equipo de ese líder.
     const ex = (c.eq || {})[id]; if (ex) { const mE = M.find(z => esDe(z, ex)); if (mE) { const z = L.find(y => y.uid === mE.k); E[mE.k] = (E[mE.k] || 0) + v; act[id] = { u: mE.k, un: z ? z.n : mE.l.nombre, k: "e", v, sp: s }; continue; } }
-    const pu = usrPat(a, users), pU = pu.length === 1 ? pu[0] : null, ld = (pU && L.find(z => z.uid === pU.uid)) || L.find(z => z.ns.some(n => ig(n, s)));
+    // 3 dic (Edwin): cierre apalancado confirmado (a.cu = huella de quien lo cerró) → cuenta como si lo hubiera patrocinado él
+    const cuU = a.cu ? (users || []).find(u => u.registro && apHu(u.uid) === a.cu) : null;
+    const pu = cuU ? [cuU] : usrPat(a, users), pU = pu.length === 1 ? pu[0] : null, ld = (pU && L.find(z => z.uid === pU.uid)) || (cuU ? null : L.find(z => z.ns.some(n => ig(n, s))));
     if (ld) { P[ld.uid] = (P[ld.uid] || 0) + v; act[id] = { u: ld.uid, un: ld.n, k: "p", v }; continue; }
     // 30 nov (Edwin): miembro del Sistema sin compromiso → sube como equipo al primer comprometido de su línea.
     const f = pU ? [pU] : (users || []).filter(u => u.registro && ig(u.registro.nombre, s)); let ok = false;
@@ -399,6 +402,7 @@ export function avDestino(modo, m) {
   if (modo === "sol") return /pide un cambio/i.test(t) ? "sol" : "dt";
   if (modo === "clped") return "cl";
   if (modo === "val") return "val";
+  if (modo === "apal") return "apal";
   if (modo === "curso") return "np";
   if (/^inact/.test(modo)) return /ahorros? pendientes?/i.test(t) ? "ahp" : "urg";
   if (/^lzg/.test(modo)) return /compromiso/i.test(t) ? "comp" : "lzg";
@@ -715,6 +719,26 @@ async function main() {
     }
     console.log("Pedidos nuevos:", nuevos.length);
     if (!DRY && nuevos.length) await MR.set({ s: [...YA].slice(-2000), t: Date.now() }, { merge: true });
+  } else if (modo === "apal") {
+    // 3 dic (Edwin): cierre apalancado. apal/{act_uid} {de, deN, cu, cn, pat, patN, n, st p|ok|no, nt, rt}. Privado: solo a los dos involucrados.
+    vista = "apal";
+    const pend = (await db.collection("apal").where("nt", "==", false).get()).docs;
+    const resp = (await db.collection("apal").where("rt", "==", false).get()).docs;
+    if (!pend.length && !resp.length) { console.log("Sin apalancados nuevos."); return; }
+    const TKc = {}, pushDe = async uid => { if (!uid) return null; if (uid in TKc) return TKc[uid]; const d = await db.doc("push/" + uid).get(); const x = d.exists ? d.data() : {}; hist[uid] = x.h || []; return TKc[uid] = x.tk || null; };
+    const W = [];
+    for (const d of pend) {
+      const x = d.data(); if (x.st === "p") { const tk = await pushDe(x.pat); if (tk) salida.push([x.pat, tk, { title: "🤝 " + corto(x.deN || "Su líder") + " dice que cerró a " + corto(x.n || "un socio"), body: "Y que lo puso debajo de usted. Toque para confirmarlo." }]); }
+      W.push([d.id, { nt: true }]);
+    }
+    for (const d of resp) {
+      const x = d.data(), ok = x.st === "ok", tk = await pushDe(x.cu);
+      if (tk && x.por !== "admin") salida.push([x.cu, tk, ok ? { title: "✅ Cierre confirmado: " + corto(x.n || ""), body: corto(x.patN || "Su líder") + " confirmó que usted lo cerró. Ya cuenta en su ranking y su compromiso." } : { title: "✖ " + corto(x.patN || "Su líder") + " no confirmó el cierre", body: "Dice que a " + corto(x.n || "esa persona") + " la cerró él. Hable con él si hubo un error." }]);
+      else if (tk && x.por === "admin" && ok) salida.push([x.cu, tk, { title: "✅ Cierre asignado: " + corto(x.n || ""), body: "Un administrador le asignó este cierre. Ya cuenta en su ranking y su compromiso." }]);
+      W.push([d.id, { rt: true }]);
+    }
+    console.log("Apalancados · pedidos:", pend.length, "· respuestas:", resp.length);
+    if (!DRY) for (const [id, u] of W) await db.doc("apal/" + id).update(u);
   } else if (modo === "val") {
     // 16 nov (Edwin): el socio pide validar su primera presentación (Inicio Rápido) → users.valN; avisar a su patrocinador directo
     vista = "equipo";

@@ -67,6 +67,7 @@ async function ciclo(db) {
   if (await correr("constres.mjs")) await en("rc3");
   await en("turnos"); await en("pon");
   await en("curso"); await en("logros"); await en("clped"); // 2 dic: pedidos del compromiso de líderes v3
+  await en("apal"); // 3 dic: cierres apalancados (aviso privado a los dos)
   // Cada 30 min y cada hora (según el minuto de Honduras)
   const q = Math.floor((h.min % 60) / 15); // 0..3
   if (q === 1 || q === 3) await en("salapend");

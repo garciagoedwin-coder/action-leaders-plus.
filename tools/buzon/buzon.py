@@ -110,6 +110,28 @@ def red_rows():
         return []
 
 
+def fnv(x):
+    h = 0x811c9dc5
+    for b in ('alp|' + x).encode():
+        h = ((h ^ b) * 0x01000193) & 0xffffffff
+    return ('%08x' % h)[:6]
+
+
+def apal():
+    # 3 dic (Edwin): cierres apalancados confirmados (Firestore apal/{idActivacion}, st ok) -> /tmp/apal.json para ranking.py
+    try:
+        q = {'structuredQuery': {'from': [{'collectionId': 'apal'}], 'where': {'fieldFilter': {'field': {'fieldPath': 'st'}, 'op': 'EQUAL', 'value': {'stringValue': 'ok'}}}}}
+        r = api('https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents:runQuery' % PROJ, q, 'POST')
+    except BaseException:
+        log('apal: no se pudo leer'); return {}
+    out = {}
+    for x in r or []:
+        f = (x.get('document') or {}).get('fields') or {}
+        g = lambda k: (f.get(k) or {}).get('stringValue', '')
+        if g('act') and g('cu') and g('cn'): out[g('act')] = {'n': g('cn'), 'h': fnv('cu:' + g('cu'))}
+    return out
+
+
 def main():
     global TK, EVK
     if not HOJA:
@@ -119,7 +141,11 @@ def main():
     pend = [(i + 2, r + [''] * (7 - len(r))) for i, r in enumerate(correos) if len(r) >= 5 and not (r[5:6] and r[5].strip())]
     regs = [r for r in leer('Registros!A2:C') if len(r) >= 3 and r[0]]
     reg_txt = '\n'.join('%s|%s|%s' % (r[0].strip(), r[1].strip().replace('|', ' '), r[2].strip()) for r in regs)
-    reg_h = hashlib.sha256(reg_txt.encode()).hexdigest()[:16]
+    AP = apal()
+    json.dump(AP, open('/tmp/apal.json', 'w'), ensure_ascii=False)
+    os.environ['APAL_FILE'] = '/tmp/apal.json'
+    reg_h = hashlib.sha256((reg_txt + json.dumps(AP, sort_keys=True)).encode()).hexdigest()[:16]
+    log('apalancados', len(AP))
     est = {r[0]: (r[1] if len(r) > 1 else '') for r in leer('Estado!A2:B') if r}
     reg_cambio = est.get('registros_hash_app') != reg_h
     if os.environ.get('FORZAR') == '1': reg_cambio = True  # recalcular el ranking a mano (p. ej. cambió una regla)

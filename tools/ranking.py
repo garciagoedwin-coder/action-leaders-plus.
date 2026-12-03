@@ -128,7 +128,22 @@ for g in G.values():
     if dup: dup['registros'] += g['r']; dup['regSemana'] += g['w']; continue
     e['registros'] = g['r']; e['regSemana'] = g['w']; put(e)
 
-acts = [dict(a, patrocinador=un(a['patrocinador'])) for a in d['activaciones'] if mes0 <= a['fecha'][:19] < mes1 and NUEVO(a)]
+# 3 dic (Edwin): CIERRE APALANCADO confirmado (Firestore apal, lo pasa buzon.py en APAL_FILE {idActivacion: {n: nombre de quien cerró, h: huella}}).
+# El ranking (y con eso los puntos del Sistema) se lo da a quien cerró; el patrocinador de inCruises se queda igual en la activación.
+# En la activación solo se guarda cu = huella (para que la app lo cuente en el compromiso); el nombre nunca va al archivo público.
+APAL = {}
+try:
+    if os.environ.get('APAL_FILE'): APAL = json.load(open(os.environ['APAL_FILE']))
+except Exception: APAL = {}
+if os.environ.get('APAL_FILE'):
+    for a in d['activaciones']:
+        x = APAL.get(a.get('id') or '')
+        if x and x.get('h'): a['cu'] = x['h']
+        elif 'cu' in a: del a['cu']
+def _pat(a):
+    x = APAL.get(a.get('id') or '')
+    return un(x['n']) if x and x.get('n') else un(a['patrocinador'])
+acts = [dict(a, patrocinador=_pat(a)) for a in d['activaciones'] if mes0 <= a['fecha'][:19] < mes1 and NUEVO(a)]
 for a in acts:
     if not any(same(e['nombre'], a['patrocinador']) for e in new):
         o = next((y for y in old if same(y['nombre'], a['patrocinador'])), None)

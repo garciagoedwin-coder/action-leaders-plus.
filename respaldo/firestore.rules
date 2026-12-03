@@ -110,6 +110,17 @@ service cloud.firestore {
       match /ovr/{id} { allow read: if staffEvento(); allow write: if isAdmin(); }
     }
         // ---- Llamada de 3 ----
+    // 3 dic (Edwin): CIERRE APALANCADO. apal/{idActivacion_uidQuienCerró}. Lo ven SOLO quien cerró (cu), el patrocinador (pat) y los admins.
+    // Reclama un socio de arriba (st p); confirma o rechaza el patrocinador (st ok|no); el admin asigna o quita directo.
+    match /apal/{id} {
+      allow read: if isAdmin() || (signedIn() && (resource.data.cu == request.auth.uid || resource.data.pat == request.auth.uid));
+      allow create: if isAdmin() || (socio() && request.resource.data.cu == request.auth.uid && request.resource.data.de == request.auth.uid
+        && request.resource.data.st == 'p' && request.resource.data.pat is string && request.resource.data.pat != request.auth.uid);
+      allow update: if isAdmin() || (signedIn() && resource.data.pat == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st','tc','rt'])
+        && request.resource.data.st in ['ok','no']);
+      allow delete: if isAdmin() || (signedIn() && resource.data.cu == request.auth.uid && resource.data.st == 'p');
+    }
     match /llamadas3/{id} {
       allow create: if socio() && request.resource.data.de == request.auth.uid && request.resource.data.para is string;
       allow read: if request.auth != null && (resource.data.de == request.auth.uid || resource.data.para == request.auth.uid);
