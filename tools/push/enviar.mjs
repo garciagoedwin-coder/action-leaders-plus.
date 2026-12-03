@@ -397,6 +397,7 @@ export function avDestino(modo, m) {
   if (modo === "agenda" || modo === "equipo") return "agenda";
   if (modo === "act") return /Sistema de liderazgo|Felicidades/i.test(t) ? "lz" : "snv";
   if (modo === "sol") return /pide un cambio/i.test(t) ? "sol" : "dt";
+  if (modo === "clped") return "cl";
   if (modo === "val") return "val";
   if (modo === "curso") return "np";
   if (/^inact/.test(modo)) return /ahorros? pendientes?/i.test(t) ? "ahp" : "urg";
@@ -691,6 +692,29 @@ async function main() {
       const upd = { solR: false }; L.forEach(s => upd["sol." + s.id + ".rt"] = Date.now()); L2.forEach(s => upd["sol." + s.id + ".rat"] = Date.now()); W.push([d.id, upd]);
     }
     if (!DRY) for (const [uid, u] of W) await db.doc("users/" + uid).update(u);
+  } else if (modo === "clped") {
+    // 2 dic (Edwin): compromiso de líderes v3 → aviso al líder frontal cuando alguien de arriba le pone lo que espera de él (constancia.cl.fr, sin «sil»).
+    // Una sola vez por pedido y número (push_meta/clped.s = "id:de:para:N").
+    vista = "cl";
+    let cfg = null; try { cfg = (JSON.parse(fs.readFileSync("../../data/team.json", "utf8")).config || {}).cierreLz; } catch {}
+    if (!cfg || !cfg.id || !cfg.rg) { console.log("Sin compromiso de líderes v3."); return; }
+    const MR = db.doc("push_meta/clped"), M = (await MR.get()).data() || {}, YA = new Set(M.s || []), nuevos = [];
+    const L = (await db.collection("constancia").where("cl.id", "==", cfg.id).get()).docs;
+    const TKc = {}, pushDe = async uid => { if (uid in TKc) return TKc[uid]; const d = await db.doc("push/" + uid).get(); const x = d.exists ? d.data() : {}; hist[uid] = x.h || []; return TKc[uid] = x.tk || null; };
+    const mes = cfg.mes || "este mes";
+    for (const d of L) {
+      const x = d.data(), cl = x.cl || {}; if (cl.no || cl.v !== 3 || !Array.isArray(cl.fr)) continue;
+      const nm = corto(x.nombre || "Su líder");
+      for (const f of cl.fr) {
+        if (!f || !f.u || f.sil || f.u === d.id) continue;
+        const ah = Math.round((+f.am || 0) + (+f.nv || 0) * 80), E = ah + (+f.ac || 0), k = cfg.id + ":" + d.id + ":" + f.u + ":" + E;
+        if (YA.has(k) || !E) continue; YA.add(k); nuevos.push(k);
+        const tk = await pushDe(f.u);
+        if (tk) salida.push([f.u, tk, { title: "📩 " + nm + " espera de usted " + E.toLocaleString("en-US") + " pts", body: "Ahorro " + ah.toLocaleString("en-US") + " + activaciones " + (+f.ac || 0).toLocaleString("en-US") + " en " + mes + ". Toque para responder y hacer su compromiso.", v: "cl" }]);
+      }
+    }
+    console.log("Pedidos nuevos:", nuevos.length);
+    if (!DRY && nuevos.length) await MR.set({ s: [...YA].slice(-2000), t: Date.now() }, { merge: true });
   } else if (modo === "val") {
     // 16 nov (Edwin): el socio pide validar su primera presentación (Inicio Rápido) → users.valN; avisar a su patrocinador directo
     vista = "equipo";
