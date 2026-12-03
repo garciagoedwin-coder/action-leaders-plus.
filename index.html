@@ -1491,6 +1491,7 @@ button.c3Rw{display:block;width:100%;text-align:left;font:inherit;color:inherit;
 .cf7Ap{font-size:11.5px;color:var(--brand);margin:6px 0 0}.cf7Fb{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 .cf7Sw{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}.cf7Sw input{display:none}.cf7Sw span{width:32px;height:19px;border-radius:10px;background:#cbd5e1;position:relative;flex:none;transition:background .2s}.cf7Sw span:after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .2s}.cf7Sw input:checked+span{background:var(--brand)}.cf7Sw input:checked+span:after{left:15px}
 .cf7X{border:0;background:none;color:#DC2626;font:600 12px inherit;font-family:inherit;padding:4px}
+.c3T .cf7Fo{display:none}.c3T.op .cf7Fo{display:block}.c3Tb{display:block;height:4px;border-radius:4px;background:var(--surface-2);overflow:hidden;margin-top:5px}.c3Tb i{display:block;height:100%;background:linear-gradient(90deg,#0A7DAD,#2AC1F1)}.c3Td{font-size:12px;color:var(--muted);margin:8px 0 0}.c3Td.s{color:var(--ink)}.c3Tbt{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:8px}.c3Tbt .c3Fel{padding:0}.c3Go{border:0;background:var(--brand);color:#fff;border-radius:999px;padding:7px 13px;font:inherit;font-weight:700;font-size:12.5px;margin-left:auto}.c3Tab .cf7Fv b.g{color:#16A34A}.c3Tab .cf7L:first-of-type{margin-top:14px}
 .cf7Au{font-size:12px;background:#FFF8E6;color:#8a5a00;border-radius:12px;padding:8px 10px;margin:8px 0 2px}
 .cf7Q{margin-top:8px}.cf7Q input{width:100%;box-sizing:border-box;border:1.5px dashed color-mix(in srgb,var(--brand) 40%,transparent);background:none;border-radius:12px;padding:10px;font:600 13.5px inherit;font-family:inherit;color:var(--ink);text-align:center}.cf7Q input:focus{text-align:left;border-style:solid;outline:0}
 .cf7N{font-size:11px;color:var(--muted);margin:8px 2px 2px}
@@ -5306,20 +5307,25 @@ function cl3Avisos(){try{if(!cl3On()||!constL||!store.uid)return;const ps=cl3Ped
 try{window.__cl3={clAbrir2:(...a)=>clAbrir2(...a),cl3TabMio:()=>cl3TabMio(),clVer:()=>clVer(),cl3Ir:()=>cl3Ir(),loadMios:f=>loadMios(f),loadConst:f=>loadConst(f)}}catch(e){} // pruebas
 async function cl3Ir(){if(!cl3On()){clAbrir();return}try{await loadConst(!constT||Date.now()-constT>60000)}catch(e){}const ps=cl3Pedidos().filter(p=>!cl3Resp(store.uid,p.de));if(ps.length){cl3Pedido(ps[0].de);return}clAbrir()}
 function cl3Puede(u,n){return u===store.uid||isAdmin||soyArriba(n||"",u)}
-function cl3FrHTML(x,yo){const cap=cl3Cap(x),fr0=cl3Eff(x.fr),fr=cl3Ord(fr0);if(!fr.length)return `<p class="muted small" style="margin:6px 2px">${yo?"Todavía no agrega líderes frontales.":"No agregó líderes frontales."}</p>`;
-  return fr.map(f=>{const E=f.ap?cl3E(f):cl3EL(f,fr0),Ea=f.ap?0:E-cl3E(f),cu=f.ap?E:Math.min(E,cap),fu=cl3FU(f),r=fu?cl3Resp(fu,x.uid):null,hx=fu?clLista().find(y=>y.uid===fu&&!y.no):null,lg=cl3LegF(f),pl=hx?cl3Tot(hx):0,rn=!fu&&f.r?cl3RedN(f.r):0;
-    const st0=f.ap?`<span class="c3St n" style="background:color-mix(in srgb,var(--brand) 10%,transparent)">🤝 Apoyo dentro de ${esc(typeof nv==="function"?nv(f.apN||""):f.apN||"")} · su número ya suma dentro de esa pierna</span>`:"";const st=st0+(f.sil?`<span class="c3St n">🔕 Sin aviso · usted lo trabaja</span>`:!fu&&f.r?`<span class="c3St n">📵 Sin app · ${rn} en su red · le cuenta lo que se active en su pierna</span>${yo?`<button type="button" class="c3Fel" data-c3mv="${esc(f.r)}" style="align-self:flex-start;display:block;margin-top:6px;padding-left:0">${LS.get("c3mv:"+f.r)?"✅ Le escribió · escribirle otra vez":"💬 Motivarlo a volver"}</button>`:""}`:!fu?`<span class="c3St n">Agregado a mano</span>`:r?(r.v>=E?`<span class="c3St ok">✓ Se comprometió a ${fmt(r.v)}</span>`:`<span class="c3St bad">Se comprometió a ${fmt(r.v)} · faltan ${fmt(E-r.v)}</span>`):`<span class="c3St amb">⏳ Aún no responde</span>`);
-    return `<${fu?`button type="button" data-c3u="${esc(fu)}" data-c3n="${esc(f.n)}"`:"div"} class="c3Fr${f.ap?" c3Ap":""}"><span class="c3FrH"><b>${f.ap?"↳ ":""}${esc(typeof nv==="function"?nv(f.n):f.n)}</b>${fu?"<i>›</i>":""}</span>
-     <span class="c3G"><span><small>Espero</small><b>${fmt(E)}</b></span><span><small>${E>cu?"Me cuenta":"Su plan"}</small><b${E>cu?' class="w"':""}>${E>cu?fmt(cu):hx?fmt(pl):"—"}</b></span><span><small>${f.ap?"Su pierna":"Logrado"}</small><b class="g">${fmt(lg)}</b></span></span>
-     <span class="c3Sub">💰 ${fmt(cl3Ah(f))} ahorro · 🚀 ${fmt(+f.ac||0)} activaciones${Ea?` · 🤝 +${fmt(Ea)} de sus apoyos`:""}${E>cu?` · ⚠️ tope 40 %`:""}</span>${st}</${fu?"button":"div"}>`}).join("")}
-function cl3MiHTML(x,yo){const R=clCalc(),r=clRg(x.rg),tot=cl3Tot(x),vp=R.P[x.uid]||0,lg=cl3Logr(x),ta=cl3Act(x);
-  return `<div class="c3Hero"><div class="c3K">${yo?"MI PLAN":"SU PLAN"} · ${r?esc(r[1].toUpperCase())+" · "+fmt(r[2]):"SIN RANGO"}</div>
-   <div class="c3G3"><div><small>Planificado</small><b>${fmt(tot)}</b></div><div><small>Activaciones</small><b class="c">${fmt(ta)}</b></div><div><small>Logrado</small><b class="o">${fmt(lg)}</b></div></div>
-   <div class="c3Bar"><i style="width:${clPct(lg,ta)}%"></i></div>
-   ${r?`<div class="c3Ms">${tot>=r[2]?"✅ Su plan cuadra con "+esc(r[1]):"⚠️ Le faltan "+fmt(r[2]-tot)+" pts para cuadrar "+esc(r[1])} · 40/40/20</div>`:""}</div>
-   <div class="c3Fr st"><span class="c3FrH"><b>👤 Personal fijo</b></span><span class="c3G"><span><small>Compromiso</small><b>${fmt(+x.p||0)}</b></span><span><small>Logrado</small><b class="g">${fmt(vp)}</b></span><span><small>Mínimo</small><b>${fmt(+x.m||0)}</b></span></span></div>
-   <div class="c3Fr st"><span class="c3FrH"><b>💰 Ahorro total de otros miembros</b><em>socios y miembros que no construyen</em></span><span class="c3G"><span><small>Espero</small><b>${fmt(+x.a||0)}</b></span><span><small>Logrado</small><b class="mu">no se mide aún</b></span></span></div>
-   <p class="c3Lb">👥 LÍDERES FRONTALES</p>${cl3FrHTML(x,yo)}`}
+function cl3FrHTML(x,yo){const cap=cl3Cap(x),fr0=cl3Eff(x.fr),fr=cl3Ord(fr0);if(!fr.length)return `<div class="cf7C"><p class="muted small" style="margin:6px 2px">${yo?"Todavía no agrega líderes frontales.":"No agregó líderes frontales."}</p></div>`;
+  const NV=n=>esc(typeof nv==="function"?nv(n||""):n||"");
+  return `<div class="cf7C">`+fr.map(f=>{const E=f.ap?cl3E(f):cl3EL(f,fr0),Ea=f.ap?0:E-cl3E(f),cu=f.ap?E:Math.min(E,cap),fu=cl3FU(f),r=fu?cl3Resp(fu,x.uid):null,hx=fu?clLista().find(y=>y.uid===fu&&!y.no):null,lg=cl3LegF(f),pl=hx?cl3Tot(hx):0,rn=!fu&&f.r?cl3RedN(f.r):0,pc=clPct(lg,cu||E),av=(()=>{try{return avV(f.n,fu||"")}catch(e){return""}})();
+    const pill=f.ap?`<em class="cf7P ap">${f.aa?"🔁":"🤝"} Apoyo</em>`:f.sil?`<em class="cf7P mu">🔕 Sin aviso</em>`:!fu&&f.r?`<em class="cf7P mu">📵 Sin app</em>`:!fu?`<em class="cf7P mu">✍️ A mano</em>`:r?(r.v>=E?`<em class="cf7P ok">✓ Aceptó</em>`:`<em class="cf7P wt">Puso ${fmt(r.v)}</em>`):`<em class="cf7P wt">⏳ Por responder</em>`;
+    const det=f.ap?`🤝 Apoyo dentro de ${NV(f.apN)} · su número ya suma dentro de esa pierna`:f.sil?"🔕 Sin aviso · usted lo trabaja por debajo":!fu&&f.r?`📵 Sin app · ${rn} en su red · le cuenta lo que se active en su pierna`:!fu?"✍️ Agregado a mano":r?(r.v>=E?`✓ Se comprometió a ${fmt(r.v)}`:`Se comprometió a ${fmt(r.v)} · faltan ${fmt(E-r.v)}`):"⏳ Aún no responde su pedido";
+    return `<div class="cf7F c3T${f.ap?" ap":""}"><button type="button" class="cf7Fh" data-c3t><span class="cf7Av">${av}</span><span class="cf7Fn"><b>${NV(f.n)} ${pill}</b><small>Logrado ${fmt(lg)}${cu?" de "+fmt(cu):" · sin número asignado"}</small><span class="c3Tb"><i style="width:${pc}%"></i></span></span><span class="cf7Fv"><b>${pc}%</b>${!f.ap&&E>cu?`<small>tope 40 %</small>`:Ea?`<small class="ap">con apoyos</small>`:""}</span><i class="cf7Ar">▾</i></button>
+     <div class="cf7Fo"><span class="c3G"><span><small>Espero</small><b>${fmt(E)}</b></span><span><small>${E>cu?"Me cuenta":"Su plan"}</small><b${E>cu?' class="w"':""}>${E>cu?fmt(cu):hx?fmt(pl):"—"}</b></span><span><small>${f.ap?"Su pierna":"Logrado"}</small><b class="g">${fmt(lg)}</b></span></span>
+      <p class="c3Td">💰 ${fmt(cl3Ah(f))} ahorro · 🚀 ${fmt(+f.ac||0)} activaciones${Ea?` · 🤝 +${fmt(Ea)} de sus apoyos`:""}${E>cu?` · ⚠️ tope 40 %`:""}</p><p class="c3Td s">${det}</p>
+      <div class="c3Tbt">${yo&&!fu&&f.r?`<button type="button" class="c3Fel" data-c3mv="${esc(f.r)}">${LS.get("c3mv:"+f.r)?"✅ Le escribió · escribirle otra vez":"💬 Motivarlo a volver"}</button>`:""}${fu&&hx&&hx.rg&&clRg(hx.rg)?cl3FelBtn(fu,f.n):""}${fu?`<button type="button" class="c3Go" data-c3u="${esc(fu)}" data-c3n="${esc(f.n)}">📊 Ver su tablero ›</button>`:""}</div></div></div>`}).join("")+`</div>`}
+function cl3MiHTML(x,yo){const R=clCalc(),r=clRg(x.rg),tot=cl3Tot(x),vp=R.P[x.uid]||0,lg=cl3Logr(x),ta=cl3Act(x),pc=clPct(lg,ta),ok=ta>0&&lg>=ta;
+  return `<div class="cf7 c3Tab"><div class="cf7H${ok?" ok":""}" style="--cfp:${pc}"><div class="cf7K">${yo?"MI PLAN":"SU PLAN"} · ${esc(clMesN().toUpperCase())}</div>
+   <div class="cf7Hr"><div class="cf7Ri"><b><span>${pc}%</span><small>logrado</small></b></div>
+    <div class="cf7Ht"><div class="cf7Rn">${r?esc(r[1])+` <i>· ${fmt(r[2])}</i>`:"Sin rango"}</div><div class="cf7Ln">Lleva <b>${fmt(lg)}</b> de <b>${fmt(ta)}</b> en activaciones</div>${r?`<div class="cf7Ms">${tot>=r[2]?"✅ Su plan cuadra con "+esc(r[1]):"⚠️ Le faltan "+fmt(r[2]-tot)+" pts para cuadrar "+esc(r[1])}</div>`:""}</div></div>
+   <div class="cf7Br"><i style="width:${pc}%"></i></div>
+   <div class="cf7St"><span>📋 Planificado<b>${fmt(tot)}</b></span><span>🚀 Activaciones<b>${fmt(ta)}</b></span><span>✅ Logrado<b>${fmt(lg)}</b></span></div></div>
+   <div class="cf7L">${yo?"LO MÍO":"LO SUYO"}</div>
+   <div class="cf7C"><div class="cf7R"><span class="cf7I">👤</span><span class="cf7T">Personal fijo<small>Compromiso ${fmt(+x.p||0)} · mínimo ${fmt(+x.m||0)}</small></span><span class="cf7Fv"><b class="${vp>=(+x.m||0)&&vp>0?"g":""}">${fmt(vp)}</b><small class="ap">logrado</small></span></div>
+    <div class="cf7R"><span class="cf7I">💰</span><span class="cf7T">Ahorro total de otros miembros<small>Socios y miembros que no construyen · aún no se mide</small></span><span class="cf7Fv"><b>${fmt(+x.a||0)}</b><small class="ap">espero</small></span></div></div>
+   <div class="cf7L">${yo?"MIS":"SUS"} LÍDERES FRONTALES · ${cl3Eff(x.fr).filter(f=>!f.ap).length}</div>${cl3FrHTML(x,yo)}</div>`}
 // 2 dic (Edwin): frontales de inCruises SIN app (red/). Su pierna se mide con la cadena de la red (an);
 // cuando se registra en la app se une solo (red.u o su huella ek/wk). Las cuentas inactivas ya no salen en el reporte.
 function cl3FK(f){return f?(f.u||f.r||"n:"+f.n):""}
@@ -5358,7 +5364,7 @@ function cl3Fel(u,n){const x=clLista().find(y=>y.uid===u&&!y.no),r=x&&clRg(x.rg)
   const k=cl3FelK(u),i=((+LS.get(k+":i")||((u.charCodeAt(0)||0)%C3_FEL.length))+1)%C3_FEL.length,ix=miRangoIdx(),rk=ix>=1&&RANGOS[ix]?RANGOS[ix].n:"",yo=String(miNombreCorto()||"").split(/\s+/)[0];
   const txt=C3_FEL[i].replace(/\{f\}/g,String(nv(n||x.n)).split(/\s+/)[0]).replace(/\{R\}/g,r[1]).replace(/\{M\}/g,clMesN())+(yo?`\n\n*${yo}*${rk?" · "+rk:""}`:"");
   try{LS.set(k+":i",i);LS.set(k,Date.now())}catch(e){}lcWaAbrir(lcWaPre(n||x.n,u),txt);setTimeout(()=>{document.querySelectorAll(`[data-c3fel="${u}"]`).forEach(b=>{b.textContent="✅ Felicitado · escribirle otra vez";b.style.color="#15803D"})},600)}
-function cl3TabBind(){document.querySelectorAll("#sheetPanel [data-c3fel]").forEach(b=>b.onclick=e=>{e.stopPropagation();cl3Fel(b.dataset.c3fel,b.dataset.c3fn)});
+function cl3TabBind(){document.querySelectorAll("#sheetPanel [data-c3t]").forEach(b=>b.onclick=()=>b.parentNode.classList.toggle("op"));document.querySelectorAll("#sheetPanel [data-c3fel]").forEach(b=>b.onclick=e=>{e.stopPropagation();cl3Fel(b.dataset.c3fel,b.dataset.c3fn)});
   document.querySelectorAll("#sheetPanel [data-c3mv]").forEach(b=>b.onclick=e=>{e.stopPropagation();cl3Motivar(b.dataset.c3mv);b.textContent="✅ Le escribió · escribirle otra vez"})}
 let cl3Pila=[];
 function cl3Tab(u,n,atras){const c=clCfg();if(!c)return;if(!cl3Puede(u,n)){toast("Solo puede ver su línea hacia abajo");return}if(!atras)cl3Pila.push([u,n]);if(!Array.isArray(redL)&&store.db&&!window._c3rl){window._c3rl=1;redCargar().then(()=>{window._c3rl=0;try{const p=cl3Pila[cl3Pila.length-1];if(p&&$("#c3Cz"))cl3Tab(p[0],p[1],1)}catch(e){}}).catch(()=>{window._c3rl=0;if(!redL)redL=[]})}
@@ -13699,7 +13705,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261203003849";var busy=false,pend=null;
+(function(){var V="20261203004454";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
