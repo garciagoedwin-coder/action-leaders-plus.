@@ -1486,7 +1486,7 @@ button.c3Rw{display:block;width:100%;text-align:left;font:inherit;color:inherit;
 .cf7Fh{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 0;text-align:left;color:var(--ink);font:inherit}.cf7Av{flex:none;display:grid}.cf7F.ap .cf7Av{transform:scale(.85)}
 .cf7Fn{flex:1;min-width:0}.cf7Fn b{font-size:14px;display:block}.cf7Fn small{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cf7P{font-style:normal;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 7px;margin-left:3px;white-space:nowrap}.cf7P.ok{background:#E8F7EE;color:#16834a}.cf7P.wt{background:#FFF4DE;color:#a96a00}.cf7P.mu,.cf7P.nw{background:var(--surface-2);color:var(--muted)}.cf7P.ap{background:color-mix(in srgb,var(--brand) 12%,var(--surface));color:var(--brand)}
-.cf7Fv{text-align:right;flex:none}.cf7Fv b{font:700 20px 'Barlow Condensed',sans-serif;display:block}.cf7F.ap .cf7Fv b{color:var(--muted)}.cf7Fv small{font-size:10.5px;font-weight:700;color:#D97706}.cf7Ar{font-style:normal;color:var(--muted);font-size:12px;transition:transform .2s}.cf7F.op .cf7Ar{transform:rotate(180deg)}
+.cf7Fv{text-align:right;flex:none}.cf7Fv b{font:700 20px 'Barlow Condensed',sans-serif;display:block}.cf7F.ap .cf7Fv b{color:var(--muted)}.cf7Fv small{font-size:10.5px;font-weight:700;color:#D97706;display:block}.cf7Fv small.ap{color:var(--brand)}.cf7Ar{font-style:normal;color:var(--muted);font-size:12px;transition:transform .2s}.cf7F.op .cf7Ar{transform:rotate(180deg)}
 .cf7Fo{background:color-mix(in srgb,var(--brand) 5%,var(--surface));border-radius:14px;padding:10px;margin:0 0 10px;box-shadow:0 0 0 1px color-mix(in srgb,var(--brand) 22%,transparent);animation:cf7in .25s ease}@keyframes cf7in{from{opacity:0;transform:translateY(-4px)}}
 .cf7Ap{font-size:11.5px;color:var(--brand);margin:6px 0 0}.cf7Fb{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
 .cf7Sw{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}.cf7Sw input{display:none}.cf7Sw span{width:32px;height:19px;border-radius:10px;background:#cbd5e1;position:relative;flex:none;transition:background .2s}.cf7Sw span:after{content:"";position:absolute;width:15px;height:15px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .2s}.cf7Sw input:checked+span{background:var(--brand)}.cf7Sw input:checked+span:after{left:15px}
@@ -5262,12 +5262,16 @@ const CL3_P={Starter:50,Classic:200,Premium:500};
 function cl3On(){const c=clCfg();return !!(c&&c.rg)}
 function cl3Ah(f){return Math.round((+f.am||0)+(+f.nv||0)*80)}
 function cl3E(f){return cl3Ah(f)+(+f.ac||0)}
+// 3 dic (Edwin «Hazlo»): lo que espera de cada APOYO se suma a la pierna de su frontal (una sola vez, con el tope del 40 % de la pierna).
+function cl3Aps(f,fr){if(!f||f.ap)return [];const k=cl3FK(f);return (fr||[]).filter(a=>a.ap===k)}
+function cl3EL(f,fr){return cl3E(f)+cl3Aps(f,fr).reduce((s,a)=>s+cl3E(a),0)}
+function cl3AcL(f,fr){return (+f.ac||0)+cl3Aps(f,fr).reduce((s,a)=>s+(+a.ac||0),0)}
 function cl3Cap(x){const r=clRg(x&&x.rg);return r?Math.round(r[2]*0.4):Infinity}
 // total del compromiso (para el rango) y meta de ACTIVACIONES (lo que se puede medir)
-function cl3Tot(x){if(!x)return 0;if(x.v===3){const cap=cl3Cap(x);return (+x.p||0)+(+x.a||0)+cl3Eff(x.fr).reduce((s,f)=>s+(f.ap?0:Math.min(cl3E(f),cap)),0)}return (+x.p||0)+(+x.a||0)+(+x.e||0)}
-function cl3Act(x){if(!x)return 0;if(x.v===3)return (+x.p||0)+cl3Eff(x.fr).reduce((s,f)=>s+(f.ap?0:(+f.ac||0)),0);return (+x.p||0)+(+x.e||0)}
+function cl3Tot(x){if(!x)return 0;if(x.v===3){const cap=cl3Cap(x);const F=cl3Eff(x.fr);return (+x.p||0)+(+x.a||0)+F.reduce((s,f)=>s+(f.ap?0:Math.min(cl3EL(f,F),cap)),0)}return (+x.p||0)+(+x.a||0)+(+x.e||0)}
+function cl3Act(x){if(!x)return 0;if(x.v===3){const F=cl3Eff(x.fr);return (+x.p||0)+F.reduce((s,f)=>s+(f.ap?0:cl3AcL(f,F)),0)}return (+x.p||0)+(+x.e||0)}
 // aporte a la Meta del Sistema sin contar doble: personal de cada uno + activaciones esperadas de frontales que NO firmaron
-function cl3Sis(x,firm){if(!x)return 0;if(x.v===3)return (+x.p||0)+cl3Eff(x.fr).reduce((s,f)=>s+(f.ap||(cl3FU(f)&&firm&&firm.has(cl3FU(f)))?0:(+f.ac||0)),0);return (+x.p||0)+(+x.e||0)}
+function cl3Sis(x,firm){if(!x)return 0;if(x.v===3){const F=cl3Eff(x.fr),fm=f=>!!(cl3FU(f)&&firm&&firm.has(cl3FU(f)));return (+x.p||0)+F.reduce((s,f)=>{if(f.ap||fm(f))return s;return s+(+f.ac||0)+cl3Aps(f,F).reduce((t,a)=>t+(fm(a)?0:(+a.ac||0)),0)},0)}return (+x.p||0)+(+x.e||0)}
 function cl3SisTot(L){const S=new Set(L.map(x=>x.uid));return L.reduce((a,x)=>a+cl3Sis(x,S),0)}
 let cl3LegM=null,cl3LegK="";
 function cl3LegR(u,d,h,cnt){if(!u)return 0;const F=(typeof fotosFs!=="undefined"&&fotosFs)||[];let s=0;
@@ -5303,11 +5307,11 @@ try{window.__cl3={clAbrir2:(...a)=>clAbrir2(...a),cl3TabMio:()=>cl3TabMio(),clVe
 async function cl3Ir(){if(!cl3On()){clAbrir();return}try{await loadConst(!constT||Date.now()-constT>60000)}catch(e){}const ps=cl3Pedidos().filter(p=>!cl3Resp(store.uid,p.de));if(ps.length){cl3Pedido(ps[0].de);return}clAbrir()}
 function cl3Puede(u,n){return u===store.uid||isAdmin||soyArriba(n||"",u)}
 function cl3FrHTML(x,yo){const cap=cl3Cap(x),fr0=cl3Eff(x.fr),fr=cl3Ord(fr0);if(!fr.length)return `<p class="muted small" style="margin:6px 2px">${yo?"Todavía no agrega líderes frontales.":"No agregó líderes frontales."}</p>`;
-  return fr.map(f=>{const E=cl3E(f),cu=Math.min(E,cap),fu=cl3FU(f),r=fu?cl3Resp(fu,x.uid):null,hx=fu?clLista().find(y=>y.uid===fu&&!y.no):null,lg=cl3LegF(f),pl=hx?cl3Tot(hx):0,rn=!fu&&f.r?cl3RedN(f.r):0;
-    const st0=f.ap?`<span class="c3St n" style="background:color-mix(in srgb,var(--brand) 10%,transparent)">🤝 Apoyo dentro de ${esc(typeof nv==="function"?nv(f.apN||""):f.apN||"")} · su compromiso no suma otra vez a su plan</span>`:"";const st=st0+(f.sil?`<span class="c3St n">🔕 Sin aviso · usted lo trabaja</span>`:!fu&&f.r?`<span class="c3St n">📵 Sin app · ${rn} en su red · le cuenta lo que se active en su pierna</span>${yo?`<button type="button" class="c3Fel" data-c3mv="${esc(f.r)}" style="align-self:flex-start;display:block;margin-top:6px;padding-left:0">${LS.get("c3mv:"+f.r)?"✅ Le escribió · escribirle otra vez":"💬 Motivarlo a volver"}</button>`:""}`:!fu?`<span class="c3St n">Agregado a mano</span>`:r?(r.v>=E?`<span class="c3St ok">✓ Se comprometió a ${fmt(r.v)}</span>`:`<span class="c3St bad">Se comprometió a ${fmt(r.v)} · faltan ${fmt(E-r.v)}</span>`):`<span class="c3St amb">⏳ Aún no responde</span>`);
+  return fr.map(f=>{const E=f.ap?cl3E(f):cl3EL(f,fr0),Ea=f.ap?0:E-cl3E(f),cu=f.ap?E:Math.min(E,cap),fu=cl3FU(f),r=fu?cl3Resp(fu,x.uid):null,hx=fu?clLista().find(y=>y.uid===fu&&!y.no):null,lg=cl3LegF(f),pl=hx?cl3Tot(hx):0,rn=!fu&&f.r?cl3RedN(f.r):0;
+    const st0=f.ap?`<span class="c3St n" style="background:color-mix(in srgb,var(--brand) 10%,transparent)">🤝 Apoyo dentro de ${esc(typeof nv==="function"?nv(f.apN||""):f.apN||"")} · su número ya suma dentro de esa pierna</span>`:"";const st=st0+(f.sil?`<span class="c3St n">🔕 Sin aviso · usted lo trabaja</span>`:!fu&&f.r?`<span class="c3St n">📵 Sin app · ${rn} en su red · le cuenta lo que se active en su pierna</span>${yo?`<button type="button" class="c3Fel" data-c3mv="${esc(f.r)}" style="align-self:flex-start;display:block;margin-top:6px;padding-left:0">${LS.get("c3mv:"+f.r)?"✅ Le escribió · escribirle otra vez":"💬 Motivarlo a volver"}</button>`:""}`:!fu?`<span class="c3St n">Agregado a mano</span>`:r?(r.v>=E?`<span class="c3St ok">✓ Se comprometió a ${fmt(r.v)}</span>`:`<span class="c3St bad">Se comprometió a ${fmt(r.v)} · faltan ${fmt(E-r.v)}</span>`):`<span class="c3St amb">⏳ Aún no responde</span>`);
     return `<${fu?`button type="button" data-c3u="${esc(fu)}" data-c3n="${esc(f.n)}"`:"div"} class="c3Fr${f.ap?" c3Ap":""}"><span class="c3FrH"><b>${f.ap?"↳ ":""}${esc(typeof nv==="function"?nv(f.n):f.n)}</b>${fu?"<i>›</i>":""}</span>
      <span class="c3G"><span><small>Espero</small><b>${fmt(E)}</b></span><span><small>${E>cu?"Me cuenta":"Su plan"}</small><b${E>cu?' class="w"':""}>${E>cu?fmt(cu):hx?fmt(pl):"—"}</b></span><span><small>${f.ap?"Su pierna":"Logrado"}</small><b class="g">${fmt(lg)}</b></span></span>
-     <span class="c3Sub">💰 ${fmt(cl3Ah(f))} ahorro · 🚀 ${fmt(+f.ac||0)} activaciones${E>cu?` · ⚠️ tope 40 %`:""}</span>${st}</${fu?"button":"div"}>`}).join("")}
+     <span class="c3Sub">💰 ${fmt(cl3Ah(f))} ahorro · 🚀 ${fmt(+f.ac||0)} activaciones${Ea?` · 🤝 +${fmt(Ea)} de sus apoyos`:""}${E>cu?` · ⚠️ tope 40 %`:""}</span>${st}</${fu?"button":"div"}>`}).join("")}
 function cl3MiHTML(x,yo){const R=clCalc(),r=clRg(x.rg),tot=cl3Tot(x),vp=R.P[x.uid]||0,lg=cl3Logr(x),ta=cl3Act(x);
   return `<div class="c3Hero"><div class="c3K">${yo?"MI PLAN":"SU PLAN"} · ${r?esc(r[1].toUpperCase())+" · "+fmt(r[2]):"SIN RANGO"}</div>
    <div class="c3G3"><div><small>Planificado</small><b>${fmt(tot)}</b></div><div><small>Activaciones</small><b class="c">${fmt(ta)}</b></div><div><small>Logrado</small><b class="o">${fmt(lg)}</b></div></div>
@@ -5410,7 +5414,7 @@ function clAbrir2(ed){const c=clCfg();const yo=clMio();if(!clAbierto()||(yo&&!yo
     cl3PedBind($("#sheetPanel"),()=>{clAbrir2(1)});
     const V=()=>({p:num($("#c2p").value),a:num($("#c2a").value),m:num($("#c2m").value)});
     const tot=()=>{const v=V();return cl3Tot({v:3,rg,p:v.p,a:v.a,fr})};
-    const chk=()=>{const v=V(),r=clRg(rg),t=tot(),cap=r?Math.round(r[2]*.4):0,sf=fr.reduce((s,f)=>s+(f.ap?0:Math.min(cl3E(f),cap||Infinity)),0),pas=r?fr.filter(f=>!f.ap&&cl3E(f)>cap):[];
+    const chk=()=>{const v=V(),r=clRg(rg),t=tot(),cap=r?Math.round(r[2]*.4):0,sf=fr.reduce((s,f)=>s+(f.ap?0:Math.min(cl3EL(f,fr),cap||Infinity)),0),pas=r?fr.filter(f=>!f.ap&&cl3EL(f,fr)>cap):[];
       const pc=r?Math.min(100,Math.round(t/r[2]*100)):0,ok=r&&t>=r[2],H=$("#c2T");if(!H)return;
       H.classList.toggle("ok",!!ok);H.style.setProperty("--cfp",pc);$("#cfPc").textContent=pc+"%";$("#cfBr").style.width=pc+"%";
       const nm=r?r[1].split(" "):[];$("#cfRn").innerHTML=r?esc(nm.slice(0,-1).join(" "))+" <i>"+esc(nm[nm.length-1])+"</i>":"Elija su rango";
@@ -5420,21 +5424,21 @@ function clAbrir2(ed){const c=clCfg();const yo=clMio();if(!clAbierto()||(yo&&!yo
       const W=$("#cfW");W.hidden=!pas.length;if(pas.length)W.innerHTML=`⚠️ Tope 40 %: de ${pas.map(f=>NV(f.n)).join(", ")} solo cuentan ${fmt(cap)} pts.`;
       let f="";if(!r)f="Elija su rango.";else if(!v.m)f="Escriba lo mínimo que no debe fallar.";else if(!$("#clOk").checked)f="Marque la casilla para firmar.";
       $("#clFal").textContent=f||(r&&t<r[2]?"Puede guardarlo, pero todavía no cuadra con su rango.":"");$("#clSi").disabled=!!f};
-    const calc=i=>{const f=fr[i],el=$("#c3c"+i),r=clRg(rg),cap=r?Math.round(r[2]*.4):Infinity,E=cl3E(f);
-      const tv=$("#c3v"+i);if(tv){tv.innerHTML=`<b>${fmt(E)}</b>${f.ap?"":E>cap?`<small class="w">cuentan ${fmt(cap)}</small>`:""}`}
+    const calc=i=>{const f=fr[i],el=$("#c3c"+i),r=clRg(rg),cap=r?Math.round(r[2]*.4):Infinity,E=cl3E(f),EL=f.ap?E:cl3EL(f,fr);
+      const tv=$("#c3v"+i);if(tv){tv.innerHTML=`<b>${fmt(EL)}</b>${f.ap?"":EL>cap?`<small class="w">cuentan ${fmt(cap)}</small>`:EL>E?`<small class="ap">con apoyos</small>`:""}`}
       const sb=$("#c3s"+i);if(sb&&!f.ap)sb.textContent=`💰 ${fmt(cl3Ah(f))} ahorro · 🚀 ${fmt(+f.ac||0)} activaciones`+(!cl3FU(f)&&f.r?` · ${cl3RedN(f.r)} en su red`:"");
-      if(el)el.innerHTML=`<span>Ahorro esperado: ${fmt(+f.am||0)} + ${fmt(+f.nv||0)} × 80 = <b>${fmt(cl3Ah(f))}</b></span><span>Espero en total: <b>${fmt(E)}</b>${E>cap&&!f.ap?` · <b class="w">le cuentan ${fmt(cap)} (tope 40 %)</b>`:""}</span>`};
+      if(el)el.innerHTML=`<span>Ahorro esperado: ${fmt(+f.am||0)} + ${fmt(+f.nv||0)} × 80 = <b>${fmt(cl3Ah(f))}</b></span><span>Espero de esta persona: <b>${fmt(E)}</b></span>${!f.ap&&EL>E?`<span>Toda su pierna (con sus apoyos): <b>${fmt(EL)}</b></span>`:""}${EL>cap&&!f.ap?`<span><b class="w">Le cuentan ${fmt(cap)} (tope 40 %)</b></span>`:""}`};
     const est=f=>{if(f.ap)return `<em class="cf7P ap">${f.aa?"🔁":"🤝"} Apoyo</em>`;if(!cl3FU(f)&&f.r)return `<em class="cf7P mu">📵 Sin app</em>`;if(!f.u)return `<em class="cf7P mu">✍️ A mano</em>`;if(f.sil)return `<em class="cf7P mu">🔕 Sin aviso</em>`;const rp=cl3Resp(f.u,store.uid);return rp?`<em class="cf7P ok">✓ ${rp.ok?"Aceptó":"Respondió"}</em>`:P0.v===3&&(P0.fr||[]).some(y=>y.u===f.u)?`<em class="cf7P wt">⏳ Por responder</em>`:`<em class="cf7P nw">Nuevo</em>`};
     const pinta=()=>{$("#c3N").textContent=fr.filter(f=>!f.ap).length;
       $("#c3Fl").innerHTML=fr.length?fr.map((f,i)=>{const o=op.has(i),av=(()=>{try{return avV(f.n,f.u||"")}catch(e){return""}})();
-       return `<div class="cf7F${f.ap?" ap":""}${o?" op":""}"><button type="button" class="cf7Fh" data-c3o="${i}"><span class="cf7Av">${av}</span><span class="cf7Fn"><b>${NV(f.n)} ${est(f)}</b><small id="c3s${i}">${f.ap?"Dentro de "+NV(f.apN)+" · no suma aparte":!cl3FU(f)&&f.r?cl3RedN(f.r)+" en su red":""}</small></span><span class="cf7Fv" id="c3v${i}"></span><i class="cf7Ar">▾</i></button>
+       return `<div class="cf7F${f.ap?" ap":""}${o?" op":""}"><button type="button" class="cf7Fh" data-c3o="${i}"><span class="cf7Av">${av}</span><span class="cf7Fn"><b>${NV(f.n)} ${est(f)}</b><small id="c3s${i}">${f.ap?"Dentro de "+NV(f.apN)+" · suma en su pierna":!cl3FU(f)&&f.r?cl3RedN(f.r)+" en su red":""}</small></span><span class="cf7Fv" id="c3v${i}"></span><i class="cf7Ar">▾</i></button>
        ${o?`<div class="cf7Fo"><div class="c3Fs"><label>💰 Ahorro mes anterior<input type="text" inputmode="numeric" data-c3f="am" data-i="${i}" value="${f.am||""}" placeholder="pts"></label><label>🆕 Nuevos mes anterior<input type="text" inputmode="numeric" data-c3f="nv" data-i="${i}" value="${f.nv||""}" placeholder="personas"></label><label>🚀 Activaciones que espero<input type="text" inputmode="numeric" data-c3f="ac" data-i="${i}" value="${f.ac||""}" placeholder="pts"></label></div>
-        <div class="c3Cal" id="c3c${i}"></div>${f.ap?`<p class="cf7Ap">🤝 Le llega el pedido y usted ve cómo va, pero lo que cierre ya cuenta dentro de ${NV(f.apN)}.</p>`:""}
+        <div class="c3Cal" id="c3c${i}"></div>${f.ap?`<p class="cf7Ap">🤝 Le llega su pedido y este número se suma a la pierna de ${NV(f.apN)} (una sola vez).</p>`:""}
         <div class="cf7Fb">${f.u?`<label class="cf7Sw"><input type="checkbox" data-c3s="${i}"${f.sil?" checked":""}><span></span>🔕 No avisarle (lo trabajo yo por debajo)</label>`:"<span></span>"}<button type="button" class="cf7X" data-c3x="${i}">Quitar</button></div></div>`:""}</div>`}).join(""):`<p class="muted small" style="margin:4px 2px 8px">Todavía no agrega líderes. Búsquelos abajo.</p>`;
       const au=fr.filter(f=>f.aa),ps=[...new Set(au.map(f=>f.apN))];$("#c3Au").innerHTML=au.length?`<div class="cf7Au">🔁 ${au.map(f=>NV(f.n)).join(" y ")} ahora ${au.length>1?"están":"está"} debajo de ${ps.map(NV).join(" y ")}. ${au.length>1?"Los pasamos":"Lo pasamos"} a <b>apoyo</b> para no contar doble.</div>`:"";
       fr.forEach((f,i)=>calc(i));
       document.querySelectorAll("[data-c3o]").forEach(b=>b.onclick=()=>{const i=+b.dataset.c3o;op.has(i)?op.delete(i):op.add(i);pinta()});
-      document.querySelectorAll("[data-c3f]").forEach(el=>el.oninput=()=>{const i=+el.dataset.i;fr[i][el.dataset.c3f]=num(el.value);calc(i);chk()});
+      document.querySelectorAll("[data-c3f]").forEach(el=>el.oninput=()=>{const i=+el.dataset.i;fr[i][el.dataset.c3f]=num(el.value);fr.forEach((f,j)=>calc(j));chk()});
       document.querySelectorAll("[data-c3x]").forEach(b=>b.onclick=()=>{const q=fr[+b.dataset.c3x],k=q&&!q.ap?cl3FK(q):null;fr.splice(+b.dataset.c3x,1);if(k)fr=fr.filter(f=>f.ap!==k);op.clear();pinta();pk();chk()});
       document.querySelectorAll("[data-c3s]").forEach(b=>b.onchange=()=>{fr[+b.dataset.c3s].sil=b.checked?1:0})};
     const abre=()=>{op.clear();op.add(fr.length-1)};
@@ -13695,7 +13699,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261203003441";var busy=false,pend=null;
+(function(){var V="20261203003849";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
