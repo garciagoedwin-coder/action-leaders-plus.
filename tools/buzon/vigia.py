@@ -1,7 +1,8 @@
 """Vigía del buzón (20 nov): revisa la hoja "Buzón del ranking" cada ~60 s durante casi una hora.
 Si aparece una fila nueva sin estado en Correos, lanza buzon.yml (workflow_dispatch) para que la
 activación entre al ranking en un par de minutos y no hasta el siguiente turno de 15 min.
-Solo lee la hoja (Sheets API); no toca Firestore. Logs públicos: solo conteos."""
+3 dic: cada 5 min revisa también los cierres apalancados (Firestore apal, st ok); si no cuadran con data/team.json, lanza el buzón.
+Logs públicos: solo conteos."""
 import json, os, sys, time, urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
 import buzon as B
@@ -30,10 +31,25 @@ def seguir():
         B.log('No se pudo relanzar', type(e).__name__)
 
 
+def apal_pend():
+    # {idActivacion: huella} de apal (st ok) contra los cu que ya tiene team.json (el de main, no el del checkout viejo)
+    AP = B.apal()
+    try:
+        req = urllib.request.Request('https://raw.githubusercontent.com/%s/main/data/team.json?t=%d' % (REPO, time.time()))
+        A = json.loads(urllib.request.urlopen(req, timeout=20).read()).get('activaciones') or []
+    except Exception:
+        return None
+    ya = {a.get('id'): a.get('cu') for a in A if a.get('id')}
+    quiere = {k: v.get('h') for k, v in AP.items()}
+    dif = [k for k in set(ya) | set(quiere) if (ya.get(k) or None) != (quiere.get(k) or None) and (k in quiere or ya.get(k))]
+    return ','.join(sorted(dif))
+
+
 def main():
     if not B.HOJA:
         B.log('Sin hoja'); return
     fin, tk_t, ult, esp = time.time() + DUR, 0, None, 0
+    ap_t, ap_ult, ap_esp = 0, None, 0
     while time.time() < fin:
         try:
             if time.time() - tk_t > 2400:
@@ -45,6 +61,11 @@ def main():
             if pend and (clave != ult or time.time() > esp):
                 disparar(); ult, esp = clave, time.time() + 300
                 B.log(time.strftime('%H:%M'), 'pendientes', len(pend), '→ buzón lanzado')
+            if time.time() - ap_t > 300:
+                ap_t = time.time(); d = apal_pend()
+                if d and (d != ap_ult or time.time() > ap_esp):
+                    disparar(); ap_ult, ap_esp = d, time.time() + 1800
+                    B.log(time.strftime('%H:%M'), 'apalancados por aplicar', len(d.split(',')), '→ buzón lanzado')
         except SystemExit as e:
             B.log('Google:', e)
         except Exception as e:

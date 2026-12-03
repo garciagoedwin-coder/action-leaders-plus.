@@ -80,7 +80,7 @@ export function clSrv(team, C, users, ms = Date.now()) {
   const d = Date.parse(c.desde), h = Date.parse(c.hasta); if (!(ms >= d && ms <= h + 18 * 36e5)) return null;
   const al = (team.config || {}).alias || {}, ig = (a, b) => !!(a && b) && (mismoNombre(a, b) || mismoNombre(al[a] || a, b) || mismoNombre(a, al[b] || b) || nrm(a) === nrm(b));
   const PKV = { Starter: 50, Classic: 200, Premium: 500 }, P = {}, E = {}, act = {}, lim = +(((team.config || {}).calificacion || {}).lider) || 200;
-  const L = Object.entries(C || {}).filter(([, x]) => x.cl && x.cl.id === c.id && !x.cl.no).map(([uid, x]) => { const u = (users || []).find(v => v.uid === uid) || {}, r = u.registro || {};
+  const L = Object.entries(C || {}).filter(([, x]) => x.cl && x.cl.id === c.id && !x.cl.no && !x.cl.ns).map(([uid, x]) => { const u = (users || []).find(v => v.uid === uid) || {}, r = u.registro || {};
     return { uid, n: r.nombre || x.nombre || "", p: +x.cl.p || 0, e: +x.cl.e || 0, ns: [r.nombre, r.nombreRanking, x.nombre].filter(Boolean) }; });
   const S = new Set(L.map(x => x.uid)), ACT = (team.activaciones || []).filter(a => !a.ps && !a.sc && PKV[a.paquete] && a.patrocinador);
   const M = (team.liderazgo || []).map(l => { const ns = [l.nombre, l.nombreRanking].filter(Boolean), cm = L.find(z => z.ns.some(n => ns.some(m => ig(n, m))));
