@@ -1475,7 +1475,8 @@ button.c3Rw{display:block;width:100%;text-align:left;font:inherit;color:inherit;
 .cf7Ht{min-width:0}.cf7Rn{font-weight:800;font-size:18px;line-height:1.15}.cf7Rn i{font-style:normal;color:#F5C451}.cf7Ln{font-size:13px;opacity:.88;margin-top:4px}.cf7Ln b{font:700 16px 'Barlow Condensed',sans-serif}.cf7Ms{font-size:12.5px;color:#F5C451;margin-top:3px}.cf7H.ok .cf7Ms{color:#86EFAC}
 .cf7Br{height:6px;border-radius:9px;background:rgba(255,255,255,.12);margin-top:12px;overflow:hidden;position:relative;z-index:1}.cf7Br i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--cfc),#7FE0FF);transition:width .7s ease}.cf7H.ok .cf7Br i{background:linear-gradient(90deg,#16A34A,#4ADE80)}
 .cf7St{display:flex;gap:6px;margin-top:10px;position:relative;z-index:1}.cf7St span{flex:1;background:rgba(255,255,255,.07);border-radius:12px;padding:6px 8px;font-size:10.5px;opacity:.92}.cf7St b{display:block;font:700 18px 'Barlow Condensed',sans-serif}
-.cf7H.rgc,.cf7H.rgc.ok{--cfc:var(--rgc)}.cf7H.rgc .cf7Rn i{color:var(--rgc)}.cf7H.rgc .cf7Br i,.cf7H.rgc.ok .cf7Br i{background:linear-gradient(90deg,var(--rgc),var(--rgc2))}.cf7H.rgc .cf7Ms,.cf7H.rgc.ok .cf7Ms{color:var(--rgc2)}.cf7H.rgc:after{background:conic-gradient(from 0deg,transparent 0 70%,color-mix(in srgb,var(--rgc) 18%,transparent) 80%,transparent 90%)}
+.cf7H.rgc,.cf7H.rgc.ok{--cfc:var(--rgc)}
+.pmRnT{cursor:pointer}.pmRnT::after{content:" ›";opacity:.55;font-size:.8em}.pmMk{margin:8px 2px 0;font-size:12.5px;color:var(--brand);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cf7H.rgc .cf7Rn i{color:var(--rgc)}.cf7H.rgc .cf7Br i,.cf7H.rgc.ok .cf7Br i{background:linear-gradient(90deg,var(--rgc),var(--rgc2))}.cf7H.rgc .cf7Ms,.cf7H.rgc.ok .cf7Ms{color:var(--rgc2)}.cf7H.rgc:after{background:conic-gradient(from 0deg,transparent 0 70%,color-mix(in srgb,var(--rgc) 18%,transparent) 80%,transparent 90%)}
 .cf7W{position:relative;z-index:1;margin-top:8px;font-size:11.5px;color:#FCD34D}
 .cf7L{font-size:10.5px;letter-spacing:.14em;font-weight:700;color:var(--muted);margin:18px 4px 7px}
 .cf7C{background:var(--surface);border-radius:18px;box-shadow:0 0 0 1px var(--line);padding:10px 12px}
@@ -5459,18 +5460,20 @@ function cl3TabBind(){document.querySelectorAll("#sheetPanel [data-c3t]").forEac
 let cl3Pila=[];
 function cl3Atras(){if(cl3Pila.length<2||!$("#c3Cz"))return false;const sp=$("#sheetPanel"),k=cl3Pila.length-2,y=(window._c3Y||{})[k]||0;cl3Pila.pop();const p=cl3Pila[cl3Pila.length-1];cl3Tab(p[0],p[1],1);const o=(window._c3O||{})[k]||[];setTimeout(()=>{try{const R=document.querySelectorAll("#sheetPanel .c3T");o.forEach(i=>R[i]&&R[i].classList.add("op"));if(sp)sp.scrollTop=y}catch(e){}},30);return true}
 window.addEventListener("popstate",()=>{try{if(cl3Pila.length>1&&$("#c3Cz"))cl3Atras()}catch(e){}});
+function clMinAdm(u,n,x){if(!isAdmin||!x)return;const nm=esc(typeof nv==="function"?nv(n||""):n);openSheet(`<p class="eyebrow">🔓 ADMIN · MÍNIMO INFALIBLE</p><h3 style="margin:2px 0 8px">${nm}</h3><p class="muted small">Firmó <b>${fmt(+x.m)} pts</b> que no debe fallar. Úselo solo si se equivocó al escribirlo.</p><label class="cf7R" style="margin:10px 0"><span class="cf7T">Nuevo mínimo</span><input id="cmN" type="text" inputmode="numeric" value="${+x.m}"><u>pts</u></label><button class="btn" id="cmG" style="width:100%">Guardar</button><button class="btn ghost" data-close style="width:100%;margin-top:8px">Cancelar</button>`,()=>{let k=0;$("#cmG").onclick=async()=>{const v=Math.round(+String($("#cmN").value).replace(/[^\d]/g,"")||0);if(!v){toast("Escriba un número");return}if(!k){k=1;$("#cmG").textContent="¿Seguro? Toque otra vez";setTimeout(()=>{k=0;const b=$("#cmG");if(b)b.textContent="Guardar"},3000);return}
+  try{const cl=Object.assign({},x);delete cl.uid;delete cl.n;cl.m=v;await store.db.doc("constancia/"+u).set({u:Date.now(),cl:{m:v}},{merge:true});x.m=v;try{const y=(constL||[]).find(z=>z.uid===u);if(y&&y.cl)y.cl.m=v}catch(e){}toast("✅ Mínimo cambiado a "+fmt(v)+" pts");cl3Pila.pop();cl3Tab(u,n)}catch(e){toast("No se pudo guardar"+(e&&e.code?" ("+e.code+")":""))}}})}
 function cl3Tab(u,n,atras){const c=clCfg();if(!c)return;if(!cl3Puede(u,n)){toast("Solo puede ver su línea hacia abajo");return}if(!atras){cl3Pila.push([u,n]);if(cl3Pila.length>1){try{window.history.pushState({c3:cl3Pila.length},"")}catch(e){}}}if(!Array.isArray(redL)&&store.db&&!window._c3rl){window._c3rl=1;redCargar().then(()=>{window._c3rl=0;try{const p=cl3Pila[cl3Pila.length-1];if(p&&$("#c3Cz"))cl3Tab(p[0],p[1],1)}catch(e){}}).catch(()=>{window._c3rl=0;if(!redL)redL=[]})}
   const x=clLista().find(y=>y.uid===u&&!y.no),yo=u===store.uid,F=(typeof fotosFs!=="undefined"&&fotosFs)||[];
   const corr=clLista().filter(y=>!y.no&&y.rg&&y.uid!==u&&(F.find(z=>z.id===y.uid)||{linea:[]}).linea&&((F.find(z=>z.id===y.uid)||{}).linea||[]).includes(u)).sort((a,b)=>CLRG.findIndex(r=>r[0]===b.rg)-CLRG.findIndex(r=>r[0]===a.rg)||cl3Tot(b)-cl3Tot(a));
   const bc=cl3Pila.length>1?`<button type="button" class="c3Bk" id="c3Bk">‹ ${cl3Pila.length===2&&cl3Pila[0][0]===store.uid?"Volver a mi tablero":"Volver a "+esc(typeof nv==="function"?nv(cl3Pila[cl3Pila.length-2][1]||""):"")}</button>`:"";
   openSheet(`${bc}<p class="eyebrow">⚔️ COMPROMISO DE LÍDERES · ${esc(clMesN().toUpperCase())}</p><h3 style="margin:2px 0 10px">${yo?"Mi tablero":esc(typeof nv==="function"?nv(n||(x&&x.n)||""):n)}</h3>
-   ${!yo&&x&&x.rg&&clRg(x.rg)?cl3FelBtn(u,n||x.n,1):""}${yo&&x&&clAbierto()&&clGuarda()?`<button class="btn" id="c3Ed0" style="width:100%;margin:0 0 10px;background:linear-gradient(135deg,#B07D00,#F5B700);color:#2a1c00">✏️ Cambiar mi compromiso</button>`:""}
+   ${!yo&&x&&x.rg&&clRg(x.rg)?cl3FelBtn(u,n||x.n,1):""}${!yo&&isAdmin&&x&&+x.m?`<button type="button" class="btn ghost" id="c3Mb" style="width:100%;margin:0 0 10px">🔓 Admin · bajar su mínimo infalible (${fmt(+x.m)})</button>`:""}${yo&&x&&clAbierto()&&clGuarda()?`<button class="btn" id="c3Ed0" style="width:100%;margin:0 0 10px;background:linear-gradient(135deg,#B07D00,#F5B700);color:#2a1c00">✏️ Cambiar mi compromiso</button>`:""}
    ${x?(x.v===3?cl3MiHTML(x,yo):`<div class="c3Fr st"><span class="c3FrH"><b>Compromiso anterior</b><em>${x.rg&&clRg(x.rg)?esc(clRg(x.rg)[1]):""}</em></span><span class="c3G"><span><small>Total</small><b>${fmt(cl3Tot(x))}</b></span><span><small>Logrado</small><b class="g">${fmt(cl3Logr(x))}</b></span></span><span class="c3St amb">${yo?"⚠️ Complete sus líderes frontales":"⏳ Aún no reparte por frontales"}</span></div>`):`<div class="c3Fr st"><span class="c3St amb">⏳ ${yo?"Todavía no hace su compromiso":"Aún no hace su compromiso"}</span><span class="c3G"><span><small>Logrado de su línea</small><b class="g">${fmt(cl3Leg(u))}</b></span></span></div>`}
    <p class="c3Lb">🏃 CORRIENDO RANGO EN ${yo?"MI":"SU"} LÍNEA · ${corr.length}</p>${corr.length?corr.map(y=>{const r=clRg(y.rg),tt=cl3Tot(y),lg=cl3Logr(y);return `<div class="c3CrW"><button type="button" class="c3Cr" data-c3u="${esc(y.uid)}" data-c3n="${esc(y.n)}">${(()=>{try{return avV(y.n,y.uid)}catch(e){return""}})()}<span class="c3CrT"><b>${esc(typeof nv==="function"?nv(y.n):y.n)}</b><span><em style="background:${r[3]}">${esc(r[1])}</em> · plan ${fmt(tt)}</span><span class="c3Mb"><i style="width:${clPct(lg,cl3Act(y)||tt)}%"></i></span><small>Logrado ${fmt(lg)}</small></span><i>›</i></button>${cl3FelBtn(y.uid,y.n)}</div>`}).join(""):`<p class="muted small">Nadie de ${yo?"su":"esta"} línea ha hecho su compromiso todavía.</p>`}
    ${yo&&clAbierto()&&clGuarda()?`<button class="btn" id="c3Ed" style="width:100%;margin-top:12px">${x?"✏️ Cambiar mi compromiso":"⚔️ Hacer mi compromiso"}</button>`:""}<button class="btn ghost" id="c3Cz" style="width:100%;margin-top:8px">Cerrar</button>`,()=>{
     document.querySelectorAll("#sheetPanel [data-c3u]").forEach(b=>b.onclick=()=>{try{(window._c3Y=window._c3Y||{})[cl3Pila.length-1]=$("#sheetPanel").scrollTop;(window._c3O=window._c3O||{})[cl3Pila.length-1]=[...document.querySelectorAll("#sheetPanel .c3T")].map((r,i)=>r.classList.contains("op")?i:-1).filter(i=>i>=0)}catch(e){}cl3Tab(b.dataset.c3u,b.dataset.c3n)});
     const bk=$("#c3Bk");if(bk)bk.onclick=()=>{try{window.history.back()}catch(e){cl3Atras()}};
-    cl3TabBind();const ed=$("#c3Ed");if(ed)ed.onclick=()=>{cl3Pila=[];clAbrir(x?1:0)};const e0=$("#c3Ed0");if(e0)e0.onclick=()=>{cl3Pila=[];clAbrir(1)};$("#c3Cz").onclick=()=>{cl3Pila=[];closeSheet()}})}
+    cl3TabBind();const ed=$("#c3Ed");if(ed)ed.onclick=()=>{cl3Pila=[];clAbrir(x?1:0)};const e0=$("#c3Ed0");if(e0)e0.onclick=()=>{cl3Pila=[];clAbrir(1)};const mb=$("#c3Mb");if(mb)mb.onclick=()=>clMinAdm(u,n||x.n,x);$("#c3Cz").onclick=()=>{cl3Pila=[];closeSheet()}})}
 async function cl3TabMio(){openSheet(`<p class="muted small">Cargando…</p>`);try{await loadConst(!constT||Date.now()-constT>60000)}catch(e){}cl3Pila=[];cl3Tab(store.uid,miNombreFull()||miNombreCorto())}
 // candidatos a frontal: mi línea (directos primero, luego miembros del Sistema)
 function cl3Cands(){const me=store.uid,L=(mios||[]).filter(x=>x.registro&&x.registro.nombre),lz=T.lideres||[],esLz=n=>lz.some(l=>sameN(l.nombre||"",n)||sameN(l.nombreRanking||"",n)||lzMismo(l.nombre||"",n));
@@ -5501,7 +5504,7 @@ function clAbrir2(ed){if(pmOn()){const y0=clMio();if(y0&&pmComp(y0)&&!ed){cl3Tab
   <div class="cf7C">
    <label class="cf7R"><span class="cf7I">👤</span><span class="cf7T">Volumen personal fijo<small>Activaciones que cierra usted sí o sí</small></span><input id="c2p" type="text" inputmode="numeric" placeholder="0" value="${P0.p||""}"><u>pts</u></label>
    <label class="cf7R"><span class="cf7I">💰</span><span class="cf7T">Ahorro total de otros miembros<small>Socios y miembros que no construyen (Classic 100 · Premium 250)</small></span><input id="c2a" type="text" inputmode="numeric" placeholder="0" value="${P0.a||""}"><u>pts</u></label>
-   <label class="cf7R"><span class="cf7I r">🛡️</span><span class="cf7T">No debo fallar<small>Lo mínimo que cierra usted sí o sí este mes</small></span><input id="c2m" type="text" inputmode="numeric" placeholder="0" value="${P0.m||""}"><u>pts</u></label>
+   <label class="cf7R"><span class="cf7I r">🛡️</span><span class="cf7T">No debo fallar<small>Lo mínimo que cierra usted sí o sí este mes</small></span><input id="c2m" type="text" inputmode="numeric" placeholder="0" value="${P0.m||""}"><u>pts</u></label>${P0.v===3&&+P0.m?`<p class="pmMk">🔒 Mínimo firmado: <b>${fmt(+P0.m)} pts</b> · puede subir, no bajar</p>`:""}
   </div>
   <div class="cf7L">3 · MIS LÍDERES FRONTALES · <span id="c3N">0</span></div>
   <div class="cf7C"><div id="c3Fl"></div><div id="c3Au"></div>
@@ -5520,7 +5523,7 @@ function clAbrir2(ed){if(pmOn()){const y0=clMio();if(y0&&pmComp(y0)&&!ed){cl3Tab
       $("#cfMs").textContent=!r?"":ok?"✅ Cuadra con "+r[1]:"Le faltan "+fmt(r[2]-t)+" · agregue un frontal o suba su personal";
       $("#cfSp").textContent=fmt(v.p);$("#cfSa").textContent=fmt(v.a);$("#cfSf").textContent=fmt(sf);
       const W=$("#cfW");W.hidden=!pas.length;if(pas.length)W.innerHTML=`⚠️ Tope 40 %: de ${pas.map(f=>NV(f.n)).join(", ")} solo cuentan ${fmt(cap)} pts.`;
-      let f="";if(!r)f="Elija su rango.";else if(!v.m)f="Escriba lo mínimo que no debe fallar.";else if(!$("#clOk").checked)f="Marque la casilla para firmar.";
+      const M0=P0.v===3?(+P0.m||0):0;let f="";if(!r)f="Elija su rango.";else if(!v.m)f="Escriba lo mínimo que no debe fallar.";else if(M0&&v.m<M0&&!isAdmin)f="🔒 Lo que no debe fallar no puede bajar de "+fmt(M0)+" pts (ya lo firmó).";else if(v.p<v.m)f="Su volumen personal no puede ser menor que lo que no debe fallar ("+fmt(v.m)+" pts).";else if(!$("#clOk").checked)f="Marque la casilla para firmar.";
       $("#clFal").textContent=f||(r&&t<r[2]?"Puede guardarlo, pero todavía no cuadra con su rango.":"");$("#clSi").disabled=!!f};
     const calc=i=>{const f=fr[i],el=$("#c3c"+i),r=clRg(rg),cap=r?Math.round(r[2]*.4):Infinity,E=cl3E(f),EL=f.ap?E:cl3EL(f,fr);
       const tv=$("#c3v"+i);if(tv){tv.innerHTML=`<b>${fmt(EL)}</b>${f.ap?"":EL>cap?`<small class="w">cuentan ${fmt(cap)}</small>`:EL>E?`<small class="ap">con apoyos</small>`:""}`}
@@ -5550,11 +5553,12 @@ function clAbrir2(ed){if(pmOn()){const y0=clMio();if(y0&&pmComp(y0)&&!ed){cl3Tab
       const m=box.querySelector("[data-c3m]");if(m)m.onclick=()=>{fr.push({u:"",n:q,am:0,nv:0,ac:0});$("#c3Q").value="";abre();pinta();pk();chk()}};
     $("#c3Q").oninput=pk;
     document.querySelectorAll("[data-rg]").forEach(b=>{if(b.dataset.rg===rg)b.setAttribute("aria-pressed","true");b.onclick=()=>{rg=b.dataset.rg;document.querySelectorAll("[data-rg]").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));pinta();chk()}});
-    ["#c2p","#c2a","#c2m"].forEach(i=>$(i).oninput=chk);$("#clOk").onchange=chk;pinta();pk();chk();window._c3Rf=()=>{if($("#c3Fl")){const n0=fr.filter(f=>f.ap).length;fr=cl3Ord(cl3Eff(fr));if(fr.filter(f=>f.ap).length!==n0)op.clear();pinta();pk();chk()}};
+    ["#c2p","#c2a","#c2m"].forEach(i=>$(i).oninput=chk);$("#clOk").onchange=chk;$("#c2m").onchange=()=>{const M0=P0.v===3?(+P0.m||0):0,v=V();if(M0&&v.m<M0&&!isAdmin){toast("🔒 No puede bajar de "+fmt(M0)+" pts: ya lo firmó");$("#c2m").value=M0}const w=V();if(w.m>w.p)$("#c2p").value=w.m;chk()};pinta();pk();chk();window._c3Rf=()=>{if($("#c3Fl")){const n0=fr.filter(f=>f.ap).length;fr=cl3Ord(cl3Eff(fr));if(fr.filter(f=>f.ap).length!==n0)op.clear();pinta();pk();chk()}};
     $("#clSi").onclick=async()=>{const b=$("#clSi");b.disabled=true;b.textContent="Guardando…";const v=V();await clGuardar({rg,p:v.p,a:v.a,e:0,m:v.m,v:3,fr:fr.map(f=>{const o={u:f.u||"",n:f.n,am:+f.am||0,nv:+f.nv||0,ac:+f.ac||0};if(f.sil)o.sil=1;if(f.r&&!f.u){o.r=f.r;if(f.ek)o.ek=f.ek;if(f.wk)o.wk=f.wk}if(f.ap){o.ap=f.ap;o.apN=f.apN||""}return o})});clFirmado()}})}
 // ===== 📅 PLANIFICAR MI MES (3 dic, Edwin; primero solo admins: PM_TODOS) =====
 const PM_TODOS=false;
 function pmOn(){try{const c=clCfg();return !!(c&&c.rg&&(PM_TODOS||isAdmin)&&!esSoloAdminYo()&&!yoPrueba())}catch(e){return false}}
+function pmCur(){let i=0;try{i=miRangoIdx()}catch(e){}return i>=2&&i-2<CLRG.length?CLRG[i-2]:null}
 function pmNext(){let i=0;try{i=miRangoIdx()}catch(e){}const k=i>=2?i-1:0;return k<CLRG.length?CLRG[k]:null}
 function pmMetaX(x){if(!x)return 0;if(+x.meta)return +x.meta;const r=x.rg&&clRg(x.rg);if(r)return r[2];const o=x.obj||{};return o.mb?500:o.s?200:0}
 function pmPersMin(o){o=o||{};return o.mb?500:o.s?200:0}
@@ -5581,7 +5585,7 @@ function pmRecMsg(n){const f=String(n||"").trim().split(" ")[0];return `Hola${f?
 function pmUsa(f){try{if(!f||!f.u)return null;const c=clCfg(),x=(constL||[]).find(y=>y.uid===f.u);const cl=x&&x.cl&&x.cl.id===c.id&&!x.cl.no?Object.assign({},x.cl,{uid:f.u,n:x.nombre}):null;if(!pmHecho(cl))return null;const T0=cl3Tot(cl);return T0>0?T0:null}catch(e){return null}}
 function pmAbrir(){const c=clCfg();if(!c||!clAbierto()){toast("El plan del mes todavía no está abierto");return}const yo=clMio(),P0=yo&&!yo.no?yo:{};
   const num=v=>Math.round(+String(v||"").replace(/[^\d]/g,"")||0);let fr=(P0.v===3&&Array.isArray(P0.fr)?P0.fr:[]).map(f=>Object.assign({},f));
-  const nx=pmNext();let rg=P0.rg||(P0.pm?"":nx?nx[0]:"");const ob={s:P0.obj?!!P0.obj.s:1,mb:P0.obj?!!P0.obj.mb:1};let ee=+P0.ee||0,ruta=P0.ruta||"",step=1,conEq=fr.length>0||(()=>{try{return !P0.ruta&&cl3Cands().some(x=>x.d)}catch(e){return false}})(),pSug=0;
+  const nx=pmNext(),cu=pmCur(),M0=P0.v===3&&!P0.no?(+P0.m||0):0;let rg=P0.rg||(P0.pm?"":nx?nx[0]:"");const ob={s:P0.obj?!!P0.obj.s:1,mb:P0.obj?!!P0.obj.mb:1};let ee=+P0.ee||0,ruta=P0.ruta||"",step=1,conEq=fr.length>0||(()=>{try{return !P0.ruta&&cl3Cands().some(x=>x.d)}catch(e){return false}})(),pSug=0;
   const peds=cl3Pedidos();const rf=()=>{try{window._c3Rf&&window._c3Rf()}catch(e){}};if(mios===null&&store.db){loadMios().then(rf).catch(()=>{})}if(!Array.isArray(redL)&&store.db){redCargar().then(rf).catch(()=>{if(!redL)redL=[]})}
   fr=cl3Ord(cl3Eff(fr));const op=new Set();const NV=n=>esc(typeof nv==="function"?nv(n||""):n||"");
   const mesU=esc(String(clMesN()).split(" ")[0].toUpperCase()),mesL=esc(String(clMesN()).split(" ")[0].toLowerCase());
@@ -5589,7 +5593,7 @@ function pmAbrir(){const c=clCfg();if(!c||!clAbierto()){toast("El plan del mes t
   openSheet(`<div class="cf7 pmW">
   <div class="cf7H" id="c2T"><div class="cf7K">📅 PLANIFICAR MI MES · ${mesU}</div>
    <div class="cf7Hr"><div class="cf7Ri" id="cfRi"><b><span id="cfPc">0%</span><small>de su meta</small></b></div>
-    <div class="cf7Ht"><div class="cf7Rn" id="cfRn">Mi meta</div><div class="cf7Ln" id="cfLn"></div><div class="cf7Ms" id="cfMs"></div></div></div>
+    <div class="cf7Ht"><div class="cf7Rn pmRnT" id="cfRn" role="button" title="Cambiar mi meta">Mi meta</div><div class="cf7Ln" id="cfLn"></div><div class="cf7Ms" id="cfMs"></div></div></div>
    <div class="cf7Br"><i id="cfBr"></i></div>
    <div class="cf7St"><span>👤 Personal<b id="cfSp">0</b></span><span>💰 Ahorro<b id="cfSa">0</b></span><span>👥 Equipo<b id="cfSf">0</b></span></div>
    <div class="cf7W" id="cfW" hidden></div></div>
@@ -5604,7 +5608,7 @@ function pmAbrir(){const c=clCfg();if(!c||!clAbierto()){toast("El plan del mes t
   <section class="pmS" data-s="3"><div class="cf7C pmFa" id="pmFa"></div>
    <div class="cf7L">¿CUÁNTO VA A CERRAR USTED?</div><div class="cf7C"><label class="cf7R"><span class="cf7I">👤</span><span class="cf7T">Mi volumen personal<small>Activaciones que cierra usted este mes</small></span><input id="c2p" type="text" inputmode="numeric" placeholder="0" value="${P0.p||""}"><u>pts</u></label><div class="pmCh" id="pmPc"></div><p class="pmMi" id="pmPm"></p></div>
    <div class="cf7L">🛡️ VOLUMEN PERSONAL QUE NO DEBO FALLAR</div><div class="cf7C"><label class="cf7R"><span class="cf7I r">🛡️</span><span class="cf7T">No debo fallar<small>Lo mínimo que cierra usted sí o sí</small></span><input id="c2m" type="text" inputmode="numeric" placeholder="0" value="${P0.m||""}"><u>pts</u></label>
-    <div class="pmWa"><b>Este número no puede fallar.</b> Es el que sostiene la meta de su equipo: un líder que cumple lo suyo le da a su equipo la fuerza para cumplir lo de ellos. Si logra su volumen personal de arriba, este ya queda logrado.</div></div>
+    ${M0?`<p class="pmMk" id="pmMk">🔒 Mínimo firmado: <b>${fmt(M0)} pts</b> · puede subir, no bajar</p>`:""}<div class="pmWa"><b>Este número no puede fallar.</b> Es el que sostiene la meta de su equipo: un líder que cumple lo suyo le da a su equipo la fuerza para cumplir lo de ellos. Si logra su volumen personal de arriba, este ya queda logrado.</div></div>
    <div class="cf7L">🎤 CÓMO LO VOY A LOGRAR</div><div id="pmPr"></div></section>
   <section class="pmS" data-s="4"><p class="muted small" style="margin:0 2px 10px">Léala en voz alta antes de firmar.</p><div class="pmDe" id="pmDe"></div>
    <label class="cf7Ok"><input type="checkbox" id="clOk"><span>Me comprometo a cumplirlo de forma infalible y a pedir ayuda a tiempo si me atraso.</span></label>
@@ -5624,7 +5628,7 @@ function pmAbrir(){const c=clCfg();if(!c||!clAbierto()){toast("El plan del mes t
       $("#cfMs").textContent=!M?"":ok?"✅ Su plan cuadra":"Le faltan "+fmt(M-t)+" pts";
       $("#cfSp").textContent=fmt(v.p);$("#cfSa").textContent=fmt(v.a);$("#cfSf").textContent=fmt(Math.max(0,eqT()-v.a));
       const cap=r?Math.round(r[2]*.4):0,pas=r?fr.filter(f=>!f.ap&&cl3EL(f,fr)>cap):[],W=$("#cfW");W.hidden=!pas.length;if(pas.length)W.innerHTML=`⚠️ Tope 40 %: de ${pas.map(f=>NV(f.n)).join(", ")} solo cuentan ${fmt(cap)} pts.`;
-      const pm=pmPersMin(ob);let f="";if(!M)f="Elija al menos un objetivo.";else if(v.p<pm)f="Su volumen personal debe ser al menos "+fmt(pm)+" pts (sus objetivos).";else if(!v.m)f="Escriba lo que no debe fallar.";else if(!$("#clOk").checked)f="Marque la casilla para firmar.";
+      const pm=pmPersMin(ob);let f="";if(!M)f="Elija al menos un objetivo.";else if(v.p<pm)f="Su volumen personal debe ser al menos "+fmt(pm)+" pts (sus objetivos).";else if(!v.m)f="Escriba lo que no debe fallar.";else if(M0&&v.m<M0&&!isAdmin)f="🔒 Lo que no debe fallar no puede bajar de "+fmt(M0)+" pts (ya lo firmó).";else if(v.p<v.m)f="Su volumen personal no puede ser menor que lo que no debe fallar ("+fmt(v.m)+" pts).";else if(!$("#clOk").checked)f="Marque la casilla para firmar.";
       $("#clFal").textContent=f||(M&&t<M?"Puede firmarlo, pero todavía no cuadra con su meta.":"");$("#clSi").disabled=!!f;
       // paso 3: lo que falta, presentaciones
       const fa=$("#pmFa");if(fa){const E=eqT(),falta=Math.max(0,M-E);fa.innerHTML=`<div class="pmCa"><div><span>Mi meta${r?" · "+esc(r[1]):""}</span><b>${fmt(M)}</b></div>${rg?`<div><span>${ee&&!fr.length?"Equipo de mi ruta":"Mi equipo y ahorros"}</span><b>− ${fmt(E)}</b></div>`:""}<div class="t"><span>Me falta poner a mí</span><b>${fmt(falta)}</b></div></div>`;
@@ -5637,9 +5641,8 @@ function pmAbrir(){const c=clCfg();if(!c||!clAbierto()){toast("El plan del mes t
       const de=$("#pmDe");if(de)de.innerHTML=pmDeclTx({rg,obj:ob,p:v.p,m:v.m,pr:pr()})};
     const obPinta=()=>{const r=rg&&clRg(rg),nx2=nx?CLRG[CLRG.indexOf(nx)+1]:null,row=(k,ic,t,s,on,lk)=>`<button type="button" class="pmOb${on?" on":""}${lk?" lk":""}" ${lk?"disabled":`data-pmo="${k}"`}><span class="i">${ic}</span><span class="x"><b>${t}</b><small>${s}</small></span><span class="c">${lk?"🔒":"✓"}</span></button>`;
       let h=`<p class="pmH">LOS DOS DEL MES</p>`+row("s","🛡️","Acceso al Sistema de liderazgo","200 pts personales nuevos",ob.s)+row("mb","🎁","Membresía gratuita","500 pts personales nuevos",ob.mb)+`<p class="pmH">MI RANGO</p>`;
-      const rgs=[];if(nx)rgs.push(nx);if(P0.rg&&clRg(P0.rg)&&(!nx||P0.rg!==nx[0]))rgs.push(clRg(P0.rg));
-      h+=rgs.map(x=>row("rg:"+x[0],"⭐",esc(x[1]),fmt(x[2])+" pts"+(nx&&x[0]===nx[0]?" · su siguiente rango":""),rg===x[0])).join("")||`<p class="muted small">Ya está en el rango más alto de la lista.</p>`;
-      if(nx2)h+=row("","🔒",esc(nx2[1]),fmt(nx2[2])+" pts · después de "+esc(nx[1]),0,1);
+      const rgs=[];if(cu)rgs.push(cu);if(nx)CLRG.slice(CLRG.indexOf(nx)).forEach(x=>rgs.push(x));if(P0.rg&&clRg(P0.rg)&&!rgs.some(x=>x[0]===P0.rg))rgs.unshift(clRg(P0.rg));
+      h+=rgs.map(x=>row("rg:"+x[0],cu&&x[0]===cu[0]?"🔁":nx&&x[0]===nx[0]?"🚀":"⭐",esc(x[1]),fmt(x[2])+" pts"+(cu&&x[0]===cu[0]?" · recalificar mi rango":nx&&x[0]===nx[0]?" · su siguiente rango · recomendado":""),rg===x[0])).join("")||`<p class="muted small">Ya está en el rango más alto de la lista.</p>`;
       $("#pmOb").innerHTML=h;$("#pmOb").querySelectorAll("[data-pmo]").forEach(b=>b.onclick=()=>{const k=b.dataset.pmo;if(k==="s"||k==="mb")ob[k]=!ob[k];else{const q=k.slice(3);rg=rg===q?"":q;if(!rg){ee=0;ruta=""}}obPinta();rPinta();chk()})};
     const rPinta=()=>{const R=$("#pmR"),E=$("#pmEq");if(!R)return;const r=rg&&clRg(rg);
       if(!r){R.innerHTML=`<div class="cf7C"><p style="margin:0"><b>Su meta de este mes es personal: ${fmt(pmPersMin(ob))} pts.</b></p><p class="muted small" style="margin:6px 0 0">No necesita ruta de equipo. En el siguiente paso define cuánto va a cerrar usted.</p></div>`;E.hidden=true;return}
@@ -5651,7 +5654,7 @@ function pmAbrir(){const c=clCfg();if(!c||!clAbierto()){toast("El plan del mes t
       $("#pmSn").textContent="Paso "+n+" de 4 · "+STP[n-1];$("#pmBk").hidden=n===1;$("#pmNx").hidden=n===4;try{$("#sheetPanel").scrollTop=0}catch(e){}chk()};
     $("#pmBk").onclick=()=>vaPaso(Math.max(1,step-1));
     $("#pmNx").onclick=()=>{const v=V();if(step===1&&!meta()){toast("Toque al menos un objetivo");return}if(step===2&&rg&&!conEq&&!ruta){toast("Elija una ruta (o toque «Ya tengo equipo»)");return}
-      if(step===3){const pm=pmPersMin(ob);if(v.p<pm){toast("Su volumen personal debe ser al menos "+fmt(pm)+" pts");return}if(!v.m){toast("Escriba lo que no debe fallar");return}}vaPaso(Math.min(4,step+1))};
+      if(step===3){const pm=pmPersMin(ob);if(v.p<pm){toast("Su volumen personal debe ser al menos "+fmt(pm)+" pts");return}if(!v.m){toast("Escriba lo que no debe fallar");return}if(M0&&v.m<M0&&!isAdmin){toast("🔒 Lo que no debe fallar no puede bajar de "+fmt(M0)+" pts");$("#c2m").value=M0;chk();return}if(v.p<v.m){$("#c2p").value=v.m;chk()}}vaPaso(Math.min(4,step+1))};
     const calc=i=>{const f=fr[i],el=$("#c3c"+i),r=clRg(rg),cap=r?Math.round(r[2]*.4):Infinity,E=cl3E(f),EL=f.ap?E:cl3EL(f,fr);
       const tv=$("#c3v"+i);if(tv){tv.innerHTML=`<b>${fmt(EL)}</b>${f.ap?"":EL>cap?`<small class="w">cuentan ${fmt(cap)}</small>`:EL>E?`<small class="ap">con apoyos</small>`:""}`}
       const sb=$("#c3s"+i);if(sb&&!f.ap)sb.textContent=(EL>E?`${String(typeof nv==="function"?nv(f.n):f.n).split(" ")[0]} ${fmt(E)} + 🚀 ${fmt(EL-E)} de sus apoyos`:`💰 ${fmt(cl3Ah(f))} ahorro · 🚀 ${fmt(+f.ac||0)} activaciones`)+(!cl3FU(f)&&f.r?` · ${cl3RedN(f.r)} en su red`:"");
@@ -5680,7 +5683,9 @@ function pmAbrir(){const c=clCfg();if(!c||!clAbierto()){toast("El plan del mes t
       const m=box.querySelector("[data-c3m]");if(m)m.onclick=()=>{fr.push({u:"",n:q,am:0,nv:0,ac:0});$("#c3Q").value="";abre();pinta();pk();chk()}};
     
     $("#c3Q").oninput=pk;["#c2p","#c2a","#c2m"].forEach(i=>$(i).oninput=chk);$("#clOk").onchange=chk;
-    obPinta();rPinta();pinta();pk();vaPaso(P0.v===3&&!P0.pm?3:1);
+    $("#c2m").onchange=()=>{const v=V();if(M0&&v.m<M0&&!isAdmin){toast("🔒 No puede bajar de "+fmt(M0)+" pts: ya lo firmó");$("#c2m").value=M0}else if(M0&&v.m<M0&&isAdmin)toast("⚠️ Admin: está bajando un mínimo firmado");const w=V();if(w.m>w.p)$("#c2p").value=w.m;chk()};
+    $("#cfRn").onclick=()=>vaPaso(1);
+    obPinta();rPinta();pinta();pk();vaPaso(1);
     window._c3Rf=()=>{if($("#c3Fl")){const n0=fr.filter(f=>f.ap).length;fr=cl3Ord(cl3Eff(fr));if(fr.filter(f=>f.ap).length!==n0)op.clear();if(!conEq&&cl3Cands().some(x=>x.d)&&!ruta){conEq=true;rPinta()}pinta();pk();chk()}};
     const hb=$("#clSi");let ht=0;const firma=async()=>{hb.classList.remove("hold");if(hb.disabled)return;hb.disabled=true;hb.querySelector("span").textContent="Guardando…";const v=V();
       await clGuardar({rg,p:v.p,a:rg&&conEq?v.a:0,e:0,m:v.m,v:3,pm:1,obj:{s:ob.s?1:0,mb:ob.mb?1:0},ee:rg&&!conEq?ee:0,ruta:rg&&!conEq?ruta:"",pr:pr(),meta:meta(),fr:(rg&&conEq?fr:[]).map(f=>{const o={u:f.u||"",n:f.n,am:+f.am||0,nv:+f.nv||0,ac:+f.ac||0};if(f.sil)o.sil=1;if(f.r&&!f.u){o.r=f.r;if(f.ek)o.ek=f.ek;if(f.wk)o.wk=f.wk}if(f.ap){o.ap=f.ap;o.apN=f.apN||""}return o})});pmFirmado()};
@@ -13997,7 +14002,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261203100143";var busy=false,pend=null;
+(function(){var V="20261203101736";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
