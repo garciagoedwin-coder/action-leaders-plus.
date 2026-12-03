@@ -5265,7 +5265,8 @@ function cl3Ah(f){return Math.round((+f.am||0)+(+f.nv||0)*80)}
 function cl3E(f){return cl3Ah(f)+(+f.ac||0)}
 // 3 dic (Edwin «Hazlo»): lo que espera de cada APOYO se suma a la pierna de su frontal (una sola vez, con el tope del 40 % de la pierna).
 function cl3Aps(f,fr){if(!f||f.ap)return [];const k=cl3FK(f);return (fr||[]).filter(a=>a.ap===k)}
-function cl3EL(f,fr){return cl3E(f)+cl3Aps(f,fr).reduce((s,a)=>s+cl3E(a),0)}
+// 3 dic, 1 a.m. (Edwin): de los apoyos solo suman sus ACTIVACIONES; su ahorro ya va dentro del ahorro del frontal (se le pide para que vea su volumen).
+function cl3EL(f,fr){return cl3E(f)+cl3Aps(f,fr).reduce((s,a)=>s+(+a.ac||0),0)}
 function cl3AcL(f,fr){return (+f.ac||0)+cl3Aps(f,fr).reduce((s,a)=>s+(+a.ac||0),0)}
 function cl3Cap(x){const r=clRg(x&&x.rg);return r?Math.round(r[2]*0.4):Infinity}
 // total del compromiso (para el rango) y meta de ACTIVACIONES (lo que se puede medir)
@@ -5311,10 +5312,10 @@ function cl3FrHTML(x,yo){const cap=cl3Cap(x),fr0=cl3Eff(x.fr),fr=cl3Ord(fr0);if(
   const NV=n=>esc(typeof nv==="function"?nv(n||""):n||"");
   return `<div class="cf7C">`+fr.map(f=>{const E=f.ap?cl3E(f):cl3EL(f,fr0),Ea=f.ap?0:E-cl3E(f),cu=f.ap?E:Math.min(E,cap),fu=cl3FU(f),r=fu?cl3Resp(fu,x.uid):null,hx=fu?clLista().find(y=>y.uid===fu&&!y.no):null,lg=cl3LegF(f),pl=hx?cl3Tot(hx):0,rn=!fu&&f.r?cl3RedN(f.r):0,pc=clPct(lg,cu||E),av=(()=>{try{return avV(f.n,fu||"")}catch(e){return""}})();
     const pill=f.ap?`<em class="cf7P ap">${f.aa?"🔁":"🤝"} Apoyo</em>`:f.sil?`<em class="cf7P mu">🔕 Sin aviso</em>`:!fu&&f.r?`<em class="cf7P mu">📵 Sin app</em>`:!fu?`<em class="cf7P mu">✍️ A mano</em>`:r?(r.v>=E?`<em class="cf7P ok">✓ Aceptó</em>`:`<em class="cf7P wt">Puso ${fmt(r.v)}</em>`):`<em class="cf7P wt">⏳ Por responder</em>`;
-    const det=f.ap?`🤝 Apoyo dentro de ${NV(f.apN)} · su número ya suma dentro de esa pierna`:f.sil?"🔕 Sin aviso · usted lo trabaja por debajo":!fu&&f.r?`📵 Sin app · ${rn} en su red · le cuenta lo que se active en su pierna`:!fu?"✍️ Agregado a mano":r?(r.v>=E?`✓ Se comprometió a ${fmt(r.v)}`:`Se comprometió a ${fmt(r.v)} · faltan ${fmt(E-r.v)}`):"⏳ Aún no responde su pedido";
+    const det=f.ap?`🤝 Apoyo dentro de ${NV(f.apN)} · su ahorro ya va dentro de esa pierna; suman sus 🚀 ${fmt(+f.ac||0)} activaciones`:f.sil?"🔕 Sin aviso · usted lo trabaja por debajo":!fu&&f.r?`📵 Sin app · ${rn} en su red · le cuenta lo que se active en su pierna`:!fu?"✍️ Agregado a mano":r?(r.v>=E?`✓ Se comprometió a ${fmt(r.v)}`:`Se comprometió a ${fmt(r.v)} · faltan ${fmt(E-r.v)}`):"⏳ Aún no responde su pedido";
     return `<div class="cf7F c3T${f.ap?" ap":""}"><button type="button" class="cf7Fh" data-c3t><span class="cf7Av">${av}</span><span class="cf7Fn"><b>${NV(f.n)} ${pill}</b><small>Logrado ${fmt(lg)}${cu?" de "+fmt(cu):" · sin número asignado"}</small><span class="c3Tb"><i style="width:${pc}%"></i></span></span><span class="cf7Fv"><b>${pc}%</b>${!f.ap&&E>cu?`<small>tope 40 %</small>`:Ea?`<small class="ap">con apoyos</small>`:""}</span><i class="cf7Ar">▾</i></button>
      <div class="cf7Fo"><span class="c3G"><span><small>Espero</small><b>${fmt(E)}</b></span><span><small>${E>cu?"Me cuenta":"Su plan"}</small><b${E>cu?' class="w"':""}>${E>cu?fmt(cu):hx?fmt(pl):"—"}</b></span><span><small>${f.ap?"Su pierna":"Logrado"}</small><b class="g">${fmt(lg)}</b></span></span>
-      <p class="c3Td">💰 ${fmt(cl3Ah(f))} ahorro · 🚀 ${fmt(+f.ac||0)} activaciones${Ea?` · 🤝 +${fmt(Ea)} de sus apoyos`:""}${E>cu?` · ⚠️ tope 40 %`:""}</p><p class="c3Td s">${det}</p>
+      <p class="c3Td">💰 ${fmt(cl3Ah(f))} ahorro · 🚀 ${fmt(+f.ac||0)} activaciones${Ea?` · 🤝 +${fmt(Ea)} activaciones de sus apoyos`:""}${E>cu?` · ⚠️ tope 40 %`:""}</p><p class="c3Td s">${det}</p>
       <div class="c3Tbt">${yo&&!fu&&f.r?`<button type="button" class="c3Fel" data-c3mv="${esc(f.r)}">${LS.get("c3mv:"+f.r)?"✅ Le escribió · escribirle otra vez":"💬 Motivarlo a volver"}</button>`:""}${fu&&hx&&hx.rg&&clRg(hx.rg)?cl3FelBtn(fu,f.n):""}${fu?`<button type="button" class="c3Go" data-c3u="${esc(fu)}" data-c3n="${esc(f.n)}">📊 Ver su tablero ›</button>`:""}</div></div></div>`}).join("")+`</div>`}
 function cl3MiHTML(x,yo){const R=clCalc(),r=clRg(x.rg),tot=cl3Tot(x),vp=R.P[x.uid]||0,lg=cl3Logr(x),ta=cl3Act(x),pc=clPct(lg,ta),ok=ta>0&&lg>=ta;
   return `<div class="cf7 c3Tab"><div class="cf7H${ok?" ok":""}" style="--cfp:${pc}"><div class="cf7K">${yo?"MI PLAN":"SU PLAN"} · ${esc(clMesN().toUpperCase())}</div>
@@ -5432,14 +5433,14 @@ function clAbrir2(ed){const c=clCfg();const yo=clMio();if(!clAbierto()||(yo&&!yo
       $("#clFal").textContent=f||(r&&t<r[2]?"Puede guardarlo, pero todavía no cuadra con su rango.":"");$("#clSi").disabled=!!f};
     const calc=i=>{const f=fr[i],el=$("#c3c"+i),r=clRg(rg),cap=r?Math.round(r[2]*.4):Infinity,E=cl3E(f),EL=f.ap?E:cl3EL(f,fr);
       const tv=$("#c3v"+i);if(tv){tv.innerHTML=`<b>${fmt(EL)}</b>${f.ap?"":EL>cap?`<small class="w">cuentan ${fmt(cap)}</small>`:EL>E?`<small class="ap">con apoyos</small>`:""}`}
-      const sb=$("#c3s"+i);if(sb&&!f.ap)sb.textContent=`💰 ${fmt(cl3Ah(f))} ahorro · 🚀 ${fmt(+f.ac||0)} activaciones`+(!cl3FU(f)&&f.r?` · ${cl3RedN(f.r)} en su red`:"");
-      if(el)el.innerHTML=`<span>Ahorro esperado: ${fmt(+f.am||0)} + ${fmt(+f.nv||0)} × 80 = <b>${fmt(cl3Ah(f))}</b></span><span>Espero de esta persona: <b>${fmt(E)}</b></span>${!f.ap&&EL>E?`<span>Toda su pierna (con sus apoyos): <b>${fmt(EL)}</b></span>`:""}${EL>cap&&!f.ap?`<span><b class="w">Le cuentan ${fmt(cap)} (tope 40 %)</b></span>`:""}`};
+      const sb=$("#c3s"+i);if(sb&&!f.ap)sb.textContent=(EL>E?`${String(typeof nv==="function"?nv(f.n):f.n).split(" ")[0]} ${fmt(E)} + 🚀 ${fmt(EL-E)} de sus apoyos`:`💰 ${fmt(cl3Ah(f))} ahorro · 🚀 ${fmt(+f.ac||0)} activaciones`)+(!cl3FU(f)&&f.r?` · ${cl3RedN(f.r)} en su red`:"");
+      if(el)el.innerHTML=`<span>Ahorro esperado: ${fmt(+f.am||0)} + ${fmt(+f.nv||0)} × 80 = <b>${fmt(cl3Ah(f))}</b></span><span>Espero de esta persona: <b>${fmt(E)}</b></span>${f.ap?`<span>Suma a la pierna de ${NV(f.apN)}: <b>🚀 ${fmt(+f.ac||0)}</b> (solo activaciones)</span>`:""}${!f.ap&&EL>E?`<span>Toda su pierna: ${fmt(E)} + 🚀 ${fmt(EL-E)} de sus apoyos = <b>${fmt(EL)}</b></span>`:""}${EL>cap&&!f.ap?`<span><b class="w">Le cuentan ${fmt(cap)} (tope 40 %)</b></span>`:""}`};
     const est=f=>{if(f.ap)return `<em class="cf7P ap">${f.aa?"🔁":"🤝"} Apoyo</em>`;if(!cl3FU(f)&&f.r)return `<em class="cf7P mu">📵 Sin app</em>`;if(!f.u)return `<em class="cf7P mu">✍️ A mano</em>`;if(f.sil)return `<em class="cf7P mu">🔕 Sin aviso</em>`;const rp=cl3Resp(f.u,store.uid);return rp?`<em class="cf7P ok">✓ ${rp.ok?"Aceptó":"Respondió"}</em>`:P0.v===3&&(P0.fr||[]).some(y=>y.u===f.u)?`<em class="cf7P wt">⏳ Por responder</em>`:`<em class="cf7P nw">Nuevo</em>`};
     const pinta=()=>{$("#c3N").textContent=fr.filter(f=>!f.ap).length;
       $("#c3Fl").innerHTML=fr.length?fr.map((f,i)=>{const o=op.has(i),av=(()=>{try{return avV(f.n,f.u||"")}catch(e){return""}})();
-       return `<div class="cf7F${f.ap?" ap":""}${o?" op":""}"><button type="button" class="cf7Fh" data-c3o="${i}"><span class="cf7Av">${av}</span><span class="cf7Fn"><b>${NV(f.n)} ${est(f)}</b><small id="c3s${i}">${f.ap?"Dentro de "+NV(f.apN)+" · suma en su pierna":!cl3FU(f)&&f.r?cl3RedN(f.r)+" en su red":""}</small></span><span class="cf7Fv" id="c3v${i}"></span><i class="cf7Ar">▾</i></button>
+       return `<div class="cf7F${f.ap?" ap":""}${o?" op":""}"><button type="button" class="cf7Fh" data-c3o="${i}"><span class="cf7Av">${av}</span><span class="cf7Fn"><b>${NV(f.n)} ${est(f)}</b><small id="c3s${i}">${f.ap?"Dentro de "+NV(f.apN)+" · suma sus activaciones":!cl3FU(f)&&f.r?cl3RedN(f.r)+" en su red":""}</small></span><span class="cf7Fv" id="c3v${i}"></span><i class="cf7Ar">▾</i></button>
        ${o?`<div class="cf7Fo"><div class="c3Fs"><label>💰 Ahorro mes anterior<input type="text" inputmode="numeric" data-c3f="am" data-i="${i}" value="${f.am||""}" placeholder="pts"></label><label>🆕 Nuevos mes anterior<input type="text" inputmode="numeric" data-c3f="nv" data-i="${i}" value="${f.nv||""}" placeholder="personas"></label><label>🚀 Activaciones que espero<input type="text" inputmode="numeric" data-c3f="ac" data-i="${i}" value="${f.ac||""}" placeholder="pts"></label></div>
-        <div class="c3Cal" id="c3c${i}"></div>${f.ap?`<p class="cf7Ap">🤝 Le llega su pedido y este número se suma a la pierna de ${NV(f.apN)} (una sola vez).</p>`:""}
+        <div class="c3Cal" id="c3c${i}"></div>${f.ap?`<p class="cf7Ap">🤝 Le llega su pedido completo (ahorro + activaciones). A la pierna de ${NV(f.apN)} solo suman sus activaciones: su ahorro ya va dentro del ahorro de ${NV(f.apN)}.</p>`:""}
         <div class="cf7Fb">${f.u?`<label class="cf7Sw"><input type="checkbox" data-c3s="${i}"${f.sil?" checked":""}><span></span>🔕 No avisarle (lo trabajo yo por debajo)</label>`:"<span></span>"}<button type="button" class="cf7X" data-c3x="${i}">Quitar</button></div></div>`:""}</div>`}).join(""):`<p class="muted small" style="margin:4px 2px 8px">Todavía no agrega líderes. Búsquelos abajo.</p>`;
       const au=fr.filter(f=>f.aa),ps=[...new Set(au.map(f=>f.apN))];$("#c3Au").innerHTML=au.length?`<div class="cf7Au">🔁 ${au.map(f=>NV(f.n)).join(" y ")} ahora ${au.length>1?"están":"está"} debajo de ${ps.map(NV).join(" y ")}. ${au.length>1?"Los pasamos":"Lo pasamos"} a <b>apoyo</b> para no contar doble.</div>`:"";
       fr.forEach((f,i)=>calc(i));
@@ -13705,7 +13706,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261203004454";var busy=false,pend=null;
+(function(){var V="20261203005958";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
