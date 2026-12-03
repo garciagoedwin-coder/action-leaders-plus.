@@ -1519,6 +1519,8 @@ body.pmOn #v-inicio>#compStrip,body.pmOn #v-inicio>#clStrip,body.pmOn #v-inicio>
 .pmCA .pmHa .t b{display:block;font-family:"Bricolage Grotesque",sans-serif;font-size:18px;margin:2px 0 1px}.pmCA .pmHa .n{font-family:"Barlow Condensed",sans-serif;font-size:26px;font-weight:700;line-height:1.05}.pmCA .pmHa .n em{font-style:normal;font-size:15px;color:#9cc9e2}
 .pmSt{display:inline-flex;align-items:center;gap:6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;font-weight:800;margin-top:11px;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.08)}.pmSt i{width:7px;height:7px;border-radius:50%;background:var(--cc);flex:none}
 .pmTri{display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px;border-top:1px solid rgba(255,255,255,.1);padding-top:10px}.pmTri>div{text-align:center;min-width:0}.pmTri>div+div{border-left:1px solid rgba(255,255,255,.1)}
+.pmBr{display:flex;align-items:center;gap:7px;margin-top:4px}.pmBr span{position:relative;flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.12)}.pmBr i{position:absolute;left:0;top:0;bottom:0;max-width:100%;min-width:3px;border-radius:9px;background:#2AC1F1}.pmCA.rgc .pmBr i{background:var(--rgc)}.pmCA.cum .pmBr i{background:#4ade80}.pmBr u{position:absolute;top:-2px;width:2px;height:9px;border-radius:2px;background:#fff;opacity:.8}.pmCA .pmHa .t .pmBr small{display:inline;font-size:10.5px;letter-spacing:0;font-weight:600;color:#9cc9e2;white-space:nowrap}
+.pmTri>div.ok b,.pmTri>div.ok small{color:#4ade80}.pmTri>div.ok b em{color:#86efac}
 .pmTri b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:21px;white-space:nowrap}.pmTri b em{font-style:normal;font-size:12px;color:#9cc9e2;font-family:Figtree,sans-serif;font-weight:600}.pmTri small{font-size:10.5px;color:#9cc9e2;white-space:nowrap}
 .pmGo2{display:flex;width:100%;justify-content:space-between;align-items:center;margin-top:11px;padding:11px 13px;border-radius:12px;background:#fff;color:#0b1424;font-weight:800;font-size:13.5px;border:0}
 .pmCA .ch{margin-top:10px}.pmCA .pmEqL span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -5726,8 +5728,8 @@ function pmCardHTML(ab){const x0=clMio();const x=x0?Object.assign({},x0,{uid:sto
   const rr=x.rg&&clRg(x.rg),kf=v=>v>=1000?(Math.round(v/100)/10).toString().replace(/\.0$/,"")+"K":fmt(v);
   const ico=ok?"🏆":rr?`<img src="media/cert/s/${rr[0]}.webp" alt="">`:ob.mb?"🛳️":"🛡️";
   const stT=ok?"¡Cumplió su palabra!":S.c==="cr"?"Acelere":S.c==="cy"?"Va atrás del ritmo":"Va al día";
-  const tri=`<div class="pmTri"><div><b>${ph}<em>/${pr}</em></b><small>🎤 Present.</small></div>${Q&&Q.m?`<div><b>${Q.n}<em>/${Q.m}</em></b><small>👥 Equipo</small></div>`:`<div><b>${kf(g.e)}<em>/${kf(E)}</em></b><small>👥 Equipo</small></div>`}<div><b>${kf(vp)}</b><small>👤 Personal</small></div></div>`;
-  const top=`<div class="pmHa"><div class="pmRing" style="--p:${pc}"><div>${ico}</div></div><div class="t"><small>MI PLAN · ${mesU}</small><b>${esc(pmObjTx(x).replace(/^\S+\s/,""))}</b><div class="n">${fmt(g.t)} <em>/ ${kf(M)} · ${pc} %</em></div></div></div>
+  const tri=`<div class="pmTri"><div><b>${ph}<em>/${pr}</em></b><small>🎤 Present.</small></div>${Q&&Q.m?`<div><b>${Q.n}<em>/${Q.m}</em></b><small>👥 Equipo</small></div>`:`<div><b>${kf(g.e)}<em>/${kf(E)}</em></b><small>👥 Equipo</small></div>`}${(pp=>`<div${pp&&vp>=pp?' class="ok"':""}><b>${pp&&vp>=pp?"✓ ":""}${kf(vp)}${pp?`<em>/${kf(pp)}</em>`:""}</b><small>👤 Personal</small></div>`)(+x.p||0)}</div>`;
+  const top=`<div class="pmHa"><div class="pmRing" style="--p:${pc}"><div>${ico}</div></div><div class="t"><small>MI PLAN · ${mesU}</small><b>${esc(pmObjTx(x).replace(/^\S+\s/,""))}</b><div class="n">${fmt(g.t)} <em>/ ${kf(M)} · ${pc} %</em></div><div class="pmBr"><span><i style="width:${pc}%"></i>${ok?"":`<u style="left:${hoy}%"></u>`}</span><small>activaciones</small></div></div></div>
    <div class="pmSt"><i></i>${esc(stT)}${ok?"":" · "+compDias()+" días"}</div>${tri}`;
   const det=ab?`<div class="gr"><div><small>👥 Mi equipo</small><b>${fmt(g.e)} <em>/ ${fmt(E)}</em></b><span class="m"><i style="width:${E?Math.min(100,Math.round(g.e/E*100)):0}%"></i></span></div><div><small>👤 Personal</small><b>${fmt(vp)} <em>/ ${fmt(+x.p||0)}</em></b><span class="m"><i style="width:${x.p?Math.min(100,Math.round(vp/x.p*100)):0}%"></i></span></div>
      <div><small>🛡️ No fallar</small><b${vp>=(+x.m||0)&&x.m?' class="g"':""}>${fmt(vp)} <em>/ ${fmt(+x.m||0)}</em></b>${vp>=(+x.m||0)&&x.m?`<em class="g">✓ Cumplido</em>`:""}</div><div><small>🎤 Presentaciones</small><b>${ph} <em>/ ${pr}</em></b><em>Hoy: ${(()=>{try{return Math.min(1,(day&&day.presL||[]).length)}catch(e){return 0}})()} de 1</em></div></div>
@@ -14088,7 +14090,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261203121700";var busy=false,pend=null;
+(function(){var V="20261203122426";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
