@@ -42,5 +42,12 @@ await t("confirmar 1 (cupo 2)", assertSucceeds(conf("R1", 1)));
 await t("confirmar 2 (cupo 2)", assertSucceeds(conf("R2", 2)));
 await t("NO confirmar 3 (cupo lleno)", assertFails(conf("R3", 3)));
 await t("confirmar sin cupo (junta)", assertSucceeds(setDoc(doc(anon, "agendaEv/J1/rsvp/X1"), rs)));
+// apalancados (3 dic): solo admin escribe
+const adm = env.authenticatedContext("ADM", { email: "edwing.go@gmail.com", email_verified: true }).firestore();
+const ap = { act: "a1", cu: "OTRO", pat: "CRE", de: "OTRO", st: "p", t: 1 };
+await t("NO socio se asigna un cierre", assertFails(setDoc(doc(otro, "apal/a1_OTRO"), ap)));
+await t("admin asigna cierre", assertSucceeds(setDoc(doc(adm, "apal/a1_OTRO"), { ...ap, st: "ok", de: "ADM" })));
+await t("NO patrocinador lo cambia", assertFails(updateDoc(doc(cre, "apal/a1_OTRO"), { st: "no", tc: 2 })));
+await t("admin lo quita", assertSucceeds(updateDoc(doc(adm, "apal/a1_OTRO"), { st: "no", tc: 2 })));
 console.log(`Resultado: ${ok} bien · ${mal} mal`);
 await env.cleanup(); process.exit(mal ? 1 : 0);
