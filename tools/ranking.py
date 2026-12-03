@@ -43,8 +43,14 @@ UNIR0 = cfg.get('rankingUnir', {})
 for a in nuevas:
     for k, v in UNIR0.items():  # la cuenta unida se guarda ya con el nombre de quien la trabaja (el banner y los avisos dicen ese nombre)
         if same(k, a.get('patrocinador', '')): a['patrocinador'] = v
-    if not any(same(x['socio'], a['socio']) for x in d['activaciones']):
-        a.setdefault('fuente', 'gmail'); a.setdefault('id', slug(a['socio'])); d['activaciones'].append(a)
+    # 3 dic (Edwin): solo es repetida si el mismo nombre ya está en el MISMO mes. Si volvió a entrar otro mes
+    # (le cancelaron la cuenta y se reinscribió), sí cuenta: rv:1 para que no la marque como "ya era miembro".
+    prev = [x for x in d['activaciones'] if same(x['socio'], a['socio'])]
+    if not any(x.get('fecha', '')[:7] == a.get('fecha', '')[:7] for x in prev):
+        if prev: a['rv'] = 1; print('REINGRESO (cuenta como nuevo):', a['socio'])
+        a.setdefault('fuente', 'gmail'); a.setdefault('id', slug(a['socio']))
+        while any(x.get('id') == a['id'] for x in d['activaciones']): a['id'] += '-2'
+        d['activaciones'].append(a)
         if a['fecha'] > cfg.get('activacionesCorte', ''): cfg['activacionesCorte'] = a['fecha']
 
 # Volumen nuevo: marca ps:1 a quien ya estaba en la red de inCruises como miembro/socio (data/red.enc)
