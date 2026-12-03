@@ -12335,7 +12335,7 @@ function irResumen(E){try{if(irSimM())return;const st=irSt();if(!st.ini&&irModo(
   const pat={p};if(!st.ini)pat.ini=irIni();if(JSON.stringify(p0)!==JSON.stringify(Object.assign({},p0,p)))irSave(pat)}catch(e){}}
 function irPremiar(E){const st=irSt(),med=Object.assign({},st.med||{});let nueva=null;E.W.forEach(w=>{if(w.n2>=w.L.length&&!med[w.n]){med[w.n]=Date.now();nueva=nueva||w}});
   // 17 nov (Edwin): nadie se gradúa sin los 8 videos de Networker Pro. Si quedó graduado antes de que salieran los videos 7 y 8, se le quita hasta terminarlos.
-  if(!E.grad&&st.esp&&!irSimM()){if(fx19()){const N=npEstado();if(!N||N.fin)return}irSave({esp:null,grad:null});return}
+  if(!E.grad&&st.esp&&!irSimM()){const N=npEstado();if(!N||N.fin)return;irSave({esp:null,grad:null});return} // 2 dic: solo se quita si de verdad le faltan videos (ya no por datos que aún cargan)
   if(E.grad&&!st.esp){if(fx19()){const GC="irGradC:"+(store.uid||""),ya=st.gc||LS.get(GC);irSave({med,esp:Date.now(),grad:Date.now(),gc:st.gc||Date.now()});LS.set(GC,1);if(!ya)setTimeout(()=>irCelebrar(null),900);return}irSave({med,esp:Date.now(),grad:Date.now()});setTimeout(()=>irCelebrar(null),900);return}
   if(E.cons&&!st.cons&&!nueva){irSave({cons:Date.now()});setTimeout(()=>irCelebrar("c"),900);return}
   if(nueva){irSave({med});if(nueva.n===1){try{regDoc.ir=Object.assign({},regDoc.ir||{},{med})}catch(e){}}setTimeout(()=>{const E=nueva.n===1&&raYo();if(E&&E.gano)raCelebrar();else irCelebrar(nueva)},900)}}

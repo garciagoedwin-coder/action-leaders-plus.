@@ -637,12 +637,14 @@ async function main() {
     const tkDe = async uid => { if (uid in TK) return TK[uid]; const x = (await db.doc("push/" + uid).get()).data() || {}; hist[uid] = x.h || []; return TK[uid] = x.tk || null; };
     const a = async (uids, m) => { for (const u of [...new Set(uids)]) { const tk = await tkDe(u); if (tk) salida.push([u, tk, m]); } };
     const C = (await db.collection("constancia").where("np.t", ">", desde).get()).docs.filter(d => { const n = d.data().np || {}; return +n.n >= 8 && +n.t <= ahora; });
-    for (const d of C) { const nm = primer(d.data().nombre || "Un socio"); await a(adm.filter(u => u !== d.id), { title: "🎓 " + nm + " terminó el curso Networker Pro", body: "Vio los 8 videos. Toque para felicitarlo 👏", v: "fel_np_" + d.id }); }
+    // 2 dic (Edwin): cada aviso UNA sola vez por persona, para siempre (la app a veces quitaba y volvía a poner la graduación con hora nueva)
+    const YA_N = new Set(M.n || []), YA_G = new Set(M.g || []);
+    for (const d of C.filter(d => !YA_N.has(d.id))) { YA_N.add(d.id); const nm = primer(d.data().nombre || "Un socio"); await a(adm.filter(u => u !== d.id), { title: "🎓 " + nm + " terminó el curso Networker Pro", body: "Vio los 8 videos. Toque para felicitarlo 👏", v: "fel_np_" + d.id }); }
     const G = (await db.collection("users").where("ir.esp", ">", desde).get()).docs.filter(d => +((d.data().ir || {}).esp) <= ahora);
-    for (const d of G) { const r = d.data().registro || {}, nm = primer(r.nombre || "Un socio"), up = [r.patrocinadorUid, ...(Array.isArray(r.linea) ? r.linea : [])].filter(u => u && u !== d.id);
+    for (const d of G.filter(d => !YA_G.has(d.id))) { YA_G.add(d.id); const r = d.data().registro || {}, nm = primer(r.nombre || "Un socio"), up = [r.patrocinadorUid, ...(Array.isArray(r.linea) ? r.linea : [])].filter(u => u && u !== d.id);
       await a(up.concat(adm).filter(u => u !== d.id), { title: "🛡️ " + nm + " se graduó del Plan de Inicio Rápido", body: "Ganó todas sus insignias y ya es Espartano ⚔️ Toque para felicitarlo.", v: "fel_ir_" + d.id }); }
     console.log("Terminaron el curso:", C.length, "· graduados del plan:", G.length);
-    if (!DRY) await MR.set({ t: ahora }, { merge: true });
+    if (!DRY) await MR.set({ t: ahora, n: [...YA_N], g: [...YA_G] }, { merge: true });
   } else if (modo === "curso") {
     // 17 nov (Edwin): Networker Pro. Comentario nuevo → admins; like a un comentario → al autor; like al curso → admins.
     vista = "np";
