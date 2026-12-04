@@ -1543,6 +1543,7 @@ body.pmOn #v-inicio>#compStrip,body.pmOn #v-inicio>#clStrip,body.pmOn #v-inicio>
 .pmC .pmInc{background:rgba(232,185,49,.14);color:#F5C542;border-radius:12px;padding:10px;text-align:left}
 .pmC .pmEqL{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin-top:10px;padding:10px 11px;border:0;border-radius:12px;background:rgba(255,255,255,.07);color:#cfe3f0;font:600 12.5px inherit;text-align:left;cursor:pointer}.pmC .pmEqL b{color:#fff}.pmC .pmEqL i{font-style:normal;font-size:18px;color:#9cc9e2}
 .pmC .pmVm{display:block;width:100%;border:0;background:none;color:#9cc9e2;font:700 12px inherit;padding:8px 0 2px;cursor:pointer}
+.pmGuL{display:block;width:100%;margin-top:8px;background:none;border:0;color:var(--brand);font:700 13px Figtree,sans-serif;text-align:center;padding:4px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pmGuL.in{margin:2px 0 8px;text-align:left;padding:0}
 .pmC.no{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line);--cc:var(--brand);padding-bottom:13px}.pmC.no .t small{color:var(--brand)}.pmC.no .ic{background:color-mix(in srgb,var(--brand) 10%,transparent)}
 .pmC .pmGo{width:100%;margin-top:11px}
 .pmW .pmS{display:none}.pmW .pmS.on{display:block}
@@ -3114,11 +3115,19 @@ async function fotoDecode(file,max){max=max||1600;
 async function fotoReduce(file){const im=await fotoDecode(file,1600),W=im.width||im.naturalWidth,H=im.height||im.naturalHeight;if(!W||!H)throw new Error("img");
   const S=640,c=document.createElement("canvas");c.width=c.height=S;const m=Math.min(W,H);c.getContext("2d").drawImage(im,(W-m)/2,(H-m)/2,m,m,0,0,S,S);try{im.close&&im.close()}catch(e){}
   let d=c.toDataURL("image/jpeg",.85);if(d.length>700000)d=c.toDataURL("image/jpeg",.7);return d}
+// 3 dic: fotos en dos tamaños. fotos/{id}.img = miniatura (~10 KB) para los circulitos; la grande va en fotoG/{id} y solo se baja para flyers (fotoBig en imgLoad).
+const FOTO_MIN=192;function fotoMini(src,S){S=S||FOTO_MIN;return new Promise(ok=>{const im=new Image();im.onload=()=>{try{const c=document.createElement("canvas");c.width=c.height=S;const m=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);ok(c.toDataURL("image/jpeg",.8))}catch(e){ok(null)}};im.onerror=()=>ok(null);im.src=src})}
+async function fotoGuardar(id,big,extra){let d=Object.assign({},extra||{},{img:big,t:Date.now()});try{if(/^data:/.test(big||"")){const mi=await fotoMini(big);if(mi){await store.db.doc("fotoG/"+id).set({img:big,t:Date.now()});d.img=mi;d.g=1;FG.set(id,big)}}}catch(e){d.img=big;d.g=null}
+  if(!d.g)d.g=null;await store.db.doc("fotos/"+id).set(d,{merge:true});return d}
+const FG=new Map();let fgIdx=null,fgK="",fgA=null;
+function fgDe(src){const fs=(typeof fotosFs!=="undefined"&&fotosFs)||[];const k=fs.length+"|"+(window._nvT||0);if(k!==fgK||fs!==fgA||!fgIdx){fgK=k;fgA=fs;fgIdx=new Map();fs.forEach(f=>{if(f.g&&f.img)fgIdx.set(f.img,f.id)})}return fgIdx.get(src)}
+async function fotoBig(src){try{if(!src||!/^data:/.test(src))return src;const id=fgDe(src);if(!id)return src;if(FG.has(id))return FG.get(id)||src;
+  const d=await Promise.race([store.db.doc("fotoG/"+id).get(),new Promise(r=>setTimeout(()=>r(null),6000))]);const g=d&&d.exists&&d.data().img;FG.set(id,g||"");return g||src}catch(e){return src}}
 function pedirFoto(nombre,uid){if(!store.db){toast("Abre la app con tu cuenta para subir fotos");return}
   const mine=uid?uid===store.uid:nombre===profile.miNombre;if(!mine&&!isAdmin)return;
   const inp=document.createElement("input");inp.type="file";inp.accept="image/*";
   inp.onchange=async()=>{const f=inp.files&&inp.files[0];if(!f)return;try{toast("Subiendo foto…");const img=await fotoReduce(f);
-    const id=mine?store.uid:(uid||"n-"+slugN(nombre)),ya=(fotosFs||[]).some(x=>x.id===id&&x.nombre);await store.db.doc("fotos/"+id).set(Object.assign(ya&&uid?{alias:nombre}:{nombre},{img,t:Date.now(),google:false}),{merge:true});try{await cargarFotos(true)}catch(e){}try{renderMeBtn()}catch(e){}toast(mine?"¡Tu foto quedó lista!":"Foto guardada para "+nombre.split(" ")[0])}
+    const id=mine?store.uid:(uid||"n-"+slugN(nombre)),ya=(fotosFs||[]).some(x=>x.id===id&&x.nombre);await fotoGuardar(id,img,Object.assign(ya&&uid?{alias:nombre}:{nombre},{google:false}));try{await cargarFotos(true)}catch(e){}try{renderMeBtn()}catch(e){}toast(mine?"¡Tu foto quedó lista!":"Foto guardada para "+nombre.split(" ")[0])}
     catch(e){toast(e&&e.code==="invalid_argument"?"No tienes permiso para subir fotos. Pide acceso al administrador.":e&&e.message==="img"?"No se pudo leer esa foto. Pruebe con otra o tómele captura de pantalla.":"No se pudo subir la foto ("+errCod(e)+"). Revise su conexión e intente de nuevo.")}};
   inp.style.cssText="position:fixed;left:-9999px;opacity:0";document.body.appendChild(inp);setTimeout(()=>{try{inp.remove()}catch(e){}},120000);inp.click()}
 document.addEventListener("click",e=>{const a=e.target.closest("[data-foto]");if(a){e.preventDefault();e.stopPropagation();pedirFoto(a.dataset.foto,a.dataset.fu)}},true);
@@ -5614,7 +5623,7 @@ function pmAbrir(){const c=clCfg();if(!c||!clAbierto()){toast("El plan del mes t
    <div class="cf7Br"><i id="cfBr"></i></div>
    <div class="cf7St pmGoS"><span data-pmgo="3">👤 Personal<b id="cfSp">0</b></span><span data-pmgo="2">💰 Ahorro<b id="cfSa">0</b></span><span data-pmgo="2">👥 Equipo<b id="cfSf">0</b></span></div>
    <div class="cf7W" id="cfW" hidden></div></div>
-  <div class="pmSb">${STP.map((s,i)=>`<i data-b="${i+1}"></i>`).join("")}</div><div class="pmSn" id="pmSn"></div>
+  <div class="pmSb">${STP.map((s,i)=>`<i data-b="${i+1}"></i>`).join("")}</div><div class="pmSn" id="pmSn"></div><button type="button" class="pmGuL in" data-pmgu="1" id="pmGuL">📖 ¿Primera vez? Lea la guía paso a paso ›</button>
   ${peds.map(p=>cl3PedHTML(p,1)).join("")}
   <section class="pmS" data-s="1"><div class="cf7L">TOQUE LOS QUE VA A LOGRAR ESTE MES</div><div class="cf7C" id="pmOb"></div></section>
   <section class="pmS" data-s="2"><div id="pmR"></div>
@@ -5668,7 +5677,7 @@ function pmAbrir(){const c=clCfg();if(!c||!clAbierto()){toast("El plan del mes t
       R.querySelectorAll("[data-pme]").forEach(b=>b.onclick=()=>{const e=L.find(z=>z.k===b.dataset.pme);ruta=e.k;ee=e.ee;const cur=num($("#c2p").value);if(!cur||cur===pSug){$("#c2p").value=e.p;pSug=e.p}rPinta();chk()});
       $("#pmYaEq").onclick=()=>{conEq=true;ee=0;ruta="";rPinta();chk()}};
     const vaPaso=n=>{step=n;document.querySelectorAll(".pmW .pmS").forEach(s=>s.classList.toggle("on",+s.dataset.s===n));document.querySelectorAll(".pmSb i").forEach(i=>i.classList.toggle("on",+i.dataset.b<=n));
-      $("#pmSn").textContent="Paso "+n+" de 4 · "+STP[n-1];$("#pmBk").hidden=n===1;$("#pmNx").hidden=n===4;try{$("#sheetPanel").scrollTop=0}catch(e){}chk()};
+      $("#pmSn").textContent="Paso "+n+" de 4 · "+STP[n-1];try{$("#pmGuL").hidden=n!==1}catch(e){}$("#pmBk").hidden=n===1;$("#pmNx").hidden=n===4;try{$("#sheetPanel").scrollTop=0}catch(e){}chk()};
     $("#pmBk").onclick=()=>vaPaso(Math.max(1,step-1));
     $("#pmNx").onclick=()=>{const v=V();if(step===1&&!meta()){toast("Toque al menos un objetivo");return}if(step===2&&rg&&!conEq&&!ruta){toast("Elija una ruta (o toque «Ya tengo equipo»)");return}
       if(step===3){const pm=pmPersMin(ob);if(v.p<pm){toast("Su volumen personal debe ser al menos "+fmt(pm)+" pts");return}if(!v.m){toast("Escriba lo que no debe fallar");return}if(M0&&v.m<M0&&!isAdmin){toast("🔒 Lo que no debe fallar no puede bajar de "+fmt(M0)+" pts");$("#c2m").value=M0;chk();return}if(v.p<v.m){$("#c2p").value=v.m;chk()}}vaPaso(Math.min(4,step+1))};
@@ -5717,7 +5726,7 @@ function pmEqRes(){const L=(mios||[]).filter(x=>x.uid&&x.registro&&x.registro.no
   let n=0,lo=0,pl=0,atr=0,sin=0;const R=L.map(u=>{const x=C.get(u.uid),h=pmHecho(x),M=h?pmMetaX(x):0,g=h?pmLogrX(x):{t:0},S=h&&M?cp6Est(g.t,M,compDias(),1):null;if(h){n++;lo+=g.t;pl+=M;if(S&&S.c==="cr")atr++}else sin++;return{u,x,h,M,g,S,d:u.registro.patrocinadorUid===store.uid}});
   return{L:R,m:L.length,n,lo,pl,atr,sin}}
 function pmCardHTML(ab){const x0=clMio();const x=x0?Object.assign({},x0,{uid:store.uid,n:miNombreFull()||miNombreCorto()}):null;const mesU=esc(String(clMesN()).split(" ")[0].toUpperCase());
-  if(!pmHecho(x))return `<div class="pmC no"><div class="r1"><span class="ic">📅</span><span class="t"><small>${mesU} · QUEDAN ${clDias()} DÍAS</small><b>Planifique su mes</b><em>Meta, ruta y presentaciones en 3 minutos</em></span></div><button type="button" class="btn pmGo" data-pmab="1">📅 Planificar mi mes</button></div>`;
+  if(!pmHecho(x))return `<div class="pmC no"><div class="r1"><span class="ic">📅</span><span class="t"><small>${mesU} · QUEDAN ${clDias()} DÍAS</small><b>Planifique su mes</b><em>Meta, ruta y presentaciones en 3 minutos</em></span></div><button type="button" class="btn pmGo" data-pmab="1">📅 Planificar mi mes</button><button type="button" class="pmGuL" data-pmgu="1">📖 Leer la guía paso a paso antes ›</button></div>`;
   const M=pmMetaX(x),g=pmLogrX(x,1),S=cp6Est(g.t,M,compDias(),1),pc=M?Math.min(100,Math.round(g.t/M*100)):0,cc=S.c==="cr"?"#f87171":S.c==="cy"?"#fbbf24":"#4ade80",ok=g.t>=M&&M>0;
   const n=new Date(),i0=new Date(n.getFullYear(),n.getMonth(),1),f0=new Date(n.getFullYear(),n.getMonth()+1,1),hoy=Math.round((n-i0)/(f0-i0)*100),pr=+x.pr||30,ph=pmPresN(store.uid),ob=x.obj||{},vp=g.p,E=Math.max(0,cl3Tot(x)-(+x.p||0));
   const chip=(on,t)=>`<span${on?' class="ok"':""}>${on?"✓ ":""}${t}</span>`;
@@ -7041,7 +7050,7 @@ function evMsg(e){const F={"Honduras":"🇭🇳","Miami":"🇺🇸","España":"�
   if(tr)L.push("✨ Aprenda, lidere y lleve su negocio a otro nivel junto a una comunidad de líderes.","","⚠️ _Este enlace es solo para socios del equipo. Por favor no lo comparta con prospectos._");
   if(e.tipo==="Presentación")L.push("✨ Descubra cómo construir libertad financiera mientras vive experiencias que transforman su vida.");
   while(L.length&&L[L.length-1]==="")L.pop();return L.join("\n")}
-const imgLoad=(src,cors)=>new Promise(ok=>{const i=new Image();if(cors)i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+const imgLoad=async(src,cors)=>{try{src=await fotoBig(src)}catch(e){}return new Promise(ok=>{const i=new Image();if(cors)i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src})};
 const RANGO_CORTO={"Senior Marketing Director":"Senior M Director","Regional Director":"Regional Director","National Director":"National Director","Marketing Director":"Marketing Director","Team Leader":"Team Leader","Calificado al sistema":"Action Leader"};
 function tituloFlyer(n){const t=(T.config&&T.config.titulos)||{};for(const k in t)if(t[k]&&sameN(k,n))return t[k];const r=rangoDe(n);return RANGO_CORTO[r]||r||""}
 async function flyerCanvas(e){const W=1080,H=1350,cv=document.createElement("canvas");cv.width=W;cv.height=H;const g=cv.getContext("2d");
@@ -8323,7 +8332,9 @@ function avDest(x){const v=x.v||"",t=x.ti||"";if(v&&!/^(inicio|equipo)$/.test(v)
 function avFila(x,v){return `<button type="button" class="avIt avRow${(x.t||0)>v?" nuevo":""}" data-avd="${avDest(x)}"><span class="avIc">${(x.t||0)>v?"🔵":"🔔"}</span><div class="grow" style="min-width:0;text-align:left"><b>${esc(x.ti||"")}</b><small>${esc(x.b||"")}</small><small class="muted">${avHace(x.t||0)}</small></div><span class="avGo">›</span></button>`}
 function avScroll(id,n){n=n||0;setTimeout(()=>{const r=$(id);if(r&&!r.hidden){r.scrollIntoView({behavior:"smooth",block:"center"});r.classList.add("avFlash");setTimeout(()=>r.classList.remove("avFlash"),1600)}else if(n<12)avScroll(id,n+1)},350)}
 function avEq(t){eqTab=t;try{setSeg("eqSeg",eqTab)}catch(e){}go("equipo");try{renderEquipo()}catch(e){}}
-function avIr(k){if(String(k).startsWith("h4:")){try{h4Abrir(String(k).slice(3))}catch(e){}return}try{
+const PMG_URL="media/guias/planificar-mi-mes.pdf";function pmGuia(){try{pdfVer(PMG_URL,"Guía · Planifique su mes","Guia-Planificar-mi-mes.pdf")}catch(e){location.href=PMG_URL}}
+document.addEventListener("click",e=>{const a=e.target.closest("[data-pmgu]");if(a){e.preventDefault();e.stopPropagation();pmGuia()}},true);
+function avIr(k){if(k==="pmg"){pmGuia();return}if(String(k).startsWith("h4:")){try{h4Abrir(String(k).slice(3))}catch(e){}return}try{
   if(k==="camp"){catF="camp";try{LS.set("catF","camp")}catch(e){}go("crm");setTimeout(()=>{try{renderCRM()}catch(e){}},300);return}
   if(k==="apal"){eqTab="mios";LS.set("snvOpen",1);go("equipo");(async()=>{await apalCargar(true);try{renderEquipo()}catch(e){}const x=(APL||[]).find(z=>z.pat===store.uid&&z.st==="p");if(x)apConf(x);else setTimeout(()=>{const e=$("#snvCard");if(e)e.scrollIntoView({block:"start",behavior:"smooth"})},400)})();return}
   if(/^fel_(np|ir)_/.test(k)){const[,t,...u]=k.split("_");felAbrir(t,u.join("_"));return}
@@ -13868,8 +13879,8 @@ async function autoFoto(){try{if(autoFotoHecho||!fbUser||!store.db||!mineReady)r
   if(m&&!profile.miNombre){profile.miNombre=m.nombre;store.set("perfil",profile);try{renderMe()}catch(e){}}
   if(!fbUser.photoURL)return;const d=await store.db.doc("fotos/"+store.uid).get();const cur=d.exists?d.data():null;
   if(cur&&cur.img&&!(cur.google&&/^https?:/.test(cur.img||"")))return;
-  const url=fbUser.photoURL.replace(/=s\d+-c$/,"=s400-c"),data=await urlADataUrl(url);
-  await store.db.doc("fotos/"+store.uid).set({nombre:m?m.nombre:R.nombre,alias:R.nombre,img:data||url,t:Date.now(),google:true},{merge:true})}catch(e){}}
+  const url=fbUser.photoURL.replace(/=s\d+-c$/,"=s400-c"),data=await urlADataUrl(url,400);
+  await fotoGuardar(store.uid,data||url,{nombre:m?m.nombre:R.nombre,alias:R.nombre,google:true})}catch(e){}}
 function subscribeTeam(db){
   const docs=s=>s.docs.map(d=>Object.assign({id:d.id},d.data()));
   if(!store.db)return;
@@ -14090,7 +14101,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261203122426";var busy=false,pend=null;
+(function(){var V="20261203190611";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}

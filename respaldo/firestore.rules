@@ -66,6 +66,8 @@ service cloud.firestore {
         && (isAdmin() || get(/databases/$(database)/documents/users/$(uid)).data.registro.patrocinadorUid == request.auth.uid);
     }
     match /fotos/{id} { allow read: if signedIn(); allow write: if isAdmin() || (signedIn() && id == request.auth.uid); }
+    // 3 dic: foto grande (fotos/{id}.img queda como miniatura); solo se lee para hacer flyers
+    match /fotoG/{id} { allow read: if signedIn(); allow write: if isAdmin() || (signedIn() && id == request.auth.uid); }
     match /perfiles/{code} {
       allow read: if true;
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid;

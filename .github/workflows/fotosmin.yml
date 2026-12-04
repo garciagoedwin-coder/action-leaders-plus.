@@ -1,0 +1,13 @@
+name: Fotos en dos tamaños (una vez)
+on:
+  workflow_dispatch:
+    inputs: { dry: { required: false, default: '1' } }
+jobs:
+  f:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: cd tools/push && npm ci --no-audit --no-fund >/dev/null && npm i --no-save --no-audit --no-fund jimp@0.22.12 >/dev/null && node fotosmin.mjs
+        env: { FIREBASE_SA: "${{ secrets.FIREBASE_SA }}", DRY: "${{ inputs.dry == '1' && '1' || '' }}" }

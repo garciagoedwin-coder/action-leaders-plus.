@@ -1,7 +1,7 @@
 // Pruebas de las reglas de juntas/eventos (15 nov): autorización y cupo. Corre en el emulador (GitHub Actions).
 import fs from "fs";
 import { initializeTestEnvironment, assertSucceeds, assertFails } from "@firebase/rules-unit-testing";
-import { doc, setDoc, updateDoc, writeBatch, collection } from "firebase/firestore";
+import { doc, setDoc, getDoc, updateDoc, writeBatch, collection } from "firebase/firestore";
 const env = await initializeTestEnvironment({ projectId: "demo-reglas", firestore: { rules: fs.readFileSync("../../../respaldo/firestore.rules", "utf8"), host: "127.0.0.1", port: 8080 } });
 let ok = 0, mal = 0;
 const t = async (nombre, p) => { try { await p; ok++; console.log("✓", nombre); } catch (e) { mal++; console.log("✗", nombre, "→", e.message.slice(0, 160)); } };
@@ -49,5 +49,11 @@ await t("NO socio se asigna un cierre", assertFails(setDoc(doc(otro, "apal/a1_OT
 await t("admin asigna cierre", assertSucceeds(setDoc(doc(adm, "apal/a1_OTRO"), { ...ap, st: "ok", de: "ADM" })));
 await t("NO patrocinador lo cambia", assertFails(updateDoc(doc(cre, "apal/a1_OTRO"), { st: "no", tc: 2 })));
 await t("admin lo quita", assertSucceeds(updateDoc(doc(adm, "apal/a1_OTRO"), { st: "no", tc: 2 })));
+// fotos en dos tamaños (3 dic)
+await t("socio guarda su foto grande", assertSucceeds(setDoc(doc(otro, "fotoG/OTRO"), { img: "data:x", t: 1 })));
+await t("NO socio pisa la foto grande de otro", assertFails(setDoc(doc(otro, "fotoG/CRE"), { img: "data:x", t: 1 })));
+await t("admin guarda foto grande de otro", assertSucceeds(setDoc(doc(adm, "fotoG/n-alguien"), { img: "data:x", t: 1 })));
+await t("socio lee foto grande", assertSucceeds(getDoc(doc(cre, "fotoG/OTRO"))));
+await t("NO anónimo lee foto grande", assertFails(getDoc(doc(anon, "fotoG/OTRO"))));
 console.log(`Resultado: ${ok} bien · ${mal} mal`);
 await env.cleanup(); process.exit(mal ? 1 : 0);

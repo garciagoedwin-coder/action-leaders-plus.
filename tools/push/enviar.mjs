@@ -420,6 +420,7 @@ export function avDestino(modo, m) {
   if (modo === "msg" && /Espartano|Inicio Rápido/i.test(t)) return "ir";
   if (modo === "msg" && /Compromiso de líderes/i.test(t)) return "cl";
   if (modo === "msg" && /Networker Pro/i.test(t)) return "np";
+  if (modo === "msg" && /planificar su mes|planifique su mes/i.test(t)) return "pmg";
   if (modo === "msg" && /Materiales|Guía gratis/i.test(t)) return "mat";
   return "inicio";
 }
