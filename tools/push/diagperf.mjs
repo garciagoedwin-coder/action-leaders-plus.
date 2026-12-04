@@ -7,6 +7,20 @@ import crypto from "crypto";
 // Análisis para el Training: todo sale CIFRADO con la llave pública PK (solo quien tiene la privada lo lee). El log público no muestra datos.
 // Hábitos (20 nov): quién usa Mis hábitos. Salida CIFRADA (pk). Textos propios NO salen (privados): solo los sugeridos.
 
+// Pierna (4 dic): cierres del mes cuyo patrocinador no se encuentra en fotos (no suman a la línea de arriba). Solo índices y banderas.
+if (process.env.CODE === "pierna") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  const T = JSON.parse(fs.readFileSync("../../data/team.json", "utf8")), d0 = Date.parse((T.config.cierreLz || {}).desde || "2026-12-01T00:00:00Z");
+  const N = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter(w => w.length > 1);
+  const same = (a, b) => { const A = N(a), B = N(b); if (A.length < 2 || B.length < 2) return A.join(" ") === B.join(" "); const [s, l] = A.length <= B.length ? [A, B] : [B, A]; return s.every(w => l.includes(w)) };
+  const F = (await db.collection("fotos").get()).docs.map(x => ({ id: x.id, ...x.data() })), al = T.config.alias || {};
+  const acts = (T.activaciones || []).filter(a => Date.parse(a.fecha) >= d0 && !a.ps && !a.sc);
+  const R = (await db.collection("red").get()).docs.map(x => x.data());
+  acts.forEach((a, i) => { const sp = a.patrocinador, ks = [a.pek, a.pwk].filter(Boolean);
+    const fn = F.filter(z => [z.invNombre, z.nombre, z.rk].some(n => n && (same(n, sp) || (al[n] && same(al[n], sp)) || (al[sp] && same(n, al[sp])))));
+    const fk = F.filter(z => z.pk && ks.includes(z.pk));
+    const rd = R.filter(r => same(r.n, sp));
+    console.log("cierre", i, "· cu", a.cu ? 1 : 0, "· huella pat", ks.length, "· fotos por nombre", fn.length, "· con linea", fn.filter(z => (z.linea || []).length).length, "· fotos por huella", fk.length, "· en red", rd.length, "· red au", rd.map(r => (r.au || []).length).join("/")) });
+  process.exit(0) }
 // Peso (3 dic): cuánto pesan los datos que baja la app. Solo tamaños y conteos, sin nombres.
 if (process.env.CODE === "sala") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore(), now = Date.now(), H = t => t ? Math.round((now - t) / 3600000 * 10) / 10 + " h" : "-";
   const sp = (await db.collection("salaPend").orderBy("t", "desc").limit(8).get()).docs.map(d => d.data());
