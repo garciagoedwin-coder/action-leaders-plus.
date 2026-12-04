@@ -1310,6 +1310,16 @@ body.acc3 #tasks .counter{background:var(--surface-2);border-radius:12px;gap:2px
 #goIR.ac5ir{background:var(--surface)!important;color:var(--ink)!important;border:0!important;box-shadow:0 0 0 1px var(--line)!important;padding:12px 14px!important}
 #goIR.ac5ir .ahR{width:46px;height:46px;background:conic-gradient(var(--brand) calc(var(--p)*1%),var(--line) 0)}#goIR.ac5ir .ahR:before{inset:5px;background:var(--surface)}#goIR.ac5ir .ahR b{font-size:13px;color:var(--brand)}
 #goIR.ac5ir small{color:var(--muted)!important;opacity:1}#goIR.ac5ir b{color:var(--ink)}#goIR.ac5ir em{color:var(--muted)}
+.spAv{position:relative;flex:none;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2AC1F1,#0A7DAD) center/cover;display:grid;place-items:center;color:#fff;font-weight:800;font-size:13px}.spAv img{position:absolute;right:-5px;bottom:-5px;width:18px;height:18px;object-fit:contain}
+.atQ{display:block;font-style:normal;font-size:11.5px;opacity:.85}.atPa{width:46px;height:46px}
+.spF{background:radial-gradient(120% 120% at 20% 0%,#143b5c,#0b1424);border-radius:22px;color:#fff;padding:20px 18px 18px;text-align:center}
+.spFk{display:block;font-size:11px;letter-spacing:.14em;color:#7fd3f5;font-weight:800}.spF .spFa{width:96px;height:96px;margin:14px auto 12px;font-size:30px}.spF .spFa img{width:34px;height:34px;right:-2px;bottom:-2px}
+.spF h3{font-size:21px;line-height:1.15;margin:0;color:#fff}.spF p{font-size:13.5px;color:#b9c7d6;margin:5px 0 0}
+.spFb{height:6px;border-radius:9px;background:rgba(255,255,255,.14);margin:18px 0 6px;position:relative}.spFb i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:9px;background:linear-gradient(90deg,#2AC1F1,#0A7DAD)}.spFb u{position:absolute;top:-4px;width:2px;height:14px;background:rgba(255,255,255,.6)}
+.spFt{display:flex;justify-content:space-between;font-family:"Barlow Condensed",var(--font-num,sans-serif);font-size:15px;color:#b9c7d6}
+.spFc{display:flex;align-items:center;justify-content:center;gap:26px;margin-top:12px}.spFs{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:none;color:#fff;font:inherit;font-size:13px;font-weight:700}.spFs[disabled]{opacity:.28}
+.spFp{width:68px;height:68px;border-radius:50%;border:0;background:#fff;color:#0b1424;font-size:24px;font-weight:800}
+.spFx{background:var(--surface-2);border-radius:14px;padding:12px 14px;margin:12px 0 6px;font-size:13.5px;text-align:center}
 .atC{border-radius:20px;background:radial-gradient(120% 90% at 0% 0%,#0f4d3a 0,#0b1424 62%);color:#fff;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 28px -16px rgba(10,30,60,.55)}
 .atH{display:flex;justify-content:space-between;align-items:center}.atH b{font-size:17px}.atH em{font-style:normal;font-size:12px;opacity:.75}
 .atP{display:flex;gap:12px;align-items:center;text-align:left;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px;color:#fff;font:inherit}
@@ -5223,7 +5233,9 @@ function lzgCfg(){const G=liderRes&&liderRes.grupo;return G&&(G.link||G.si)&&G.m
 // El link vive en sisPriv/grupo (solo miembros del sistema y admins lo pueden leer). team/liderazgo.grupo solo dice que hay link este mes.
 let lzgLk=null;
 async function lzgLink(){const G=lzgCfg();if(!G)return"";if(G.link)return G.link;if(lzgLk&&lzgLk.m===G.m)return lzgLk.link;
-  try{const d=await store.db.doc("sisPriv/grupo").get();const z=d.exists?d.data():null;if(z&&z.link&&z.m===G.m){lzgLk=z;return z.link}}catch(e){}return""}
+  // 4 dic (caso Nelson): si no lo deja leer, el permiso de miembro pudo llegar después de abrir la app → pide la credencial nueva y lo intenta otra vez.
+  for(let k=0;k<2;k++){try{const d=await store.db.doc("sisPriv/grupo").get();const z=d.exists?d.data():null;if(z&&z.link&&z.m===G.m){lzgLk=z;return z.link}}catch(e){}
+    if(k===0){try{await apClaims(true)}catch(e){}await new Promise(r=>setTimeout(r,800))}}return""}
 function lzgLinkYa(){const G=lzgCfg();return G?(G.link||(lzgLk&&lzgLk.m===G.m?lzgLk.link:"")):""}
 function lzgYa(){const z=regDoc&&regDoc.lzG;return !!(z&&z.m===mesMeta())}
 // 1 dic (Edwin): el grupo del sistema ya NO pide el compromiso del mes (se trabaja a nivel de conciencia). Antes: miComp() sin no.
@@ -12063,17 +12075,32 @@ const SP_TODOS=true;
 // 1 dic (Edwin): AUDIOS EN ORDEN por socio (config.audioDia.l [{ep,t}], Edwin manda el enlace un día antes). profile.au {i,d,m5,f}:
 // con 5 min de escucha (m5) el punto cuenta y al día siguiente le toca el audio que sigue; la fila se queda abajo invitando a terminarlo
 // y al 95 % (f) sube arriba como chip. Sin audio nuevo en la lista → el punto se marca con un toque, como antes.
-function spLista(){const a=(T.config||{}).audioDia;if(!a)return[];const l=Array.isArray(a.l)&&a.l.length?a.l:(a.ep?[{ep:a.ep,t:a.t}]:[]);return l.filter(x=>x&&x.ep)}
-function spIdx(){const s=profile&&profile.au;if(!s||s.i==null)return 0;if(s.d===TODAY)return s.i;return s.m5?s.i+1:s.i}
-function spCfg(){const i=spIdx(),x=spLista()[i];if(!x)return null;const a=(T.config||{}).audioDia||{};return{ep:x.ep,t:x.t||"",n:i+1,min:a.min}}
-function spHoy(){const s=profile&&profile.au;return s&&s.d===TODAY&&s.i===spIdx()?s:null}
+// 4 dic (Edwin): la lista puede tener audios de Spotify (ep) y audios subidos a la app (src, media/audio/*.mp3). Cada uno tiene clave k
+// (k || ep || src), autor n, rango rg (pin media/cert/s/{rg}.webp) o rgT (título sin pin), foto f (o fn = nombre para fotoDe).
+// El avance ahora se guarda POR AUDIO: profile.au.oy = claves escuchadas; au.k = audio de hoy. Así se pueden quitar o mover audios
+// sin que nadie se salte uno. Migración: los que tenían au.i (índice viejo) se traducen con config.audioDia.prev (orden anterior).
+function spK(x){return x?(x.k||x.ep||x.src||""):""}
+function spLista(){const a=(T.config||{}).audioDia;if(!a)return[];const l=Array.isArray(a.l)&&a.l.length?a.l:(a.ep?[{ep:a.ep,t:a.t}]:[]);return l.filter(x=>x&&(x.ep||x.src))}
+function spPrev(){const a=(T.config||{}).audioDia||{};return Array.isArray(a.prev)?a.prev:spLista().map(spK)}
+function spOy(){const s=(profile&&profile.au)||{};if(Array.isArray(s.oy))return s.oy;if(s.i==null)return[];const P=spPrev(),o=P.slice(0,s.i);if(s.m5&&P[s.i])o.push(P[s.i]);return o}
+function spHoyK(){const s=profile&&profile.au;if(!s||s.d!==TODAY)return null;if(s.k)return s.k;if(s.i!=null)return spPrev()[s.i]||null;return null}
+function spIdx(){const L=spLista(),hk=spHoyK();if(hk){const j=L.findIndex(x=>spK(x)===hk);if(j>=0)return j}const oy=spOy(),j=L.findIndex(x=>!oy.includes(spK(x)));return j<0?L.length:j}
+function spCfg(){const i=spIdx(),x=spLista()[i];if(!x)return null;const a=(T.config||{}).audioDia||{};return Object.assign({},x,{k:spK(x),t:x.t||"",n:i+1,min:a.min,tot:spLista().length})}
+function spHoy(){const s=profile&&profile.au,x=spLista()[spIdx()];return s&&x&&s.d===TODAY&&spHoyK()===spK(x)?s:null}
 function spM5(){const s=spHoy();return !!(s&&s.m5)}
 function spFin(){const s=spHoy();return !!(s&&s.f)}
-function spMarca(k){try{const i=spIdx();profile.au=profile.au||{};const s=profile.au;if(s.d!==TODAY||s.i!==i){s.i=i;s.d=TODAY;s.m5=false;s.f=false}if(s[k])return false;s[k]=true;if(k==="f")s.m5=true;store.set("perfil",profile);return true}catch(e){return false}}
+function spMarca(k){try{const i=spIdx(),x=spLista()[i];if(!x)return false;const key=spK(x);profile.au=profile.au||{};const s=profile.au;if(!Array.isArray(s.oy))s.oy=spOy().slice();
+  if(s.d!==TODAY||spHoyK()!==key){s.k=key;s.i=i;s.d=TODAY;s.m5=false;s.f=false}s.k=key;if(s[k])return false;s[k]=true;if(k==="f")s.m5=true;if(s.m5&&!s.oy.includes(key))s.oy.push(key);store.set("perfil",profile);return true}catch(e){return false}}
+const SP_RG={tl:"Team Leader",md:"Marketing Director",smd:"Senior Marketing Director",rd:"Regional Director",nd:"National Director",id:"International Director",ed:"Executive Director",bod:"Board of Director"};
+function spRgTx(x){return x?(x.rgT||SP_RG[x.rg]||""):""}
+function spQuien(x){return x&&x.n?esc(x.n)+(spRgTx(x)?" · "+esc(spRgTx(x)):""):""}
+function spFoto(x){try{if(x.f)return x.f;if(x.fn){const u=fotoDe(x.fn);if(u)return u}}catch(e){}return ""}
+function spAv(x,cls){const f=spFoto(x),ini=String((x&&x.n)||"🎧").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+  return `<span class="spAv ${cls||""}"${f?` style="background-image:url('${esc(f)}')"`:""}>${f?"":esc(ini)}${x&&x.rg?`<img src="media/cert/s/${esc(x.rg)}.webp" alt="">`:""}</span>`}
 function spOn(){try{return (SP_TODOS||!!isAdmin)&&!!spCfg()&&!npPend()&&!npSala9Pend()}catch(e){return false}}
 function spPct(){const a=(T.config||{}).audioDia||{},n=+a.pct;return n>0&&n<=100?n/100:0}
 function spMin(){const a=spCfg();const n=a&&+a.min;return (n>0?n:5)*60000}
-function spProg(){const a=spCfg();if(!a)return null;const v=LS.get("spP:"+a.ep);if(!v)return null;return{m:v.m||0,dur:v.dur||0,l:v.d===TODAY?(v.l||0):0}}
+function spProg(){const a=spCfg();if(!a)return null;const v=LS.get("spP:"+a.k);if(!v)return null;return{m:v.m||0,dur:v.dur||0,l:v.d===TODAY?(v.l||0):0}}
 function spRutHTML(done){const a=spCfg();if(spFin())return `<br><span class="chip c-good" style="display:inline-flex;margin-top:6px">🎧 Audio ${a?a.n:""} terminado ✓</span>`;
   const p=spProg();
   if(done&&!spM5())return "";
@@ -12082,14 +12109,14 @@ function spRutHTML(done){const a=spCfg();if(spFin())return `<br><span class="chi
   const PC=spPct();if(PC){const pc=p&&p.dur?Math.min(99,Math.round(p.m*100/(p.dur*PC))):0;return `<br><button type="button" class="npRut" data-spe="1">🎧 ${pc?`Siga escuchando su audio de hoy · <b>va en ${pc} %</b>`:`<b>Escuche su audio de hoy</b> · completo (${Math.round(PC*100)} %)`} ▶</button>`}
   const mn=spMin(),pc=p&&p.l?Math.min(99,Math.round(p.l*100/mn)):0;
   return `<br><button type="button" class="npRut" data-spe="1">🎧 ${pc?`Siga escuchando su audio de hoy · <b>va en ${pc} %</b>`:`<b>Escuche su audio de hoy</b> · cuenta a los ${Math.round(mn/60000)} min`} ▶</button>`}
-function spOido(i){const k=spIdx();return i<k||(i===k&&spM5())}
+function spOido(i){const x=spLista()[i];if(!x)return false;return spOy().includes(spK(x))||(i===spIdx()&&spM5())}
 function atHTML(){const L=spLista();if(!L.length)return "";const k=spIdx(),on=spOn(),hoy=L[k];
   const st=i=>spOido(i)?"ok":i===k&&on?"hoy":"lk";
-  const fila=(x,i)=>{const s=st(i);return `<button type="button" class="atR ${s}" data-atv="${i}"${s==="lk"?" disabled":""}><span class="atN">${s==="ok"?"✓":i+1}</span><span class="atG"><b>${esc(x.t||("Audio "+(i+1)))}</b><small>${s==="ok"?"Escuchado · toque para repetirlo":s==="hoy"?"Su audio de hoy · cuenta para su rutina":i===k?"Se abre al terminar su video de Networker Pro":"🔒 Se abre cuando le toque en su rutina"}</small></span><em>${s==="lk"?"🔒":"▶"}</em></button>`};
-  const top=hoy&&on&&!spFin()?`<button type="button" class="atP" data-atv="${k}"><span class="atPi">▶</span><span><small>AUDIO DE HOY · ${k+1}</small><b>${esc(hoy.t||"Audio "+(k+1))}</b><em>${spM5()?"✅ Ya cuenta · termínelo":spPct()?"Escúchelo completo para su rutina":"Cuenta a los "+Math.round(spMin()/60000)+" min para su rutina"}</em></span></button>`:`<p class="atOk">${spFin()?"🎉 Ya terminó su audio de hoy. Mañana se abre el siguiente.":"Su próximo audio se abre en su rutina."}</p>`;
+  const fila=(x,i)=>{const s=st(i);return `<button type="button" class="atR ${s}" data-atv="${i}"${s==="lk"?" disabled":""}><span class="atN">${s==="ok"?"✓":i+1}</span>${spAv(x)}<span class="atG"><b>${esc(x.t||("Audio "+(i+1)))}</b>${x.n?`<small class="atQ">${spQuien(x)}${x.src?" · "+Math.round((+x.dur||0)/60)+" min":""}</small>`:""}<small>${s==="ok"?"Escuchado · toque para repetirlo":s==="hoy"?"Su audio de hoy · cuenta para su rutina":i===k?"Se abre al terminar su video de Networker Pro":"🔒 Se abre cuando le toque en su rutina"}</small></span><em>${s==="lk"?"🔒":"▶"}</em></button>`};
+  const top=hoy&&on&&!spFin()?`<button type="button" class="atP" data-atv="${k}">${spAv(hoy,"atPa")}<span><small>AUDIO DE HOY · ${k+1}</small><b>${esc(hoy.t||"Audio "+(k+1))}</b>${hoy.n?`<i class="atQ">${spQuien(hoy)}</i>`:""}<em>${spM5()?"✅ Ya cuenta · termínelo":spPct()?"Escúchelo completo para su rutina":"Cuenta a los "+Math.round(spMin()/60000)+" min para su rutina"}</em></span></button>`:`<p class="atOk">${spFin()?"🎉 Ya terminó su audio de hoy. Mañana se abre el siguiente.":"Su próximo audio se abre en su rutina."}</p>`;
   return `<div class="atC"><div class="atH"><b>🎧 Audioteca</b><em>${L.filter((x,i)=>spOido(i)).length} de ${L.length} escuchados</em></div>${top}<div class="atL">${L.map(fila).join("")}</div></div>`}
 function atBind(b){b.querySelectorAll("[data-atv]").forEach(e=>e.onclick=()=>{const i=+e.dataset.atv;if(i===spIdx()&&spOn())spAbrir();else if(spOido(i))spRep(i)})}
-function spRep(i){const x=spLista()[i];if(!x)return;const K="spR:"+x.ep,p0=+(LS.get(K)||0);
+function spRep(i){const x=spLista()[i];if(!x)return;if(x.src){spRepF(x,i);return}const K="spR:"+x.ep,p0=+(LS.get(K)||0);
   openSheet(`<h3 style="margin:0 0 4px">🎧 Audio ${i+1}${x.t?" · "+esc(x.t):""}</h3><p class="small muted" style="margin:0 0 12px">Repaso libre: puede adelantar o regresar. No cuenta para la rutina (ya lo escuchó).</p>
   <div id="spEmb" style="border-radius:14px;overflow:hidden;min-height:152px;background:var(--surface-2)"></div><p id="spTx" class="small muted" style="margin:8px 0 12px">Cargando el reproductor…</p><button class="btn" id="spCerrar" style="width:100%">Cerrar</button>`);
   $("#spCerrar").onclick=()=>closeSheet();
@@ -12098,10 +12125,53 @@ function spRep(i){const x=spLista()[i];if(!x)return;const K="spR:"+x.ep,p0=+(LS.
       let rs=p0<=5000;
       c.addListener("playback_update",ev=>{const d=ev&&ev.data;if(!d||d.position==null)return;if(!rs&&!d.isPaused&&!d.isBuffering){rs=true;if(d.position<p0-3000){try{c.seek(Math.floor(p0/1000))}catch(e){}return}}if(rs)LS.set(K,d.position)})})}).catch(()=>{const t=$("#spTx");if(t)t.innerHTML=`No cargó el reproductor. <a href="https://open.spotify.com/episode/${x.ep}" target="_blank" rel="noopener">Abrirlo en Spotify</a>`});
   const ob=new MutationObserver(()=>{if(!document.getElementById("spEmb")){try{window._spCtl&&window._spCtl.pause()}catch(e){}ob.disconnect()}});ob.observe(document.body,{childList:true,subtree:true})}
+// 4 dic (Edwin): AUDIOS SUBIDOS A LA APP (src). Mismo reglamento que Spotify: no se adelanta, sigue donde se quedó, cuenta al pct (90 %).
+function spMS(x){try{if(!("mediaSession" in navigator))return;const f=spFoto(x);navigator.mediaSession.metadata=new MediaMetadata({title:x.t||"Audio",artist:x.n||"Action Leaders",album:"Audioteca · Action Leaders",artwork:f?[{src:new URL(f,location.href).href,sizes:"320x320"}]:[]});
+  ["seekforward","nexttrack","previoustrack","seekto"].forEach(k=>{try{navigator.mediaSession.setActionHandler(k,null)}catch(e){}})}catch(e){}}
+function spMm(ms){const t=Math.max(0,Math.floor((ms||0)/1000));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}
+function spPlayerHTML(x,kick){return `<div class="spF"><small class="spFk">${kick}</small>${spAv(x,"spFa")}<h3>${esc(x.t||"Audio").split(" · ").join("<br>")}</h3>${x.n?`<p>${spQuien(x)}</p>`:""}
+  <div class="spFb"><i id="spFi"></i>${kick.indexOf("REPASO")<0&&spPct()?`<u style="left:${Math.round(spPct()*100)}%"></u>`:""}</div><div class="spFt"><span id="spT0">0:00</span><span id="spT1">${spMm((+x.dur||0)*1000)}</span></div>
+  <div class="spFc"><button type="button" class="spFs" id="spBk" aria-label="Regresar 15 segundos">↺ 15</button><button type="button" class="spFp" id="spPl" aria-label="Reproducir">▶</button><button type="button" class="spFs" id="spFw" aria-label="Adelantar 15 segundos" ${kick.indexOf("REPASO")<0?"disabled":""}>15 ↻</button></div></div>`}
+function spAbrirF(a){const p0=spProg()||{m:0,dur:0,l:0},MN=spMin(),PC=spPct(),x=spLista()[a.n-1]||a;
+  openSheet(`${spPlayerHTML(x,"🎧 SU AUDIO DE HOY · "+a.n+" DE "+a.tot)}
+  <div id="spOk" hidden style="margin:12px 0 4px;padding:14px;border-radius:14px;background:color-mix(in srgb,#16A34A 10%,var(--surface));box-shadow:0 0 0 1px color-mix(in srgb,#16A34A 35%,transparent)"><b style="display:block;font-size:17px;color:#15803D">✅ ¡Acción completada!</b><span class="small" style="display:block;margin:4px 0 10px;color:var(--ink)">Su Auto desarrollo de hoy ya cuenta. Le recomendamos terminarlo: mañana le toca el audio que sigue.</span><div style="display:flex;gap:8px"><button class="btn" id="spSeg" style="flex:1;background:#16A34A">🎧 Seguir escuchando</button><button class="btn ghost" id="spVol" style="flex:1">Volver a mi rutina</button></div></div>
+  <p id="spTx" class="spFx">Toque ▶ para empezar</p><p class="small muted" style="text-align:center;margin:0 0 12px">${PC?"Cuenta al "+Math.round(PC*100)+" %":"Cuenta a los "+Math.round(MN/60000)+" min"} · no se puede adelantar</p>
+  <button class="btn" id="spCerrar" style="width:100%">Cerrar</button>`);
+  $("#spCerrar").onclick=()=>closeSheet();$("#spVol").onclick=()=>closeSheet();$("#spSeg").onclick=()=>{const k=$("#spOk");if(k)k.hidden=true};
+  let max=p0.m||0,dur=p0.dur||(+a.dur||0)*1000,lis=p0.l||0,last=Date.now(),hecho=!!(spHoy()&&spHoy().m5),fin=spFin();
+  const au=new Audio();au.preload="metadata";au.src=a.src;window._spAu=au;spMS(x);
+  const meta=()=>PC?(dur?dur*PC:Infinity):dur&&dur<MN?dur*.9:MN,avance=()=>PC||(dur&&dur<MN)?max:lis;
+  const pinta=pos=>{const b=$("#spFi"),t=$("#spTx"),t0=$("#spT0"),t1=$("#spT1"),pl=$("#spPl");if(b){b.style.width=(dur?Math.min(100,pos*100/dur):0)+"%";b.style.background=hecho?"#16A34A":""}if(t0)t0.textContent=spMm(pos);if(t1&&dur)t1.textContent=spMm(dur);if(pl)pl.textContent=au.paused?"▶":"❚❚";
+    const pf=dur?Math.min(100,Math.round(max*100/dur)):0,pc=Math.min(100,Math.round(avance()*100/meta()));
+    if(t)t.innerHTML=fin?"🎉 <b>¡Audio terminado!</b> Mañana le toca el siguiente.":hecho?`✅ Ya cuenta para su rutina · va en <b>${pf} %</b>`:avance()>0?`📈 Va en <b>${pc} %</b> · le faltan <b>${Math.max(1,Math.ceil((meta()-avance())/60000))}</b> min para que cuente`:"Toque ▶ para empezar"};
+  const guarda=()=>LS.set("spP:"+a.k,{d:TODAY,m:max,dur,l:lis});
+  const tick=()=>{const pos=au.currentTime*1000,now=Date.now();if(au.duration&&isFinite(au.duration))dur=au.duration*1000;
+    if(!au.paused){if(pos>max+4000+1.5*(now-last)){au.currentTime=max/1000;last=now;return}if(pos>max)max=pos;lis+=Math.min(3000,Math.max(0,now-last))}
+    last=now;guarda();pinta(pos);
+    if(!hecho&&avance()>=meta()){hecho=true;spMarca("m5");if(PC){fin=true;spMarca("f")}if(!day.audio){day.audio=1;try{saveDay()}catch(e){}}try{renderTasks()}catch(e){}try{confeti(document.getElementById("sheetPanel"),40)}catch(e){}try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}{const k=$("#spOk");if(k&&!PC)k.hidden=false}toast(PC?"🎉 ¡Terminó su audio de hoy! Auto desarrollo marcado ✓":"🎧 ¡Listo! Punto de Auto desarrollo marcado ✓");pinta(pos)}
+    if(hecho&&!fin&&dur&&max>=dur*.95){fin=true;spMarca("f");try{renderTasks()}catch(e){}{const k=$("#spOk");if(k)k.hidden=true}try{confeti(document.getElementById("sheetPanel"),60)}catch(e){}toast("🎉 ¡Terminó su audio de hoy! Mañana le toca el siguiente");pinta(pos)}};
+  au.addEventListener("loadedmetadata",()=>{if(isFinite(au.duration))dur=au.duration*1000;if(max>3000&&max<dur-1000){au.currentTime=max/1000;const t=$("#spTx");if(t)t.textContent="⏩ Sigue donde se quedó · toque ▶"}pinta(au.currentTime*1000)});
+  au.addEventListener("seeking",()=>{if(au.currentTime*1000>max+2000)au.currentTime=max/1000});
+  au.addEventListener("timeupdate",tick);au.addEventListener("play",()=>{last=Date.now();pinta(au.currentTime*1000)});au.addEventListener("pause",()=>{tick();pinta(au.currentTime*1000)});au.addEventListener("ended",()=>{max=Math.max(max,dur);tick()});
+  au.addEventListener("error",()=>{const t=$("#spTx");if(t)t.textContent="No se pudo cargar el audio. Revise su internet e intente otra vez."});
+  $("#spPl").onclick=()=>{if(au.paused){last=Date.now();au.play().catch(()=>{})}else au.pause()};
+  $("#spBk").onclick=()=>{au.currentTime=Math.max(0,au.currentTime-15);last=Date.now();pinta(au.currentTime*1000)};
+  pinta(max);
+  const o=document.getElementById("sheetPanel");if(o){const mo=new MutationObserver(()=>{if(!document.getElementById("spPl")){try{au.pause();au.removeAttribute("src");au.load()}catch(e){}mo.disconnect();try{renderTasks()}catch(e){}try{if(document.querySelector("#v-academia.on, #v-academia:not([hidden])"))renderAca()}catch(e){}}});mo.observe(o,{childList:true,subtree:true})}}
+function spRepF(x,i){const K="spR:"+spK(x),p0=+(LS.get(K)||0);
+  openSheet(`${spPlayerHTML(x,"🎧 REPASO LIBRE · AUDIO "+(i+1))}<p class="small muted" style="text-align:center;margin:10px 0 12px">Puede adelantar o regresar. No cuenta para la rutina (ya lo escuchó).</p><button class="btn" id="spCerrar" style="width:100%">Cerrar</button>`);
+  $("#spCerrar").onclick=()=>closeSheet();const au=new Audio();au.preload="metadata";au.src=x.src;spMS(x);
+  const pinta=()=>{const d=au.duration*1000||(+x.dur||0)*1000,pos=au.currentTime*1000,b=$("#spFi"),t0=$("#spT0"),t1=$("#spT1"),pl=$("#spPl");if(b)b.style.width=(d?Math.min(100,pos*100/d):0)+"%";if(t0)t0.textContent=spMm(pos);if(t1&&d)t1.textContent=spMm(d);if(pl)pl.textContent=au.paused?"▶":"❚❚"};
+  au.addEventListener("loadedmetadata",()=>{if(p0>3000&&p0<au.duration*1000-1000)au.currentTime=p0/1000;pinta()});
+  au.addEventListener("timeupdate",()=>{LS.set(K,au.currentTime*1000);pinta()});au.addEventListener("play",pinta);au.addEventListener("pause",pinta);
+  $("#spPl").onclick=()=>{if(au.paused)au.play().catch(()=>{});else au.pause()};
+  $("#spBk").onclick=()=>{au.currentTime=Math.max(0,au.currentTime-15);pinta()};$("#spFw").onclick=()=>{au.currentTime=Math.min(au.duration||0,au.currentTime+15);pinta()};
+  const o=document.getElementById("sheetPanel");if(o){const mo=new MutationObserver(()=>{if(!document.getElementById("spPl")){try{au.pause();au.removeAttribute("src");au.load()}catch(e){}mo.disconnect()}});mo.observe(o,{childList:true,subtree:true})}}
+window.__sp={idx:()=>spIdx(),oy:()=>spOy(),cfg:()=>spCfg(),on:()=>spOn(),aud:()=>ac7Aud(),rep:i=>spRep(i),abrir:()=>spAbrir(),cerrar:()=>closeSheet(),setAu:v=>{profile.au=v}}; // pruebas
 function spLoadAPI(){return new Promise((ok,ko)=>{if(window._spAPI)return ok(window._spAPI);window.onSpotifyIframeApiReady=api=>{window._spAPI=api;ok(api)};
   if(!document.getElementById("spApiJs")){const sc=document.createElement("script");sc.id="spApiJs";sc.src="https://open.spotify.com/embed/iframe-api/v1";sc.async=true;sc.onerror=()=>ko(new Error("spotify"));document.head.appendChild(sc)}
   setTimeout(()=>{if(!window._spAPI)ko(new Error("tiempo"))},15000)})}
-function spAbrir(){const a=spCfg();if(!a)return;const p0=spProg()||{m:0,dur:0,l:0},MN=spMin(),mnT=Math.round(MN/60000);
+function spAbrir(){const a=spCfg();if(!a)return;if(a.src){spAbrirF(a);return}const p0=spProg()||{m:0,dur:0,l:0},MN=spMin(),mnT=Math.round(MN/60000);
   openSheet(`<h3 style="margin:0 0 4px">🎧 Su audio de hoy · Audio ${a.n}</h3><p class="small muted" style="margin:0 0 12px">${a.t?esc(a.t)+" · ":""}${spPct()?"Escúchelo completo: se marca en su rutina al llegar al "+Math.round(spPct()*100)+" %. No se puede adelantar.":"Con "+mnT+" minutos su rutina de hoy ya cuenta. Termínelo: lo mejor suele venir al final."}</p>
   <div id="spEmb" style="border-radius:14px;overflow:hidden;min-height:152px;background:var(--surface-2)"></div>
   <div id="spOk" hidden style="margin:12px 0 4px;padding:14px;border-radius:14px;background:color-mix(in srgb,#16A34A 10%,var(--surface));box-shadow:0 0 0 1px color-mix(in srgb,#16A34A 35%,transparent)"><b style="display:block;font-size:17px;color:#15803D">✅ ¡Acción completada!</b><span class="small" style="display:block;margin:4px 0 10px;color:var(--ink)">Su Auto desarrollo de hoy ya cuenta. Le recomendamos terminarlo: mañana le toca el audio que sigue.</span><div style="display:flex;gap:8px"><button class="btn" id="spSeg" style="flex:1;background:#16A34A">🎧 Seguir escuchando</button><button class="btn ghost" id="spVol" style="flex:1">Volver a mi rutina</button></div></div>
@@ -12112,7 +12182,7 @@ function spAbrir(){const a=spCfg();if(!a)return;const p0=spProg()||{m:0,dur:0,l:
   let max=p0.m||0,dur=p0.dur||0,lis=p0.l||0,last=Date.now(),hecho=!!(spHoy()&&spHoy().m5),fin=spFin(),ctl=null;
   const PC=spPct(),meta=()=>PC?(dur?dur*PC:Infinity):dur&&dur<MN?dur*.9:MN,avance=()=>PC||(dur&&dur<MN)?max:lis;
   const pinta=pos=>{const pf=dur?Math.min(100,Math.round(max*100/dur)):0,pc=fin?100:hecho?pf:Math.min(100,Math.round(avance()*100/meta())),b=$("#spBar"),t=$("#spTx");if(b){b.style.width=pc+"%";b.style.background=hecho?"#16A34A":""}if(t)t.textContent=fin?"🎉 ¡Audio terminado! Mañana le toca el siguiente.":hecho?`✅ Ya cuenta para su rutina · va en ${pf} % · le faltan ${Math.max(1,Math.ceil((dur*.95-max)/60000))} min para terminarlo`:avance()>0?`Va en ${pc} % · faltan ${Math.max(1,Math.ceil((meta()-avance())/60000))} min para marcarlo`:"Toque ▶ para empezar"};
-  const guarda=()=>LS.set("spP:"+a.ep,{d:TODAY,m:max,dur,l:lis});if(hecho){const w=$("#spBarW");if(w)w.hidden=false}
+  const guarda=()=>LS.set("spP:"+a.k,{d:TODAY,m:max,dur,l:lis});if(hecho){const w=$("#spBarW");if(w)w.hidden=false}
   spLoadAPI().then(api=>{const el=$("#spEmb");if(!el)return;const div=document.createElement("div");el.appendChild(div);
     api.createController(div,{uri:"spotify:episode:"+a.ep,width:"100%",height:152},c=>{ctl=c;window._spCtl=c;
       let rs=max<=5000;
@@ -14159,7 +14229,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261204083534";var busy=false,pend=null;
+(function(){var V="20261204134332";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}

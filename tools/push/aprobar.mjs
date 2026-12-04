@@ -73,7 +73,9 @@ async function main() {
   // Documentos de users: TODOS solo cuando hace falta (primera vez o cada hora para los miembros); si no, solo los que aún no están aprobados.
   // 20 nov: GitHub atrasa el cron (corre cada 6–9 h) y casi nunca caía en la hora exacta → la revisión completa no corría desde el 18 nov.
   // Ahora: completa si pasaron 6 h desde la última (team/sisU.t), sin depender de la hora.
-  const _sisT = ((await db.doc("team/sisU").get()).data() || {}).t || 0, hora = FULL || (Date.now() - _sisT > 6 * 36e5) || (((team.config || {}).sisForzar || 0) > _sisT); // 22 nov: config.sisForzar (ms) = forzar una revisión completa en la próxima corrida (se apaga sola al guardar team/sisU.t) // cada 6 h: todas las cuentas
+  // 4 dic (Edwin, caso Nelson): si cambió la lista del Sistema de liderazgo (o los alias), revisión completa YA (antes esperaba hasta 6 h para dar el permiso del grupo).
+  const _sisD = (await db.doc("team/sisU").get()).data() || {}, _lzH = (() => { const t = JSON.stringify([(team.liderazgo || []).map(l => [l.nombre, l.nombreRanking || ""]).sort(), (team.config || {}).alias || {}]); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h); })();
+  const _sisT = _sisD.t || 0, hora = FULL || (_sisD.h !== _lzH) || (Date.now() - _sisT > 6 * 36e5) || (((team.config || {}).sisForzar || 0) > _sisT); // 22 nov: config.sisForzar (ms) = forzar una revisión completa en la próxima corrida (se apaga sola al guardar team/sisU.t) // cada 6 h: todas las cuentas
   // Aprobaciones manuales (patrocinador o admin): aprob/{uid} {ok, por, t}
   const M = (await db.collection("aprob").get()).docs;
   // 11 nov: el admin corrigió el correo/WhatsApp de inCruises («Solo guardar») → users.apRe; se revisa en esta corrida.
@@ -154,7 +156,7 @@ async function main() {
   }
   console.log("invitación", nInv, "confirmadas", nConf, "a revisión (72 h sin inCruises)", nVen, (GRAND || hora) ? "aprobadas sin huella de inCruises " + nSinH + " (nuevas " + nuevosSH.length + ")" : "", "pasadas a revisión por admin", nRev, "correo/WhatsApp de otra cuenta", nDup, "avisos de correo", avU.length, "corrigieron sin aparecer", nCorr, "suspendidas por no corregir", nSusp, "eliminadas", nDel);
   console.log("cuentas", A.length, "docs", U.size, "aprobadas", nAp, "auto", nAuto, "manual", nMan, "rechazadas", nNo, "pendientes", nPend, "miembros", nSis, "claims cambiados", nCl, "planes corregidos", nPlan, DRY ? "(prueba)" : "");
-  if (mem) { console.log("filas de liderazgo sin cuenta:", mem.sin.length); if (!DRY) await db.doc("team/sisU").set({ sin: mem.sin, n: mem.uids.size, t: Date.now() }); }
+  if (mem) { console.log("filas de liderazgo sin cuenta:", mem.sin.length); if (!DRY) await db.doc("team/sisU").set({ sin: mem.sin, n: mem.uids.size, t: Date.now(), h: _lzH }); }
   if (DRY) return;
   for (const d of M) await d.ref.delete();
   // Avisos push: pendientes → admins + patrocinador (una vez); aprobados → al socio
