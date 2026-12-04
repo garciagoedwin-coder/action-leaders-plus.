@@ -6,6 +6,29 @@ import { getAuth } from "firebase-admin/auth";
 import crypto from "crypto";
 // Análisis para el Training: todo sale CIFRADO con la llave pública PK (solo quien tiene la privada lo lee). El log público no muestra datos.
 // Hábitos (20 nov): quién usa Mis hábitos. Salida CIFRADA (pk). Textos propios NO salen (privados): solo los sugeridos.
+
+// Peso (3 dic): cuánto pesan los datos que baja la app. Solo tamaños y conteos, sin nombres.
+if (process.env.CODE === "peso") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  const B = x => Buffer.byteLength(JSON.stringify(x || {})), K = x => Math.round(x / 1024), st = a => { a = a.slice().sort((x, y) => x - y); const q = f => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * f))] : 0; return `n ${a.length} · prom ${K(a.reduce((s, x) => s + x, 0) / (a.length || 1))} KB · p90 ${K(q(.9))} KB · máx ${K(a[a.length - 1] || 0)} KB · total ${K(a.reduce((s, x) => s + x, 0))} KB` };
+  const campos = (docs, t) => { const S = {}; docs.forEach(d => Object.entries(d || {}).forEach(([k, v]) => S[k] = (S[k] || 0) + B(v))); console.log(t, Object.entries(S).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => k + " " + K(v) + "KB").join(" · ")) };
+  for (const d of ["team/constres", "team/liderazgo", "team/prem", "team/redMeta", "team/evCancel", "team/reco", "team/lluvia", "team/dreamteam", "team/sisU", "snvd/d", "push_meta/reloj"]) { const x = (await db.doc(d).get()).data(); console.log(d, x ? K(B(x)) + " KB" : "-") }
+  const cr = ((await db.doc("team/constres").get()).data() || {}).m || {}; const cd = Object.values(cr); console.log("constres docs", st(cd.map(B))); campos(cd, "constres campos:");
+  const now = new Date(Date.now() - 6 * 36e5), mes = now.toISOString().slice(0, 7); for (const m of [mes]) { const x = (await db.doc("turnos/" + m).get()).data(); console.log("turnos/" + m, x ? K(B(x)) + " KB" : "-") }
+  const F = (await db.collection("fotos").get()).docs.map(d => d.data()); console.log("fotos", st(F.map(B)), "· con t", F.filter(x => x.t).length);
+  const U = (await db.collection("users").get()).docs; console.log("users", st(U.map(d => B(d.data())))); campos(U.map(d => d.data()), "users campos:");
+  const reg = U.filter(d => (d.data().registro || {}).nombre);
+  const P = []; const refs = reg.map(d => db.doc("users/" + d.id + "/datos/perfil")); for (let i = 0; i < refs.length; i += 100) P.push(...await db.getAll(...refs.slice(i, i + 100)));
+  const PD = P.filter(x => x.exists).map(x => x.data()); console.log("perfil", st(PD.map(B))); campos(PD, "perfil campos:");
+  const C = (await db.collectionGroup("crm").get()).docs; const por = {}; C.forEach(d => { const u = d.ref.parent.parent.id; por[u] = (por[u] || 0) + B(d.data()) });
+  const cnt = {}; C.forEach(d => { const u = d.ref.parent.parent.id; cnt[u] = (cnt[u] || 0) + 1 });
+  console.log("crm docs", st(C.map(d => B(d.data())))); console.log("crm por socio (KB)", st(Object.values(por))); console.log("crm por socio (contactos)", (a => { a.sort((x, y) => x - y); return `prom ${Math.round(a.reduce((s, x) => s + x, 0) / a.length)} · p90 ${a[Math.floor(a.length * .9)]} · máx ${a[a.length - 1]}` })(Object.values(cnt)));
+  campos(C.map(d => d.data()), "crm campos:");
+  const R = (await db.collectionGroup("datos").get()).docs.filter(d => d.id.startsWith("rutina-")); console.log("rutinas", st(R.map(d => B(d.data()))));
+  const S = (await db.collectionGroup("sala").get()).docs; console.log("sala", st(S.map(d => B(d.data()))));
+  const pu = (await db.collection("push").get()).docs; console.log("push", st(pu.map(d => B(d.data())))); campos(pu.map(d => d.data()), "push campos:");
+  const ci = (await db.collectionGroup("citas").get()).docs; console.log("citas", st(ci.map(d => B(d.data()))));
+  for (const c of ["red", "agendaEv", "evFoto", "llamadas3", "constancia"]) { const q = (await db.collection(c).get()).docs; console.log(c, st(q.map(d => B(d.data())))) }
+  process.exit(0) }
 if (process.env.CODE === "clh") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const U = (await db.collection("users").get()).docs.map(d => ({ uid: d.id, ...d.data() })), n = x => String(x || "").toLowerCase();
   const h = U.filter(u => u.registro && /henr/.test(n(u.registro.nombre)) && /mu[nñ]oz/.test(n(u.registro.nombre))), j = U.filter(u => u.registro && /granados/.test(n(u.registro.nombre)));
