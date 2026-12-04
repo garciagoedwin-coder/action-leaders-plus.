@@ -715,7 +715,7 @@ async function main() {
         const ah = Math.round((+f.am || 0) + (+f.nv || 0) * 80), E = ah + (+f.ac || 0), k = cfg.id + ":" + d.id + ":" + f.u + ":" + E;
         if (YA.has(k) || !E) continue; YA.add(k); nuevos.push(k);
         const tk = await pushDe(f.u);
-        if (tk) salida.push([f.u, tk, { title: "📩 " + nm + " espera de usted " + E.toLocaleString("en-US") + " pts", body: "Ahorro " + ah.toLocaleString("en-US") + " + activaciones " + (+f.ac || 0).toLocaleString("en-US") + " en " + mes + ". Toque para responder y hacer su compromiso.", v: "cl" }]);
+        if (tk) salida.push([f.u, tk, { title: "📩 " + nm + " espera de usted " + E.toLocaleString("en-US") + " pts", body: "Ahorro " + ah.toLocaleString("en-US") + " + activaciones " + (+f.ac || 0).toLocaleString("en-US") + " en " + mes + ". Es para que lo sepa: tómelo en cuenta al planificar su mes.", v: "cl" }]);
       }
     }
     console.log("Pedidos nuevos:", nuevos.length);
