@@ -2335,6 +2335,7 @@ body.rk6on #snvCard [data-snd]{background:var(--surface)!important;color:var(--i
 body.rk6on #snvCard [data-snd][data-sv="t"]{color:#B45309!important}
 body.rk6on #snvCard .prem{font-size:0!important;background:none!important;box-shadow:none!important;border:0!important;padding:0!important}
 body.rk6on #snvCard .prem::before{content:"★ Premium";font-size:12px;color:#B7860B;font-weight:700}
+.c9Hl{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:0 0 8px;padding:7px 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 13px Figtree,sans-serif;text-align:left;cursor:pointer;white-space:nowrap;overflow:hidden}.c9Hl span{overflow:hidden;text-overflow:ellipsis}.c9Hl b{color:var(--brand)}.c9Hl i{font-style:normal;color:var(--brand);font-weight:700}.c9Hl.ok{cursor:default;color:var(--muted);font-size:12px}.c9Hl.ok button{flex:none;background:none;border:0;padding:0;color:var(--brand);font:600 12px Figtree,sans-serif;cursor:pointer}
 .hoBt{display:block;width:100%;margin:12px 0 0;padding:11px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;font:600 15px Figtree,sans-serif;cursor:pointer}.hoYa{margin:12px 0 0;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.08);color:#cfe3f2;font-size:13px;line-height:1.35}.hoYa button{margin-left:6px;background:none;border:0;color:#7FE0FF;font:600 13px Figtree,sans-serif;text-decoration:underline;cursor:pointer;padding:0}.flBk{display:block;margin:10px auto 0;background:none;border:0;padding:4px 8px;font:600 12.5px Figtree,sans-serif;color:inherit;opacity:.7;text-decoration:underline;text-underline-offset:3px}
 .flTuR{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 8px;font:600 13px Figtree,sans-serif;color:var(--muted)}.flTuS{display:flex;background:var(--surface-2);border-radius:999px;padding:3px;gap:2px}.flTuS button{border:0;background:none;border-radius:999px;padding:6px 14px;font:700 13px Figtree,sans-serif;color:var(--muted)}.flTuS button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .cgM .rpM{font-weight:700;color:var(--muted)}.cgM .rpM.ok{color:#16A34A}.cgM .rpM.bad{color:#DC2626}.cgM b{font-weight:700}
@@ -9391,7 +9392,9 @@ async function rsvpPrep0(){if(!(regDoc&&regDoc.registro))return false;if(LS.get(
     const b={uid:store.uid,nombre:r.nombre||miNombreCorto(),waS:String(r.whatsapp||"").replace(/\D/g,""),t:Date.now()};if(foto&&foto.length<400000)b.foto=foto;
     await store.db.doc("perfiles/"+miPCode()).set(b,{merge:true});LS.set("salaPerf",1)}catch(x){}return true}
 // 9 nov: link CORTO actionleadersplus.com/j?p=CODIGO&e=CLAVE. Los datos de la junta se guardan en la página pública del socio (perfiles/{code}.ev[clave], ya pública y escrita por su dueño): 0 lecturas extra y sin reglas nuevas. Si no se pudo guardar, link largo de respaldo.
-function rsvpObj(e){return Object.assign(e.bx?{bx:1,bt:String(e.bxT||BX_T).slice(0,34),bs:String(e.bxS||"").slice(0,40)}:{},{e:e.id,d:store.uid,dn:nv(miRegistro().nombre||miNombreCorto()||""),tp:e.tipo,ds:+e.dis||1,c:e.ciudad||"",l:e.lugar||"",ls:e.lugarSub||"",m:safeUrl(e.maps||"")||"",z:e.modo==="virtual"?1:0,f:e.fecha,h:e.hora,a:(e.lid||[]).slice(0,7).map(x=>[nv(x.n),x.rol==="esp"?"esp":""])})}
+/* 4 dic: la página de confirmación usa la misma foto que el diseño del flyer (jd junta, gd gran evento) */
+function rsvpVis(e){if(!e)return {};if(e.tipo==="gran"){const g=evaDs(e);return g===1||g===3?{gd:g}:{}}const j=+e.jd||0;return j===2||j===3?{jd:j}:{}}
+function rsvpObj(e){return Object.assign(e.bx?{bx:1,bt:String(e.bxT||BX_T).slice(0,34),bs:String(e.bxS||"").slice(0,40)}:{},{e:e.id,d:store.uid,dn:nv(miRegistro().nombre||miNombreCorto()||""),tp:e.tipo,ds:+e.dis||1,...rsvpVis(e),c:e.ciudad||"",l:e.lugar||"",ls:e.lugarSub||"",m:safeUrl(e.maps||"")||"",z:e.modo==="virtual"?1:0,f:e.fecha,h:e.hora,a:(e.lid||[]).slice(0,7).map(x=>[nv(x.n),x.rol==="esp"?"esp":""])})}
 const rsvpK=e=>ahF("ev:"+e.id).slice(0,6);
 async function rsvpPub(e){// Firestore no acepta listas dentro de listas: los anfitriones se guardan como "Nombre|esp"
   try{if(!store.db||!miPCode())return false;const o=rsvpObj(e),k=rsvpK(e),h=ahF(JSON.stringify(o)),P=LS.get("evPub")||{};if(P[k]&&P[k].h===h)return true;
@@ -9399,7 +9402,7 @@ async function rsvpPub(e){// Firestore no acepta listas dentro de listas: los an
   await store.db.doc("perfiles/"+miPCode()).set({uid:store.uid,ev},{merge:true});P[k]={h,f:e.fecha};LS.set("evPub",P);return true}catch(x){try{toast("Link corto no disponible ("+errCod(x)+"). Se usó el link normal.")}catch(_){}return false}}
 function rsvpLink(e){const k=rsvpK(e),P=LS.get("evPub")||{};if(P[k]&&P[k].h===ahF(JSON.stringify(rsvpObj(e)))&&miPCode())return "https://actionleadersplus.com/j?p="+encodeURIComponent(miPCode())+"&e="+k;
   return rsvpLinkL(e)}
-function rsvpLinkL(e){const o={...(e.bx?{bx:1,bt:String(e.bxT||BX_T).slice(0,34),bs:String(e.bxS||"").slice(0,40)}:{}),e:e.id,d:store.uid,p:miPCode(),dn:nv(miRegistro().nombre||miNombreCorto()||""),tp:e.tipo,ds:+e.dis||1,c:e.ciudad||"",l:e.lugar||"",ls:e.lugarSub||"",m:safeUrl(e.maps||"")||"",z:e.modo==="virtual"?1:0,f:e.fecha,h:e.hora,a:(e.lid||[]).slice(0,7).map(x=>[nv(x.n),x.rol==="esp"?"esp":""])};
+function rsvpLinkL(e){const o={...(e.bx?{bx:1,bt:String(e.bxT||BX_T).slice(0,34),bs:String(e.bxS||"").slice(0,40)}:{}),e:e.id,d:store.uid,p:miPCode(),dn:nv(miRegistro().nombre||miNombreCorto()||""),tp:e.tipo,ds:+e.dis||1,...rsvpVis(e),c:e.ciudad||"",l:e.lugar||"",ls:e.lugarSub||"",m:safeUrl(e.maps||"")||"",z:e.modo==="virtual"?1:0,f:e.fecha,h:e.hora,a:(e.lid||[]).slice(0,7).map(x=>[nv(x.n),x.rol==="esp"?"esp":""])};
   return "https://actionleadersplus.com/evento.html?i="+b64e(JSON.stringify(o))}
 function rsvpVL(lidU){const R=miRegistro()||{},S=new Set([store.uid,...(lidU||[])]);
   (Array.isArray(R.linea)?R.linea:[]).forEach(u=>{const f=(fotosFs||[]).find(x=>x.id===u),n=f&&(f.invNombre||f.nombre);if(n&&rangoActualIdx({},n)>=1)S.add(u)});return [...S].filter(Boolean)}
@@ -10700,7 +10703,11 @@ function c9Seg(c){const id=esc(c.id),h=flH(c),f=c9Forma(c),v=salaDe(c.id),r=wind
     <div class="c9L">3. Su mensaje, ya armado</div><div class="c9M" id="c9M-${id}">${esc(c9PagMsg(c,r)).replace(/\n/g,"<br>")}</div>
     <button type="button" class="c9B w" data-c9gp="${id}">📲 Enviar con mi página</button>`,c9Ft("",`<button type="button" data-c7a="${id}">✍️ Anotar</button>`))}
 function c9Et(c,due){const id=esc(c.id);return `<div class="c9Et"><span>Etapa: <b>${esc(c.stage||"Nuevo")} · ${ST_PCT[c.stage||"Nuevo"]||0}%</b>${due?" "+due:""}</span><button type="button" data-c9et="${id}">Cambiar ›</button></div><div class="cvEt c9EtF" hidden>${stepsHTML(c)}</div>`}
-function c9Ficha(c,due){return `${c9Ok(c)}${c9Top(c)}${flPasosHTML(c)}${c7Cam(c)}${c9Et(c,due)}${c7Act(c)}`}
+/* 4 dic (Edwin, A): «Salude primero» en una línea delgada arriba del paso */
+function c9Hola(c,T){if(!c||!HOLA_ST.includes(c.stage||"Nuevo")||/data-c7h=/.test(T||""))return "";const id=esc(c.id);
+  if(c.hola&&Date.now()-c.hola<12*36e5)return `<div class="c9Hl ok"><span>👋 Saludó ${esc(memHace(c.hola))} · cuando le conteste, use el paso de abajo</span><button type="button" data-hola="${id}">Otro ›</button></div>`;
+  return `<button type="button" class="c9Hl" data-hola="${id}"><span>👋 <b>Salude primero</b> · saludo listo</span><i>›</i></button>`}
+function c9Ficha(c,due){const T=c9Top(c);return `${c9Ok(c)}${c9Hola(c,T)}${T}${flPasosHTML(c)}${c7Cam(c)}${c9Et(c,due)}${c7Act(c)}`}
 async function c9Pres(c,k){const ok=await sumarPres(c,null,k);if(!c.presD)c.presD=TODAY;c.pres=Object.assign({},c.pres||{},{t:Date.now(),como:k});
   if(k==="z"&&c.zm)c.zm=Object.assign({},c.zm,{ok:Date.now()});c.updated=Date.now();await flGuardar(c);if(!ok)toast("✅ Anotado · ahora el seguimiento")}
 function c9ZMarca(c,e){flMarca(c,"zm");c.zm={id:e.id,f:e.fecha,h:e.hora,ti:e.titulo||"Presentación de negocios"};
@@ -14229,7 +14236,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261204134332";var busy=false,pend=null;
+(function(){var V="20261204150800";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
