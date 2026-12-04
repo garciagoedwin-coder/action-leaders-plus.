@@ -12061,6 +12061,7 @@ function spM5(){const s=spHoy();return !!(s&&s.m5)}
 function spFin(){const s=spHoy();return !!(s&&s.f)}
 function spMarca(k){try{const i=spIdx();profile.au=profile.au||{};const s=profile.au;if(s.d!==TODAY||s.i!==i){s.i=i;s.d=TODAY;s.m5=false;s.f=false}if(s[k])return false;s[k]=true;if(k==="f")s.m5=true;store.set("perfil",profile);return true}catch(e){return false}}
 function spOn(){try{return (SP_TODOS||!!isAdmin)&&!!spCfg()&&!npPend()&&!npSala9Pend()}catch(e){return false}}
+function spPct(){const a=(T.config||{}).audioDia||{},n=+a.pct;return n>0&&n<=100?n/100:0}
 function spMin(){const a=spCfg();const n=a&&+a.min;return (n>0?n:5)*60000}
 function spProg(){const a=spCfg();if(!a)return null;const v=LS.get("spP:"+a.ep);if(!v)return null;return{m:v.m||0,dur:v.dur||0,l:v.d===TODAY?(v.l||0):0}}
 function spRutHTML(done){const a=spCfg();if(spFin())return `<br><span class="chip c-good" style="display:inline-flex;margin-top:6px">🎧 Audio ${a?a.n:""} terminado ✓</span>`;
@@ -12068,13 +12069,14 @@ function spRutHTML(done){const a=spCfg();if(spFin())return `<br><span class="chi
   if(done&&!spM5())return "";
   if(done){const pc=p&&p.dur?Math.min(94,Math.round(p.m*100/p.dur)):0,fl=p&&p.dur?Math.max(1,Math.ceil((p.dur*.95-p.m)/60000)):0;
     return `<br><button type="button" class="npRut" data-spe="1">🎧 <b>Termine su audio de hoy</b>${pc?` · va en ${pc} %`:""}${fl?` · le faltan ${fl} min`:""} ▶</button>`}
+  const PC=spPct();if(PC){const pc=p&&p.dur?Math.min(99,Math.round(p.m*100/(p.dur*PC))):0;return `<br><button type="button" class="npRut" data-spe="1">🎧 ${pc?`Siga escuchando su audio de hoy · <b>va en ${pc} %</b>`:`<b>Escuche su audio de hoy</b> · completo (${Math.round(PC*100)} %)`} ▶</button>`}
   const mn=spMin(),pc=p&&p.l?Math.min(99,Math.round(p.l*100/mn)):0;
   return `<br><button type="button" class="npRut" data-spe="1">🎧 ${pc?`Siga escuchando su audio de hoy · <b>va en ${pc} %</b>`:`<b>Escuche su audio de hoy</b> · cuenta a los ${Math.round(mn/60000)} min`} ▶</button>`}
 function spOido(i){const k=spIdx();return i<k||(i===k&&spM5())}
 function atHTML(){const L=spLista();if(!L.length)return "";const k=spIdx(),on=spOn(),hoy=L[k];
   const st=i=>spOido(i)?"ok":i===k&&on?"hoy":"lk";
   const fila=(x,i)=>{const s=st(i);return `<button type="button" class="atR ${s}" data-atv="${i}"${s==="lk"?" disabled":""}><span class="atN">${s==="ok"?"✓":i+1}</span><span class="atG"><b>${esc(x.t||("Audio "+(i+1)))}</b><small>${s==="ok"?"Escuchado · toque para repetirlo":s==="hoy"?"Su audio de hoy · cuenta para su rutina":i===k?"Se abre al terminar su video de Networker Pro":"🔒 Se abre cuando le toque en su rutina"}</small></span><em>${s==="lk"?"🔒":"▶"}</em></button>`};
-  const top=hoy&&on&&!spFin()?`<button type="button" class="atP" data-atv="${k}"><span class="atPi">▶</span><span><small>AUDIO DE HOY · ${k+1}</small><b>${esc(hoy.t||"Audio "+(k+1))}</b><em>${spM5()?"✅ Ya cuenta · termínelo":"Cuenta a los "+Math.round(spMin()/60000)+" min para su rutina"}</em></span></button>`:`<p class="atOk">${spFin()?"🎉 Ya terminó su audio de hoy. Mañana se abre el siguiente.":"Su próximo audio se abre en su rutina."}</p>`;
+  const top=hoy&&on&&!spFin()?`<button type="button" class="atP" data-atv="${k}"><span class="atPi">▶</span><span><small>AUDIO DE HOY · ${k+1}</small><b>${esc(hoy.t||"Audio "+(k+1))}</b><em>${spM5()?"✅ Ya cuenta · termínelo":spPct()?"Escúchelo completo para su rutina":"Cuenta a los "+Math.round(spMin()/60000)+" min para su rutina"}</em></span></button>`:`<p class="atOk">${spFin()?"🎉 Ya terminó su audio de hoy. Mañana se abre el siguiente.":"Su próximo audio se abre en su rutina."}</p>`;
   return `<div class="atC"><div class="atH"><b>🎧 Audioteca</b><em>${L.filter((x,i)=>spOido(i)).length} de ${L.length} escuchados</em></div>${top}<div class="atL">${L.map(fila).join("")}</div></div>`}
 function atBind(b){b.querySelectorAll("[data-atv]").forEach(e=>e.onclick=()=>{const i=+e.dataset.atv;if(i===spIdx()&&spOn())spAbrir();else if(spOido(i))spRep(i)})}
 function spRep(i){const x=spLista()[i];if(!x)return;const K="spR:"+x.ep,p0=+(LS.get(K)||0);
@@ -12090,7 +12092,7 @@ function spLoadAPI(){return new Promise((ok,ko)=>{if(window._spAPI)return ok(win
   if(!document.getElementById("spApiJs")){const sc=document.createElement("script");sc.id="spApiJs";sc.src="https://open.spotify.com/embed/iframe-api/v1";sc.async=true;sc.onerror=()=>ko(new Error("spotify"));document.head.appendChild(sc)}
   setTimeout(()=>{if(!window._spAPI)ko(new Error("tiempo"))},15000)})}
 function spAbrir(){const a=spCfg();if(!a)return;const p0=spProg()||{m:0,dur:0,l:0},MN=spMin(),mnT=Math.round(MN/60000);
-  openSheet(`<h3 style="margin:0 0 4px">🎧 Su audio de hoy · Audio ${a.n}</h3><p class="small muted" style="margin:0 0 12px">${a.t?esc(a.t)+" · ":""}Con ${mnT} minutos su rutina de hoy ya cuenta. Termínelo: lo mejor suele venir al final.</p>
+  openSheet(`<h3 style="margin:0 0 4px">🎧 Su audio de hoy · Audio ${a.n}</h3><p class="small muted" style="margin:0 0 12px">${a.t?esc(a.t)+" · ":""}${spPct()?"Escúchelo completo: se marca en su rutina al llegar al "+Math.round(spPct()*100)+" %. No se puede adelantar.":"Con "+mnT+" minutos su rutina de hoy ya cuenta. Termínelo: lo mejor suele venir al final."}</p>
   <div id="spEmb" style="border-radius:14px;overflow:hidden;min-height:152px;background:var(--surface-2)"></div>
   <div id="spOk" hidden style="margin:12px 0 4px;padding:14px;border-radius:14px;background:color-mix(in srgb,#16A34A 10%,var(--surface));box-shadow:0 0 0 1px color-mix(in srgb,#16A34A 35%,transparent)"><b style="display:block;font-size:17px;color:#15803D">✅ ¡Acción completada!</b><span class="small" style="display:block;margin:4px 0 10px;color:var(--ink)">Su Auto desarrollo de hoy ya cuenta. Le recomendamos terminarlo: mañana le toca el audio que sigue.</span><div style="display:flex;gap:8px"><button class="btn" id="spSeg" style="flex:1;background:#16A34A">🎧 Seguir escuchando</button><button class="btn ghost" id="spVol" style="flex:1">Volver a mi rutina</button></div></div>
   <div id="spBarW" style="margin:12px 0 4px;height:8px;border-radius:6px;background:var(--surface-2);overflow:hidden"><i id="spBar" style="display:block;height:100%;width:0;background:var(--brand);transition:width .4s"></i></div>
@@ -12098,7 +12100,7 @@ function spAbrir(){const a=spCfg();if(!a)return;const p0=spProg()||{m:0,dur:0,l:
   <button class="btn" id="spCerrar" style="width:100%">Cerrar</button>`);
   $("#spCerrar").onclick=()=>closeSheet();$("#spVol").onclick=()=>closeSheet();$("#spSeg").onclick=()=>{const k=$("#spOk");if(k)k.hidden=true};
   let max=p0.m||0,dur=p0.dur||0,lis=p0.l||0,last=Date.now(),hecho=!!(spHoy()&&spHoy().m5),fin=spFin(),ctl=null;
-  const meta=()=>dur&&dur<MN?dur*.9:MN,avance=()=>dur&&dur<MN?max:lis;
+  const PC=spPct(),meta=()=>PC?(dur?dur*PC:Infinity):dur&&dur<MN?dur*.9:MN,avance=()=>PC||(dur&&dur<MN)?max:lis;
   const pinta=pos=>{const pf=dur?Math.min(100,Math.round(max*100/dur)):0,pc=fin?100:hecho?pf:Math.min(100,Math.round(avance()*100/meta())),b=$("#spBar"),t=$("#spTx");if(b){b.style.width=pc+"%";b.style.background=hecho?"#16A34A":""}if(t)t.textContent=fin?"🎉 ¡Audio terminado! Mañana le toca el siguiente.":hecho?`✅ Ya cuenta para su rutina · va en ${pf} % · le faltan ${Math.max(1,Math.ceil((dur*.95-max)/60000))} min para terminarlo`:avance()>0?`Va en ${pc} % · faltan ${Math.max(1,Math.ceil((meta()-avance())/60000))} min para marcarlo`:"Toque ▶ para empezar"};
   const guarda=()=>LS.set("spP:"+a.ep,{d:TODAY,m:max,dur,l:lis});if(hecho){const w=$("#spBarW");if(w)w.hidden=false}
   spLoadAPI().then(api=>{const el=$("#spEmb");if(!el)return;const div=document.createElement("div");el.appendChild(div);
@@ -12107,7 +12109,7 @@ function spAbrir(){const a=spCfg();if(!a)return;const p0=spProg()||{m:0,dur:0,l:
       c.addListener("playback_update",ev=>{const d=ev&&ev.data;if(!d)return;const pos=d.position||0,now=Date.now();if(d.duration)dur=d.duration;
         if(!d.isPaused&&!d.isBuffering){if(pos>max+4000+1.5*(now-last)){try{c.seek(Math.floor(max/1000))}catch(e){}last=now;return}if(pos>max)max=pos;lis+=Math.min(3000,Math.max(0,now-last))}
         last=now;guarda();pinta(pos);
-        if(!hecho&&avance()>=meta()){hecho=true;spMarca("m5");if(!day.audio){day.audio=1;try{saveDay()}catch(e){}}try{renderTasks()}catch(e){}try{confeti(document.getElementById("sheetPanel"),40)}catch(e){}try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}{const k=$("#spOk");if(k)k.hidden=false}toast("🎧 ¡Listo! Punto de Auto desarrollo marcado ✓");pinta(pos)}
+        if(!hecho&&avance()>=meta()){hecho=true;spMarca("m5");if(PC){fin=true;spMarca("f")}if(!day.audio){day.audio=1;try{saveDay()}catch(e){}}try{renderTasks()}catch(e){}try{confeti(document.getElementById("sheetPanel"),40)}catch(e){}try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}{const k=$("#spOk");if(k&&!PC)k.hidden=false}toast(PC?"🎉 ¡Terminó su audio de hoy! Auto desarrollo marcado ✓":"🎧 ¡Listo! Punto de Auto desarrollo marcado ✓");pinta(pos)}
         if(hecho&&!fin&&dur&&max>=dur*.95){fin=true;spMarca("f");try{renderTasks()}catch(e){}{const k=$("#spOk");if(k)k.hidden=true}try{confeti(document.getElementById("sheetPanel"),60)}catch(e){}toast("🎉 ¡Terminó su audio de hoy! Mañana le toca el siguiente");pinta(pos)}})})
   }).catch(()=>{const t=$("#spTx");if(t)t.innerHTML=`No se pudo cargar el reproductor. <a href="https://open.spotify.com/episode/${esc(a.ep)}" target="_blank" rel="noopener">Abrirlo en Spotify</a>`});
   pinta(0);
@@ -14146,7 +14148,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261204010423";var busy=false,pend=null;
+(function(){var V="20261204010603";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
