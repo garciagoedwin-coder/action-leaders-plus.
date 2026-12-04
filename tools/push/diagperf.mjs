@@ -11,12 +11,12 @@ import crypto from "crypto";
 if (process.env.CODE === "sala") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore(), now = Date.now(), H = t => t ? Math.round((now - t) / 3600000 * 10) / 10 + " h" : "-";
   const sp = (await db.collection("salaPend").orderBy("t", "desc").limit(8).get()).docs.map(d => d.data());
   console.log("salaPend últimos:", sp.map(x => H(x.t) + (x.fin ? " fin" : "") + " pct" + (x.pct||0)).join(" | "));
-  const since = now - 3 * 86400000, cg = (await db.collectionGroup("sala").where("t", ">", since).get()).docs;
-  const v = cg.filter(d => d.id.startsWith("v_")), m = cg.filter(d => d.id.startsWith("m_"));
-  console.log("sala 3 días: v_", v.length, "· m_", m.length, "· más nueva v_ hace", H(Math.max(0, ...v.map(d => d.data().t || 0))), "· m_ hace", H(Math.max(0, ...m.map(d => d.data().t || 0))));
-  const byDay = {}; v.forEach(d => { const k = new Date((d.data().t||0) - 6*3600000).toISOString().slice(0,10); byDay[k] = (byDay[k]||0)+1 }); console.log("v_ por día:", JSON.stringify(byDay));
   const pu = (await db.collection("push").get()).docs; let ult = 0, n24 = 0; pu.forEach(d => (d.data().h || []).forEach(h => { if (h.v === "sala") { ult = Math.max(ult, h.t || 0); if (now - (h.t||0) < 86400000) n24++ } }));
-  console.log("avisos sala en historial: último hace", H(ult), "· en 24 h", n24); process.exit(0); }
+  console.log("avisos sala en historial: último hace", H(ult), "· en 24 h", n24);
+  const V = {}; let tk = 0, tk24 = 0; pu.forEach(d => { const x = d.data(); if (x.tk) { tk++; if (now - (x.t||0) < 86400000) tk24++ } (x.h || []).forEach(h => { if (now - (h.t||0) < 86400000) V[h.v||"?"] = (V[h.v||"?"]||0) + 1 }) });
+  console.log("push docs", pu.length, "· con token", tk, "· token renovado 24 h", tk24, "· avisos 24 h por destino", JSON.stringify(V));
+  for (const em of ["edwing.go@gmail.com","garciagoedwin@gmail.com"]) { const q = await db.collection("users").where("email","==",em).limit(1).get(); if (q.empty) continue; const x = ((await db.doc("push/"+q.docs[0].id).get()).data()) || {}; const hs = (x.h||[]).slice(-6).map(h => H(h.t) + " " + (h.v||"?")); console.log(em.slice(0,8), "tk", x.tk ? "sí" : "NO", "· token guardado hace", H(x.t), "· pr", JSON.stringify(x.pr||{}), "· últimos", hs.join(" | ")); }
+  process.exit(0); }
 if (process.env.CODE === "peso") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const B = x => Buffer.byteLength(JSON.stringify(x || {})), K = x => Math.round(x / 1024), st = a => { a = a.slice().sort((x, y) => x - y); const q = f => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * f))] : 0; return `n ${a.length} · prom ${K(a.reduce((s, x) => s + x, 0) / (a.length || 1))} KB · p90 ${K(q(.9))} KB · máx ${K(a[a.length - 1] || 0)} KB · total ${K(a.reduce((s, x) => s + x, 0))} KB` };
   const campos = (docs, t) => { const S = {}; docs.forEach(d => Object.entries(d || {}).forEach(([k, v]) => S[k] = (S[k] || 0) + B(v))); console.log(t, Object.entries(S).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => k + " " + K(v) + "KB").join(" · ")) };
