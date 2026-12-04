@@ -5278,7 +5278,8 @@ function clCalc(){const c=clCfg();if(!c)return{P:{},E:{},L:[],A:[],SC:[]};const 
     const cu0=a.cu?apUid(a.cu):null,pU=cu0||patU(a);let ld=(pU&&N.find(z=>z.u===pU))||(cu0?null:N.find(z=>z.ns.some(n=>ig(n,s))));if(!ld&&!cu0)ld=N.find(z=>z.ns.some(n=>lzMismo(n,s)));if(ld){P[ld.u]=(P[ld.u]||0)+v;A.push({...base,u:ld.u,un:ld.n,k:"p"});return}
         // 30 nov (Edwin): un miembro del Sistema sin compromiso ya no se queda su cierre: sube como equipo al primer comprometido de su línea.
     const f=(pU&&F.find(z=>z.id===pU))||(cu0?null:F.find(z=>[z.invNombre,z.nombre,z.rk].some(n=>ig(n,s))));
-    if(f&&Array.isArray(f.linea))for(const u of f.linea){if(S.has(u)){const z=N.find(y=>y.u===u);E[u]=(E[u]||0)+v;A.push({...base,u,un:z?z.n:"",k:"e",spU:f.id});return}}
+    const lin=f?(Array.isArray(f.linea)?f.linea:[]):(!cu0&&!pU?(actSube(a)||[]):[]);
+    for(const u of lin){if(S.has(u)){const z=N.find(y=>y.u===u);E[u]=(E[u]||0)+v;A.push({...base,u,un:z?z.n:"",k:"e",spU:f?f.id:""});return}}
     A.push({...base,u:null,un:"",k:"g",spU:f?f.id:""})});
   A.sort((x,y)=>x.t-y.t);const SC=M.filter(m=>!S.has(m.k)&&((P[m.k]||0)+(E[m.k]||0))>0).map(m=>({uid:m.k,n:m.l.nombre,p:0,e:0,sc:1}));
   return{P,E,L:L2,A,SC,lo:A.reduce((x,y)=>x+y.v,0)}}
@@ -5403,11 +5404,20 @@ function cl3Act(x){if(!x)return 0;if(x.v===3){const F=cl3Eff(x.fr);return (+x.p|
 function cl3Sis(x,firm){if(!x)return 0;if(x.v===3){const F=cl3Eff(x.fr),fm=f=>!!(cl3FU(f)&&firm&&firm.has(cl3FU(f)));return (+x.p||0)+F.reduce((s,f)=>{if(f.ap||fm(f))return s;return s+(+f.ac||0)+cl3Aps(f,F).reduce((t,a)=>t+(fm(a)?0:(+a.ac||0)),0)},0)}return (+x.p||0)+(+x.e||0)}
 function cl3SisTot(L){const S=new Set(L.map(x=>x.uid));return L.reduce((a,x)=>a+cl3Sis(x,S),0)}
 let cl3LegM=null,cl3LegK="";
+// 4 dic (Edwin): patrocinador SIN app → seguir subiendo: 1) reporte de inCruises (red: huella o nombre → au), 2) su propia activación (quién lo patrocinó) y repetir. Devuelve [uid del patrocinador o del primero en la app, ...su línea de arriba] o null.
+function actSube(a){try{const F=(typeof fotosFs!=="undefined"&&fotosFs)||[],A=T.activaciones||[];let sp=a.patrocinador,ks=[a.pek,a.pwk].filter(Boolean);
+  if(!Array.isArray(redL)){try{redPre()}catch(e){}}
+  for(let k=0;k<6&&sp;k++){const f=F.find(z=>[z.invNombre,z.nombre,z.rk].some(n=>n&&(sameN(n,sp)||sameN(aliasRank(n),sp)||sameN(n,aliasRank(sp)))));
+    if(f)return [f.id].concat(f.linea||[]);
+    if(Array.isArray(redL)){const r=redL.find(x=>(ks.length&&(ks.includes(x.ek)||ks.includes(x.wk)))||(x.n&&sameN(x.n,sp)));if(r){const L=[r.u].concat(r.au||[]).filter(Boolean);if(L.length)return L}}
+    const q=A.find(x=>x.socio&&x.patrocinador&&sameN(x.socio,sp)&&!sameN(x.patrocinador,sp));if(!q)return null;
+    const pu=patU(q);if(pu){const g=F.find(z=>z.id===pu);return [pu].concat(g&&g.linea||[])}
+    sp=q.patrocinador;ks=[q.pek,q.pwk].filter(Boolean)}}catch(e){}return null}
 function cl3LegR(u,d,h,cnt){if(!u)return 0;const F=(typeof fotosFs!=="undefined"&&fotosFs)||[];let s=0;
   (T.activaciones||[]).forEach(a=>{try{if(actSinVol(a)||!CL3_P[a.paquete]||!a.patrocinador)return;const t=Date.parse(a.fecha);if(!(t>=d&&t<h))return;const cu0=a.cu?apUid(a.cu):null,pid=cu0||patU(a),sp=a.patrocinador;
     const f=(pid&&F.find(z=>z.id===pid))||(cu0?null:F.find(z=>[z.invNombre,z.nombre,z.rk].some(n=>n&&(sameN(n,sp)||sameN(aliasRank(n),sp)||sameN(n,aliasRank(sp))))));
-    const id=f?f.id:pid;if(!id)return;if(id===u||(f&&(f.linea||[]).includes(u)))s+=cnt?1:CL3_P[a.paquete]}catch(e){}});return s}
-function cl3Leg(u){const c=clCfg();if(!c||!u)return 0;const k=(T.activaciones||[]).length+"|"+((typeof fotosFs!=="undefined"&&fotosFs)||[]).length+"|"+c.id;if(k!==cl3LegK){cl3LegK=k;cl3LegM=new Map()}
+    const id=f?f.id:pid;if(!id){if(cu0)return;const up=actSube(a);if(up&&up.includes(u))s+=cnt?1:CL3_P[a.paquete];return}if(id===u||(f&&(f.linea||[]).includes(u)))s+=cnt?1:CL3_P[a.paquete]}catch(e){}});return s}
+function cl3Leg(u){const c=clCfg();if(!c||!u)return 0;const k=(T.activaciones||[]).length+"|"+((typeof fotosFs!=="undefined"&&fotosFs)||[]).length+"|"+c.id+"|"+(Array.isArray(redL)?redL.length:"-");if(k!==cl3LegK){cl3LegK=k;cl3LegM=new Map()}
   if(!cl3LegM.has(u))cl3LegM.set(u,cl3LegR(u,Date.parse(c.desde),Date.parse(c.hasta)));return cl3LegM.get(u)}
 // nuevos del mes anterior en la pierna (sugerencia; se puede corregir)
 function cl3NvAnt(u){const c=clCfg();if(!c||!u)return 0;const d=new Date(c.desde),ini=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-1,1),fin=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1);return cl3LegR(u,ini,fin,1)}
@@ -14149,7 +14159,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261204011148";var busy=false,pend=null;
+(function(){var V="20261204083534";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}

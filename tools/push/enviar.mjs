@@ -101,7 +101,10 @@ export function clSrv(team, C, users, ms = Date.now()) {
     if (ld) { P[ld.uid] = (P[ld.uid] || 0) + v; act[id] = { u: ld.uid, un: ld.n, k: "p", v }; continue; }
     // 30 nov (Edwin): miembro del Sistema sin compromiso → sube como equipo al primer comprometido de su línea.
     const f = pU ? [pU] : (users || []).filter(u => u.registro && ig(u.registro.nombre, s)); let ok = false;
-    if (f.length === 1) for (const u of f[0].registro.linea || []) {
+    // 4 dic (Edwin): patrocinador sin app → sube por su propia activación (quién lo patrocinó), hasta 6 niveles.
+    if (!f.length && !cuU) { let sp = s; for (let k = 0; k < 6 && !f.length; k++) { const q = ACT.concat((team.activaciones || []).filter(x => !ACT.includes(x))).find(x => x.socio && x.patrocinador && ig(x.socio, sp) && !ig(x.patrocinador, sp)); if (!q) break;
+      const qu = usrPat(q, users); if (qu.length === 1) { f.push(qu[0]); break; } sp = q.patrocinador; const g = (users || []).filter(u => u.registro && ig(u.registro.nombre, sp)); if (g.length === 1) { f.push(g[0]); break; } } }
+    if (f.length === 1) for (const u of [f[0].uid].concat(f[0].registro.linea || [])) {
       if (S.has(u)) { const z = L.find(y => y.uid === u); E[u] = (E[u] || 0) + v; act[id] = { u, un: z ? z.n : "", k: "e", v, sp: s }; ok = true; break; }
     }
     if (!ok) act[id] = { u: null, un: "", k: "g", v, sp: s };
