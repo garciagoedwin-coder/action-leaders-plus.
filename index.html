@@ -3033,8 +3033,11 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>Number(n||0).toLocaleString("es-HN");
 const initials=n=>String(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
-const nrmN=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();
-const sameN=(a,b)=>{a=nrmN(a);b=nrmN(b);if(!a||!b)return false;if(a===b)return true;const A=a.split(" "),B=b.split(" "),[S,L]=A.length<=B.length?[A,B]:[B,A];return S.length>=2&&S.every(w=>L.includes(w))};
+// (3 dic) Memoria de nombres: nrmN/sameN se llamaban miles de veces con los mismos nombres al abrir (compromiso de líderes / Mi plan) y trababan la app ~15 s.
+const _nrmM=new Map(),_samM=new Map();
+const nrmN=t=>{const k=String(t||"");let v=_nrmM.get(k);if(v===undefined){v=k.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/\s+/g," ").trim();if(_nrmM.size>30000)_nrmM.clear();_nrmM.set(k,v)}return v};
+const sameN0=(a,b)=>{a=nrmN(a);b=nrmN(b);if(!a||!b)return false;if(a===b)return true;const A=a.split(" "),B=b.split(" "),[S,L]=A.length<=B.length?[A,B]:[B,A];return S.length>=2&&S.every(w=>L.includes(w))};
+const sameN=(a,b)=>{const k=String(a||"")+"\u0001"+String(b||"");let v=_samM.get(k);if(v===undefined){v=sameN0(a,b);if(_samM.size>60000)_samM.clear();_samM.set(k,v)}return v};
 // ---------- ★ PREMIUM (10 nov, Edwin): insignia negra junto al nombre en rankings, equipo, Dream Team y liderazgo ----------
 // Plan: registro.plan del usuario (si la app lo tiene) o el paquete de su activación en team.json. 0 lecturas.
 let premMemo=null,premT=0;
@@ -4708,7 +4711,7 @@ let eqTab="ranking",rankTab="mes",rankMetric="nuevos",leadSort="posicion",leadPo
 const POS_ORDER=["presidential","board","executive","international","national","senior marketing","regional","marketing director","team leader","calificado"],POS_MD=POS_ORDER.indexOf("marketing director");
 function posRank(p){p=String(p||"").toLowerCase();const i=POS_ORDER.findIndex(k=>p.includes(k));return i<0?50:i}
 // ---------- Ahorro pendiente (config.ahorro: solo huellas parciales, sin datos legibles) ----------
-const ahF=x=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode("alp|"+x)){h=(h^b)>>>0;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0").slice(0,6)};
+const _ahM=new Map(),ahF=x=>{const q=String(x);let r=_ahM.get(q);if(r===undefined){r=ahF0(q);if(_ahM.size>20000)_ahM.clear();_ahM.set(q,r)}return r},ahF0=x=>{let h=0x811c9dc5;for(const b of new TextEncoder().encode("alp|"+x)){h=(h^b)>>>0;h=Math.imul(h,0x01000193)>>>0}return h.toString(16).padStart(8,"0").slice(0,6)};
 const ahKe=e=>{e=String(e||"").trim().toLowerCase();return e.includes("@")?ahF("e:"+e):null};
 const ahKw=w=>{const d=String(w||"").replace(/\D/g,"");return d.length>=8?ahF("w:"+d.slice(-8)):null};
 function ahCfg(){const A=(T.config||{}).ahorro;return A&&A.k?A:null}
@@ -6157,7 +6160,7 @@ async function dtStatsGuardar(){if(!isAdmin||!socios)return;try{if(Date.now()-(+
   const b=G.filter(g=>g.c).map(g=>({l:g.l,min:g.min,max:g.max,p:Math.round(g.s/g.c),c:g.c}));
   try{await store.db.doc("team/dreamteam").set({b,fecha:TODAY,t:Date.now()});LS.set("dtStT",Date.now())}catch(e){}}
 
-function aliasRank(n){const a=(T.config&&T.config.alias)||{};for(const k in a)if(sameN(k,n))return a[k];return n}
+let _alM=new Map(),_alO=null;function aliasRank(n){const a=(T.config&&T.config.alias)||{};if(a!==_alO){_alO=a;_alM=new Map()}const q=String(n==null?"":n);if(_alM.has(q))return _alM.get(q)===null?n:_alM.get(q);for(const k in a)if(sameN(k,n)){_alM.set(q,a[k]);return a[k]}_alM.set(q,null);return n}
 function rankDe(nombre){nombre=aliasRank(nombre);const num=v=>Number(v)||0,L=(T.ranking||[]).map(r=>({n:r.nombre,R:num(r.registros)+num(r.activaciones),A:num(r.activaciones),V:num(r.volumen),P:num(r.presentaciones)}));
   const me=L.find(r=>sameN(r.n,nombre));if(!me)return null;
   const pr=L.filter(x=>x.R>0).sort((a,b)=>b.R-a.R||b.A-a.A||b.P-a.P||String(a.n).localeCompare(b.n,"es"));
@@ -14101,7 +14104,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261203190611";var busy=false,pend=null;
+(function(){var V="20261203203508";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
