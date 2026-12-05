@@ -21,6 +21,27 @@ if (process.env.CODE === "pierna") { initializeApp({ credential: cert(JSON.parse
     const rd = R.filter(r => same(r.n, sp));
     console.log("cierre", i, "· cu", a.cu ? 1 : 0, "· huella pat", ks.length, "· fotos por nombre", fn.length, "· con linea", fn.filter(z => (z.linea || []).length).length, "· fotos por huella", fk.length, "· en red", rd.length, "· red au", rd.map(r => (r.au || []).length).join("/")) });
   process.exit(0) }
+// zleg (5 dic): ¿qué cierres de diciembre caen en la pierna de un líder (Q = nombre)? Solo índices y banderas.
+if (process.env.CODE === "zleg") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  const T = JSON.parse(fs.readFileSync("../../data/team.json", "utf8")), d0 = Date.parse((T.config.cierreLz || {}).desde || "2026-12-01T00:00:00Z");
+  const N = x => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter(w => w.length > 1);
+  const same = (a, b) => { const A = N(a), B = N(b); if (A.length < 2 || B.length < 2) return A.join(" ") === B.join(" "); const [s, l] = A.length <= B.length ? [A, B] : [B, A]; return s.every(w => l.includes(w)) };
+  const F = (await db.collection("fotos").get()).docs.map(x => ({ id: x.id, ...x.data() })), q = process.env.Q || "";
+  const Z = F.filter(z => [z.invNombre, z.nombre, z.rk].some(n => n && same(n, q))); console.log("líder en fotos:", Z.length, "· con linea", Z.map(z => (z.linea || []).length).join("/"));
+  const zu = new Set(Z.map(z => z.id));
+  const U = (await db.collection("users").get()).docs.map(d => ({ id: d.id, ...d.data() })); const zU = U.filter(u => same((u.registro || {}).nombre, q)); zU.forEach(u => zu.add(u.id)); console.log("líder en users:", zU.length);
+  const R = (await db.collection("red").get()).docs.map(x => x.data());
+  const acts = (T.activaciones || []).filter(a => Date.parse(a.fecha) >= d0 && !a.ps && !a.sc);
+  acts.forEach((a, i) => { const sp = a.patrocinador, ks = [a.pek, a.pwk].filter(Boolean);
+    const fn = F.filter(z => [z.invNombre, z.nombre, z.rk].some(n => n && same(n, sp))).concat(F.filter(z => z.pk && ks.includes(z.pk)));
+    const uf = U.filter(u => same((u.registro || {}).nombre, sp));
+    const enF = fn.some(z => zu.has(z.id) || (z.linea || []).some(x => zu.has(x)));
+    const enU = uf.some(u => zu.has(u.id) || ((u.registro || {}).linea || []).some(x => zu.has(x)));
+    const rp = R.filter(r => same(r.n, sp) || (r.ek && ks.includes(r.ek)) || (r.wk && ks.includes(r.wk)));
+    const enR = rp.some(r => (r.an || []).some(n => same(n, q)) || (r.au || []).some(x => zu.has(x)));
+    const rs = R.filter(r => (a.ek && r.ek === a.ek) || (a.wk && r.wk === a.wk)); const enRs = rs.some(r => (r.an || []).some(n => same(n, q)));
+    console.log("cierre", i, "· pat en fotos", fn.length, "· en users", uf.length, "· pierna por fotos", enF ? 1 : 0, "· por users", enU ? 1 : 0, "· pat en red", rp.length, "· pierna por red", enR ? 1 : 0, "· socio nuevo en red", rs.length, "· su cadena incluye al líder", enRs ? 1 : 0) });
+  process.exit(0) }
 // Peso (3 dic): cuánto pesan los datos que baja la app. Solo tamaños y conteos, sin nombres.
 if (process.env.CODE === "sala") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore(), now = Date.now(), H = t => t ? Math.round((now - t) / 3600000 * 10) / 10 + " h" : "-";
   const sp = (await db.collection("salaPend").orderBy("t", "desc").limit(8).get()).docs.map(d => d.data());
