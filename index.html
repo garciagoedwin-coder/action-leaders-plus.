@@ -5432,15 +5432,21 @@ function actSube(a){try{const F=(typeof fotosFs!=="undefined"&&fotosFs)||[],A=T.
     const q=A.find(x=>x.socio&&x.patrocinador&&sameN(x.socio,sp)&&!sameN(x.patrocinador,sp));if(!q)return null;
     const pu=patU(q);if(pu){const g=F.find(z=>z.id===pu);return [pu].concat(g&&g.linea||[])}
     sp=q.patrocinador;ks=[q.pek,q.pwk].filter(Boolean)}}catch(e){}return null}
-function cl3LegR(u,d,h,cnt){if(!u)return 0;const F=(typeof fotosFs!=="undefined"&&fotosFs)||[];let s=0;
-  (T.activaciones||[]).forEach(a=>{try{if(actSinVol(a)||!CL3_P[a.paquete]||!a.patrocinador)return;const t=Date.parse(a.fecha);if(!(t>=d&&t<h))return;const cu0=a.cu?apUid(a.cu):null,pid=cu0||patU(a),sp=a.patrocinador;
-    const f=(pid&&F.find(z=>z.id===pid))||(cu0?null:F.find(z=>[z.invNombre,z.nombre,z.rk].some(n=>n&&(sameN(n,sp)||sameN(aliasRank(n),sp)||sameN(n,aliasRank(sp))))));
-    const id=f?f.id:pid;if(!id){if(cu0)return;const up=actSube(a);if(up&&up.includes(u))s+=cnt?1:CL3_P[a.paquete];return}if(id===u||(f&&(f.linea||[]).includes(u)))s+=cnt?1:CL3_P[a.paquete]}catch(e){}});return s}
+// 5 dic (Edwin): para el VOLUMEN DE RANGO un cierre apalancado se queda en la línea donde quedó la persona (patrocinador de inCruises y su línea de arriba). Solo el compromiso personal (clCalc) es de quien lo cerró.
+function cl3LinA(a){const F=(typeof fotosFs!=="undefined"&&fotosFs)||[];const pid=patU(a),sp=a.patrocinador;
+  const f=(pid&&F.find(z=>z.id===pid))||F.find(z=>[z.invNombre,z.nombre,z.rk].some(n=>n&&(sameN(n,sp)||sameN(aliasRank(n),sp)||sameN(n,aliasRank(sp)))));
+  const id=f?f.id:pid;if(!id)return actSube(a)||null;return [id].concat(f&&f.linea||[])}
+function cl3LegR(u,d,h,cnt){if(!u)return 0;let s=0;
+  (T.activaciones||[]).forEach(a=>{try{if(actSinVol(a)||!CL3_P[a.paquete]||!a.patrocinador)return;const t=Date.parse(a.fecha);if(!(t>=d&&t<h))return;
+    const L=cl3LinA(a);if(L&&L.includes(u))s+=cnt?1:CL3_P[a.paquete]}catch(e){}});return s}
+// lo que se le apalancó a u y ya está dentro de la pierna de uno de sus frontales (para no contarlo 2 veces en su rango)
+function cl3ApDup(u,fr){const c=clCfg();if(!c||!u)return 0;const d=Date.parse(c.desde),h=Date.parse(c.hasta),ids=(fr||[]).filter(f=>!f.ap).map(f=>cl3FU(f)).filter(Boolean);if(!ids.length)return 0;let s=0;
+  (T.activaciones||[]).forEach(a=>{try{if(!a.cu||actSinVol(a)||!CL3_P[a.paquete])return;const t=Date.parse(a.fecha);if(!(t>=d&&t<h))return;if(apUid(a.cu)!==u)return;const L=cl3LinA(a);if(L&&ids.some(i=>L.includes(i)))s+=CL3_P[a.paquete]}catch(e){}});return s}
 function cl3Leg(u){const c=clCfg();if(!c||!u)return 0;const k=(T.activaciones||[]).length+"|"+((typeof fotosFs!=="undefined"&&fotosFs)||[]).length+"|"+c.id+"|"+(Array.isArray(redL)?redL.length:"-");if(k!==cl3LegK){cl3LegK=k;cl3LegM=new Map()}
   if(!cl3LegM.has(u))cl3LegM.set(u,cl3LegR(u,Date.parse(c.desde),Date.parse(c.hasta)));return cl3LegM.get(u)}
 // nuevos del mes anterior en la pierna (sugerencia; se puede corregir)
 function cl3NvAnt(u){const c=clCfg();if(!c||!u)return 0;const d=new Date(c.desde),ini=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-1,1),fin=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1);return cl3LegR(u,ini,fin,1)}
-function cl3Logr(x){if(!x)return 0;const R=clCalc();const vp=R.P[x.uid]||0;if(x.v===3)return vp+cl3Eff(x.fr).reduce((s,f)=>s+(f.ap?0:cl3LegF(f)),0);return vp+(R.E[x.uid]||0)}
+function cl3Logr(x){if(!x)return 0;const R=clCalc();const vp=R.P[x.uid]||0;if(x.v===3){const E=cl3Eff(x.fr);let dup=0;try{dup=cl3ApDup(x.uid,E)}catch(e){}return vp-dup+E.reduce((s,f)=>s+(f.ap?0:cl3LegF(f)),0)}return vp+(R.E[x.uid]||0)}
 // respuestas a pedidos: constancia/{uid}.clr[id][deUid] = {v,ok,t}
 function cl3Resp(u,de){const c=clCfg();if(!c)return null;if(u===store.uid){const l=LS.get("clr:"+store.uid+":"+c.id+":"+de);if(l)return l}const x=(constL||[]).find(y=>y.uid===u);return x&&x.clr&&x.clr[c.id]&&x.clr[c.id][de]||null}
 function cl3Pedidos(u){u=u||store.uid;const ks=u===store.uid?new Set(misKs()):new Set();return pmLista().filter(x=>!x.no&&x.v===3&&x.uid!==u).map(x=>({de:x.uid,n:x.n,f:(x.fr||[]).find(f=>!f.sil&&(f.u===u||(!f.u&&((f.ek&&ks.has(f.ek))||(f.wk&&ks.has(f.wk)))))),t:x.t})).filter(p=>p.f)}
@@ -5659,7 +5665,7 @@ function pmObjCorto(x){const r=x&&x.rg&&clRg(x.rg);if(r)return{md:"MD",smd:"SMD"
 function pmVp(n){try{const r=rankDe(n||"");return r?r.V:0}catch(e){return 0}}
 function pmLogrX(x,yo){if(!x)return{t:0,p:0,e:0};const p=pmVp(x.n||(yo?miNombreFull()||miNombreCorto():""));let t=0;try{t=cl3Leg(x.uid)}catch(e){}if(yo){try{t=Math.max(t,cl3Logr(x))}catch(e){}}t=Math.max(t,p);
   // 3 dic: lo que le apalancaron cuenta para su rango (solo en su propia vista), no para su personal ni el Sistema
-  const ap=yo?apMio(clCfg()):0;return{t:t+ap,p,e:Math.max(0,t-p),ap}}
+  const ap=yo?apMio(clCfg()):0;return{t,p,e:Math.max(0,t-p),ap}}
 function pmPresN(uid){if(uid===store.uid){try{return +(constStats().mesPres)||0}catch(e){}}const x=(constL||[]).find(y=>y.uid===uid);return x?(+x.mesPres||0):0}
 function pmCierres(p){p=+p||0;return p>=500?Math.ceil(p/500):p>0?1:0}
 function pmPr(p){return Math.max(30,pmCierres(p)*10)}
@@ -14276,7 +14282,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261205094508";var busy=false,pend=null;
+(function(){var V="20261205104940";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
