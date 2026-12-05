@@ -12,6 +12,11 @@ const base = { cre: "CRE", tipo: "gran", fecha: "2026-11-22", hora: "15:45", lug
 await t("crear evento por autorizar", assertSucceeds(setDoc(doc(cre, "agendaEv/E1"), { ...base, aut: { st: "p", t: 1 } })));
 await t("NO crear evento ya autorizado", assertFails(setDoc(doc(cre, "agendaEv/E2"), { ...base, aut: { st: "ok", t: 1 } })));
 await t("NO crear evento sin aut", assertFails(setDoc(doc(cre, "agendaEv/E3"), { ...base })));
+// 4 dic: Senior+ (claim smd) publica su Gran evento para todos sin autorización
+{ const smd = env.authenticatedContext("SMD", { smd: true }).firestore();
+  await t("Senior crea Gran evento para todos sin aut", assertSucceeds(setDoc(doc(smd, "agendaEv/S1"), { ...base, cre: "SMD", ver: ["all"], verA: [], autU: [] })));
+  await t("NO sin smd crea Gran evento para todos", assertFails(setDoc(doc(cre, "agendaEv/S2"), { ...base, ver: ["all"], verA: [], autU: [] })));
+  await t("Senior cambia lugar de su evento", assertSucceeds(updateDoc(doc(smd, "agendaEv/S1"), { lugar: "Otro lugar" }))); }
 await t("crear junta libre", assertSucceeds(setDoc(doc(cre, "agendaEv/J1"), { ...base, tipo: "junta", ver: ["all"] })));
 // creador no se autoriza
 await t("NO creador se autoriza", assertFails(updateDoc(doc(cre, "agendaEv/E1"), { aut: { st: "ok", u: "CRE", t: 2 }, ver: ["all"] })));

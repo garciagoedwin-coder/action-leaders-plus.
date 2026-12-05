@@ -6,6 +6,7 @@
 // link del grupo del sistema en sisPriv (solo miembros), aprobaciones en aprob/{uid} (patrocinador directo o admin).
 // privAp/grupo: link del grupo del equipo, solo cuentas aprobadas.
 // 13/11/2026: presentación virtual v2 (viaje.html) guarda también w (WhatsApp del prospecto) y o (origen del link).
+// 4/12/2026: claim smd (Senior+) crea/abre su Gran evento para todos sin autorización (smdT).
 // 16/11/2026: Evento privado sin autorización (abreOk) y fotos de flyer en evFoto/{id}.
 // 15/11/2026: AUTORIZACIÓN de eventos (agendaEv.aut: p = por autorizar, ok, no). El creador no puede autorizarse;
 // quien autoriza (autU, miembro del Sistema de liderazgo) solo cambia aut y ver. Cupo público evCupo/{id} ligado a cada confirmación.
@@ -146,15 +147,17 @@ service cloud.firestore {
     }
     // Creador o anfitrión: no puede autorizar. Puede dejarlo igual, mandarlo a "p", y si ya estaba autorizado no puede cambiar fecha/hora/lugar sin volver a "p".
     function autCreOk(n, o) {
-      return autSt(n) == 'p' || (autSt(n) == autSt(o) && (autSt(o) != 'ok' || mismoLugar(n, o)));
+      return autSt(n) == 'p' || smdT() || (autSt(n) == autSt(o) && (autSt(o) != 'ok' || mismoLugar(n, o)));
     }
     // 16/11/2026: un Evento privado (sin "all") no pide autorización; para abrirlo a todos debe pasar por "p" (ver privado + verA con "all")
     function enAll(d, k) { return 'all' in d.get(k, []); }
-    function abreOk(n, o) { return n.get('tipo', '') != 'gran' || !enAll(n, 'ver') || enAll(o, 'ver'); }
+    // 4/12/2026 (Edwin): Senior Marketing Director o mayor (claim smd) publica su propio evento para todos sin autorización.
+    function smdT() { return signedIn() && request.auth.token.get('smd', false) == true; }
+    function abreOk(n, o) { return n.get('tipo', '') != 'gran' || !enAll(n, 'ver') || enAll(o, 'ver') || smdT(); }
     match /agendaEv/{id} {
       allow read: if socio();
       allow create: if socio() && request.resource.data.cre == request.auth.uid
-        && (isAdmin() || request.resource.data.get('tipo', '') != 'gran' || autSt(request.resource.data) == 'p'
+        && (isAdmin() || smdT() || request.resource.data.get('tipo', '') != 'gran' || autSt(request.resource.data) == 'p'
           || (!enAll(request.resource.data, 'ver') && !enAll(request.resource.data, 'verA')));
       allow update: if request.auth != null && request.resource.data.cre == resource.data.cre
         && (isAdmin() || ((resource.data.cre == request.auth.uid || request.auth.uid in resource.data.get('lidU', []))

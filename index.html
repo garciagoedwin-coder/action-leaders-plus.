@@ -1703,7 +1703,7 @@ body.pmOn #v-inicio>#compStrip,body.pmOn #v-inicio>#clStrip,body.pmOn #v-inicio>
 .rc3W{background:#0F2340;color:#fff;border-radius:18px;overflow:hidden}
 .rc3M{display:flex;align-items:center;gap:12px;padding:11px 14px;cursor:pointer}
 .rc3R{width:46px;height:46px;border-radius:50%;background:conic-gradient(#FB923C 0 var(--p),rgba(255,255,255,.14) 0);display:grid;place-items:center;flex:none}.rc3R b{width:38px;height:38px;border-radius:50%;background:#0F2340;display:grid;place-items:center;font:700 22px 'Barlow Condensed',sans-serif;color:#FB923C}
-.rc3M .t{display:block;font-size:15px}.rc3M small{display:block;font-size:12.5px;color:#CBD5E1}.rc3V{font-weight:700;font-size:13px;color:#7DD3FC;white-space:nowrap}
+.rc3M .t{display:block;font-size:15px}.rc3R b{font-size:15px!important;letter-spacing:-.02em}.rc3Cp{display:flex!important;gap:6px;margin-top:6px}.rc3Cp span{background:rgba(255,255,255,.1);border-radius:20px;padding:2px 9px;font-weight:700;color:#fff}.rc3Lg{margin:8px 4px 2px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rc3Ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rc3Ln .rv{color:#EA580C;font-weight:800}.rc3Ln .ic{font-weight:800}.rc3Ln .lv{color:var(--muted)}.rc3M small{display:block;font-size:12.5px;color:#CBD5E1}.rc3V{font-weight:700;font-size:13px;color:#7DD3FC;white-space:nowrap}
 .rc3D{background:#13294B;padding:6px 14px 14px}
 .rc3Two{display:flex;gap:8px;margin:6px 0 12px}.rc3Two div{flex:1;background:rgba(255,255,255,.07);border-radius:12px;padding:9px 10px}.rc3Two b{font:700 26px 'Barlow Condensed',sans-serif;color:#FB923C;display:block;line-height:1}.rc3Two b.c{color:#7DD3FC}.rc3Two small{font-size:11.5px;color:#CBD5E1}
 .rc3Cal{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}.rc3Cal span{aspect-ratio:1;border-radius:6px;background:rgba(255,255,255,.07);display:grid;place-items:center;font:700 13px 'Barlow Condensed',sans-serif;color:#64748B}.rc3Cal .f{background:linear-gradient(135deg,#F59E0B,#EA580C);color:#fff}.rc3Cal .v{background:#7C3AED;font-size:11px}.rc3Cal .h{outline:2px dashed #FB923C;outline-offset:-2px;background:transparent;color:#fff}.rc3Cal .x{background:rgba(255,255,255,.12);color:#94A3B8}
@@ -6761,16 +6761,18 @@ function rc3Premio(){const P=(T.config||{}).premios;if(!P||!P.racha||Date.now()>
 function rc3Mio(L,mine){const c=constStats(),op=!!LS.get("rc3Open"),N=rcNivel(c.rv),dm=diasMes(),hp=Math.round(dayScore(day)*ROUTINE.length),fal=ROUTINE.length-hp;
   const vn=vidaN(c),f7=Math.max(1,7-(+c.vr||0)),vida=(vn>0?`❤️ ${vn} ${vn===1?"vida guardada":"vidas guardadas"}`:"❤️ Sin vidas guardadas")+(c.vu?` · 🛡️ usó una el ${rcDiaN(c.vu)}`:"")+(vn>=VIDA_MAX?" · máximo "+VIDA_MAX:c.vg?" · la próxima se gana el otro mes":` · ${vn>0?"otra":"gane una"} en ${f7} ${f7===1?"día":"días"}`);
   const pct=Math.min(100,Math.round((+c.vr||0)*100/Math.max(1,dm)));
-  const top=`<div class="rc3M" data-rc3t><span class="rc3R" style="--p:${pct}%"><b>${c.rv}</b></span><span class="grow" style="min-width:0"><b class="t">${N.i?N.i+" ":""}${c.rv} ${c.rv===1?"día":"días"} seguidos${vn>0?" · ❤️"+(vn>1?vn:""):c.vu?" · 🛡️":""}</b><small>${esc(mesNom().split(" ")[0].replace(/^./,m=>m.toUpperCase()))} · racha del mes ${+c.vr||0}/${dm} · ${+c.mesPres||0} ${+c.mesPres===1?"persona":"personas"}${mine?" · va #"+mine.rk:""}</small></span><span class="rc3V">${op?"Cerrar ▴":"Ver ▾"}</span></div>`;
+  const top=`<div class="rc3M" data-rc3t><span class="rc3R" style="--p:${pct}%"><b>${+c.vr||0}/${dm}</b></span><span class="grow" style="min-width:0"><b class="t">${mine&&mine.rk===1?"👑 Va #1 · ":mine?"Va #"+mine.rk+" · ":""}racha del mes ${+c.vr||0}/${dm}${vn>0?" · ❤️"+(vn>1?vn:""):c.vu?" · 🛡️":""}</b><small style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">♾️ ${c.rv} ${c.rv===1?"día seguido":"días seguidos"} de por vida</small><small class="rc3Cp"><span>🎤 ${+c.mesPres||0} ${+c.mesPres===1?"persona":"personas"}</span>${(()=>{let ic=null;try{ic=icYo()}catch(e){}return ic==null?"":`<span>⚡ IC ${ic}%</span>`})()}</small></span><span class="rc3V">${op?"Cerrar ▴":"Ver ▾"}</span></div>`;
   if(!op)return `<div class="rc3W">${top}</div>`;
   const m0=TODAY.slice(0,7)+"-01",dd=parseK(m0),ult=new Date(dd.getFullYear(),dd.getMonth()+1,0).getDate();let cal="";
   for(let i=1;i<=ult;i++){const k=m0.slice(0,8)+String(i).padStart(2,"0");let cl="";if(k<=TODAY&&k>=CONST_INI){const v=dayScore(k===TODAY?day:weekCache[k],k);cl=v>=1?"f":(c.vus||[c.vu]).includes(k)?"v":k===TODAY?"h":"x"}cal+=`<span class="${cl}">${cl==="v"?"🛡️":i}</span>`}
   return `<div class="rc3W op">${top}<div class="rc3D"><div class="rc3Two"><div><b>${c.rv}</b><small>🔥 Racha · días seguidos<br>no se reinicia el día 1</small></div><div><b class="c">${+c.vr||0}/${dm}</b><small>🏆 Racha del mes<br>si falla vuelve a 0 · cuenta para el premio</small></div></div>
    <p class="rc3Bal">🎤 <b>${+c.mesPres||0}</b> ${+c.mesPres===1?"persona distinta":"personas distintas"} · ${+c.mesPresT||0} ${+c.mesPresT===1?"presentación":"presentaciones"} este mes</p><div class="rc3Cal">${cal}</div><p class="rc3H">${vida} · se gana una con 7 días seguidos y se guardan para el otro mes · 🛡️ = día salvado (no suma)${fal>0?` · Hoy <b>le ${fal===1?"falta 1 acción":"faltan "+fal+" acciones"}</b>`:dayScore(day)<1?" · Hoy <b>le falta su declaración</b>":" · <b>¡Hoy ya sumó! ✅</b>"}</p>
    <div class="rc3Lv"><span>🔥 1–6</span><span>🔥🔥 7–13</span><span>💎 14–29</span><span>👑 30+</span></div></div></div>`}
+// 4 dic (Edwin): IC del mes de cualquier socio desde su constancia (igual que idxPers en mes: cuenta hasta ayer).
+function rc3IC(x){if(!x)return null;let pts=+x.mesPts||0,d=diasMes();const hoyP=x.fecha===TODAY?(+x.hoy||0)*ROUTINE.length/100:0;if(d>1){d-=1;pts=Math.max(0,pts-hoyP)}const pos=ROUTINE.length*d;return pos>0?Math.min(100,Math.round(pts*100/pos)):null}
 function rc3Lista(L){if(!L.length)return"";const dm=diasMes();
   // 15 nov (Edwin): fila limpia. Número grande = presentaciones del mes; línea = racha de por vida + días del mes; punto verde = rutina de hoy completa; detalle al tocar.
-  return `<div class="card rc3L">${L.map(x=>{const yo=x.uid===store.uid,cY=yo?(()=>{try{return constStats()}catch(e){return null}})():null,rv=Math.max(cY?+cY.rv||0:0,+x.rv||0),vr=Math.min(diasMes(),Math.max(cY?+cY.vr||0:0,+x.vr||0)),ok=hoyFull(x),pr=+x.mesPres||0;return `<div class="rc3Row${yo?" yo":""}${x.rk<=3?" t"+x.rk:""}" data-rc3d="${esc(x.uid)}"><span class="rc3Pos">${x.rk===1?"👑":x.rk}</span><span class="rc3Av">${avHTML(x.nombre,yo,false)}${ok?'<i class="rc3Ok" title="Rutina de hoy completa"></i>':""}</span><span class="grow" style="min-width:0"><b class="nm">${yo?"Usted":esc(nv(x.nombre))}</b><small>${rv?"🔥 "+rv+" "+(rv===1?"día seguido":"días seguidos"):"Sin racha"} · ${vr}/${dm}</small></span>${yo?"":constIc(x)}<span class="rc3N"><b>${pr}</b><small>${pr===1?"persona":"personas"}</small></span></div>`}).join("")}</div>`}
+  return `<div class="card rc3L">${L.map(x=>{const yo=x.uid===store.uid,cY=yo?(()=>{try{return constStats()}catch(e){return null}})():null,rv=Math.max(cY?+cY.rv||0:0,+x.rv||0),vr=Math.min(diasMes(),Math.max(cY?+cY.vr||0:0,+x.vr||0)),ok=hoyFull(x),pr=+x.mesPres||0;return `<div class="rc3Row${yo?" yo":""}${x.rk<=3?" t"+x.rk:""}" data-rc3d="${esc(x.uid)}"><span class="rc3Pos">${x.rk===1?"👑":x.rk}</span><span class="rc3Av">${avHTML(x.nombre,yo,false)}${ok?'<i class="rc3Ok" title="Rutina de hoy completa"></i>':""}</span><span class="grow" style="min-width:0"><b class="nm">${yo?"Usted":esc(nv(x.nombre))}</b><small class="rc3Ln">🔥 <b class="rv">${vr}/${dm}</b> · ${(()=>{const ic=yo?(()=>{try{return icYo()}catch(e){return null}})():rc3IC(x);return ic==null?"":`<b class="ic" style="color:${ic>=70?"#16A34A":ic>=40?"#D97706":"#DC2626"}">⚡ IC ${ic}%</b> · `})()}<span class="lv">♾️ ${rv}</span></small></span>${yo?"":constIc(x)}<span class="rc3N"><b>${pr}</b><small>${pr===1?"persona":"personas"}</small></span></div>`}).join("")}</div>`}
 function rc3Det(uid){const x=(constL||[]).find(y=>y.uid===uid);if(!x)return;const N=rcNivel(+x.rv||0),dm=diasMes(),yo=x.uid===store.uid,rv=+x.rv||0;
   const vn=vidaN(x),vida=vn>0?`❤️ ${vn} ${vn===1?"vida guardada":"vidas guardadas"}`:x.vu?"🛡️ Usó su vida":"Sin vidas guardadas";
   openSheet(`<div class="row" style="gap:12px;align-items:center"><span class="rc3Av">${avHTML(x.nombre,yo,false)}</span><div class="grow" style="min-width:0"><h2 style="margin:0">${yo?"Usted":esc(nv(x.nombre))}</h2>${premN(x.nombre)}<small class="muted" style="display:block">${N.i?N.i+" "+N.t:"Sin racha"} · ${vida}</small></div></div>
@@ -6781,7 +6783,7 @@ document.addEventListener("click",e=>{const r=e.target.closest("[data-rc3d]");if
 function rc3Persigue(L,mine){if(!mine)return `<div class="rc3Y">🎯 Complete su rutina hoy y entre al ranking del mes 💪</div>`;if(mine.rk===1)return `<div class="rc3Y">👑 <b>¡Usted va primero!</b> Defienda su lugar completando su rutina hoy</div>`;
   const a=L[mine.rk-2];if(!a)return"";const f=(+a.vr||0)-(+mine.vr||0),n=esc(String(nv(a.nombre)).split(" ").slice(0,2).join(" "));
   return `<div class="rc3Y">🎯 <b>Persiga a ${n}:</b> ${f<=0?`empatan en ${+mine.vr||0} días de racha del mes · ${volMesN(a.nombre)>volMesN(mine.nombre)?`le gana en volumen del mes (${volMesN(a.nombre)} pts)`:(+a.mesPres||0)>(+mine.mesPres||0)?`le saca ${(+a.mesPres||0)-(+mine.mesPres||0)} ${(+a.mesPres||0)-(+mine.mesPres||0)===1?"persona presentada":"personas presentadas"}`:"le gana en puntos del mes"}`:f===1?"va 1 día arriba · complete hoy y lo alcanza":`va ${f} días arriba · no afloje`} 💪</div>`}
-function rc3HTML(L,mine){return rc3Premio()+rc3Mio(L,mine)+rc3Persigue(L,mine)+rc3Lista(L)}
+function rc3HTML(L,mine){return rc3Premio()+rc3Mio(L,mine)+`<p class="rc3Lg">🔥 racha del mes · ⚡ Índice de Constancia · ♾️ racha de por vida</p>`+rc3Persigue(L,mine)+rc3Lista(L)}
 document.addEventListener("click",e=>{if(!e.target.closest("[data-rc3t]"))return;LS.set("rc3Open",LS.get("rc3Open")?0:1);try{renderEquipo()}catch(x){}});
 // Banner "cambio en el top 3" en Avisos de hoy: compara el top 3 del mes con el último que vio este teléfono
 function rc3Top(){try{const el=$("#rc3Strip");if(!el)return;if(!acc3On()||!constL){el.hidden=true;return}
@@ -7635,7 +7637,10 @@ function h4Ini(k){try{const n=new Date();
   if(k==="eqzStrip"){const up=eqzArriba(),H=(EVQ||[]).filter(e=>(up.includes(e.cre)||e.cre===store.uid)&&e.act!==false).map(e=>eqzProx(e)).filter(x=>x&&x.f===TODAY).sort((a,b)=>a.t-b.t);return H[0]?H[0].t:null}
   if(k==="evHoy"){const H=(EVA||[]).filter(e=>e.fecha===TODAY&&!e.cancel&&!evaFin(e)&&!evaPend(e)).sort((a,b)=>evaIni(a)-evaIni(b));return H[0]?evaIni(H[0]):null}}catch(e){}return null}
 function h4Txt(el){const bt=new Set([...el.querySelectorAll("button,a")].map(b=>(b.innerText||"").trim()).filter(Boolean));
-  const L=(el.innerText||"").split("\n").map(s=>s.trim()).filter(s=>s&&s.length>1&&!bt.has(s)&&/[a-záéíóúñü0-9]/i.test(s));let kk="";
+  // 4 dic: si el aviso no se está dibujando (otra pestaña, oculto), innerText sale pegado: se arma por pedazos de texto fuera de botones.
+  let raw=el.innerText||"";if(!el.getClientRects().length){const P=[];let cur="";const BK=/^(DIV|P|B|STRONG|SMALL|H1|H2|H3|H4|LI|SECTION)$/,fl=()=>{const t=cur.replace(/\s+/g," ").trim();if(t)P.push(t);cur=""};
+    const w=n=>{for(const c of n.childNodes){if(c.nodeType===3)cur+=c.textContent;else if(c.nodeType===1&&!/^(BUTTON|A|SCRIPT|STYLE)$/.test(c.tagName)){const b=BK.test(c.tagName);if(b)fl();w(c);if(b)fl()}}};w(el);fl();if(P.length)raw=P.join("\n")}
+  const L=raw.split("\n").map(s=>s.trim()).filter(s=>s&&s.length>1&&!bt.has(s)&&/[a-záéíóúñü0-9]/i.test(s));let kk="";
   if(L.length>1&&L[0].length<48&&/[A-ZÁÉÍÓÚÑ]/.test(L[0])&&L[0]===L[0].toUpperCase())kk=L.shift();return{kk,t:L[0]||"",s:L[1]||""}}
 function h4Bt(el){return [...el.querySelectorAll("button,a")].find(b=>{const t=(b.innerText||"").trim();return t&&!/^[✕▾▴×]+$/.test(t)&&!b.classList.contains("avX")&&b.getClientRects().length})||null}
 function h4Comp(){if(pmOn())return null;const czo=czOn(),vf=()=>{let rk=null;try{rk=rankDe(miNombreFull()||miNombreCorto())}catch(e){}return rk||{A:0,V:0}};
@@ -7659,17 +7664,21 @@ function h4Items(){const box=$("#avBox"),U=[],H=[],I=[];
   if(box)box.querySelectorAll(".avSl").forEach(sl=>{if(sl.hidden)return;const k=sl.dataset.k,el=document.getElementById(k);if(!el||el.hidden)return;const M=H4_M[k]||["i","#0A7DAD","🔔","AVISO"];
     if(M[0]==="h"){const i=h4Ini(k);if(i&&Date.now()<i-36e5)return}
     const tc=el.textContent;let Q=h4Cache.get(el);if(!Q||Q.tc!==tc){const X0=h4Txt(el),bt0=h4Bt(el);Q={tc,X:X0,bt:bt0,bl:bt0?(bt0.innerText||"").trim().replace(/\s+/g," "):""};h4Cache.set(el,Q)}const X=Q.X;if(!X.t)return;const bt=Q.bt,bl=Q.bl,corto=bl&&bl.length<=13;
-    const it={k,g:M[0],c:M[1],ic:M[2],kk:X.kk||M[3],t:X.t,s:X.s,b:corto?bl:"Ver ›",fn:corto?()=>bt.click():null};(M[0]==="u"?U:M[0]==="h"?H:I).push(it)});
+    const it={k,g:M[0],c:M[1],ic:M[2],kk:X.kk||M[3],t:X.t,s:X.s,b:corto?bl:"Ver ›",fn:corto?()=>{const b2=bt&&bt.isConnected?bt:h4Bt(el);if(b2)b2.click();else h4Det(k)}:null};(M[0]==="u"?U:M[0]==="h"?H:I).push(it)});
+  {const v=h4EvAut();if(v)U.unshift(v)}
   {const c=h4Cita();if(c)H.push(c)}
   const C=h4Comp(),R=h4Rank(),GN=h4Gan(),A=[...U];if(GN)A.push(GN);if(C&&C.g==="c1")A.push(C);A.push(...H);if(C&&C.g==="c2")A.push(C);if(R)A.push(R);A.push(...I);
   const mas=A.slice(4);if(C&&C.g==="x")mas.unshift(C);window._h4Mas=mas;return A.slice(0,4)}
+// 4 dic (Edwin): evento por autorizar = urgente en el carrusel y en la campanita hasta que se autorice.
+function evaPorAut(){try{return (typeof EVA!=="undefined"&&EVA||[]).filter(e=>evaPuedeAut(e)&&!e.cancel&&(e.fecha||"")>=TODAY)}catch(e){return[]}}
+function h4EvAut(){const L=evaPorAut();if(!L.length)return null;const e=L[0];return{k:"evaut",g:"u",c:"#DC2626",ic:"📝",kk:L.length>1?L.length+" EVENTOS POR AUTORIZAR":"EVENTO POR AUTORIZAR",t:String(e.creN||"Un líder").split(" ")[0]+" · "+evaNom(e,0),s:evaCuando(e)+(e.ciudad?" · "+e.ciudad:""),b:"Revisar",fn:()=>evaVer(e)}}
 let h4Mv=[];function h4Back(){h4Mv.forEach(([el,p,nx])=>{try{if(el.parentNode!==p){if(nx&&nx.parentNode===p)p.insertBefore(el,nx);else p.appendChild(el)}}catch(e){}});h4Mv=[]}
 function h4Det(k){const ids=k==="comp"?(czOn()?["czIni","clStrip"]:["compStrip","clStrip"]):[k];
   try{if(k==="comp"){LS.set("czOpen","1");LS.set("cpOpen","1");renderComp(true)}}catch(e){}
   openSheet(`<div id="h4Sh"></div><button class="btn ghost" data-close style="width:100%;margin-top:12px">Cerrar</button>`);const sh=$("#h4Sh");
   ids.forEach(id=>{const el=document.getElementById(id);if(!el||el.hidden||!el.innerHTML.trim())return;h4Mv.push([el,el.parentNode,el.nextSibling]);sh.appendChild(el)});
   if(!sh.children.length){closeSheet();toast("Ya no hay nada pendiente aquí ✅")}}
-function h4Abrir(k){if(k==="gan"){window._ganOpen=1;window._ganConf=1;try{renderGan()}catch(e){}h4Det("ganCard");return}if(k==="rank"){eqTab="ranking";rankMetric="nuevos";try{setSeg("eqSeg",eqTab)}catch(e){}go("equipo");renderEquipo();return}
+function h4Abrir(k){if(k==="evaut"){const L=evaPorAut();if(L[0])evaVer(L[0]);else toast("Ya no hay eventos por autorizar ✅");return}if(k==="gan"){window._ganOpen=1;window._ganConf=1;try{renderGan()}catch(e){}h4Det("ganCard");return}if(k==="rank"){eqTab="ranking";rankMetric="nuevos";try{setSeg("eqSeg",eqTab)}catch(e){}go("equipo");renderEquipo();return}
   if(k==="cita"){go("agenda");return}h4Det(k)}
 let h4R=0;function h4Q(){if(h4R)return;h4R=requestAnimationFrame(()=>{h4R=0;try{h4Pinta()}catch(e){}})}
 function h4Pinta(){const w=$("#h4");if(!w)return;const on=H4_ON();document.body.classList.toggle("h4on",on);if(!on){w.hidden=true;return}try{avMover()}catch(e){}
@@ -8395,7 +8404,7 @@ function pendPinta(){try{pushPinta()}catch(e){}try{recStrip()}catch(e){}const el
 function avNoLeidos(){try{const v=+LS.get("pushVisto")||0;return ((pushDoc&&pushDoc.h)||[]).filter(x=>(x.t||0)>v).length}catch(e){return 0}}
 // "Nuevo" = rutina de hoy pendiente (1 vez al día) + solicitudes/eventos que no ha visto + avisos sin leer. Al abrir la campanita queda en 0.
 function avIdsPend(){const pe=(typeof EVA!=="undefined"&&EVA||[]).filter(e=>(e.lidU||[]).includes(store.uid)&&!(e.conf||{})[store.uid]&&e.cre!==store.uid);
-  let vl=[];try{vl=valLista().map(x=>"v"+x.uid)}catch(e){}return (l3P||[]).map(x=>"p"+x.id).concat((l3D||[]).map(x=>"d"+x.id+(x.estado||"")),pe.map(e=>"e"+e.id),vl)}
+  let vl=[];try{vl=valLista().map(x=>"v"+x.uid)}catch(e){}let ea=[];try{ea=evaPorAut().map(e=>"a"+e.id+((e.aut||{}).t||""))}catch(e){}return (l3P||[]).map(x=>"p"+x.id).concat((l3D||[]).map(x=>"d"+x.id+(x.estado||"")),pe.map(e=>"e"+e.id),vl,ea)}
 function avNuevos(){try{const vis=LS.get("avVis")||[],rut=dayScore(day)<1&&LS.get("avRutD")!==TODAY?1:0;return rut+avIdsPend().filter(k=>!vis.includes(k)).length+avNoLeidos()}catch(e){return 0}}
 function avMarcar(){try{LS.set("avRutD",TODAY);LS.set("avVis",avIdsPend().slice(-60));LS.set("pushVisto",Date.now())}catch(e){}}
 function bellPinta(){try{pendPinta()}catch(e){}const b=$("#bellBtn");if(!b)return;if(!store.uid){b.hidden=true;return}
@@ -8412,14 +8421,14 @@ function avScroll(id,n){n=n||0;setTimeout(()=>{const r=$(id);if(r&&!r.hidden){r.
 function avEq(t){eqTab=t;try{setSeg("eqSeg",eqTab)}catch(e){}go("equipo");try{renderEquipo()}catch(e){}}
 const PMG_URL="media/guias/planificar-mi-mes.pdf";function pmGuia(){try{pdfVer(PMG_URL,"Guía · Planifique su mes","Guia-Planificar-mi-mes.pdf")}catch(e){location.href=PMG_URL}}
 document.addEventListener("click",e=>{const a=e.target.closest("[data-pmgu]");if(a){e.preventDefault();e.stopPropagation();pmGuia()}},true);
-function avIr(k){if(k==="pmg"){pmGuia();return}if(String(k).startsWith("h4:")){try{h4Abrir(String(k).slice(3))}catch(e){}return}try{
+function avIr(k){if(k==="pmg"){pmGuia();return}if(String(k).startsWith("ea:")){const e=(EVA||[]).find(y=>y.id===String(k).slice(3));if(e){go("agenda");setTimeout(()=>evaVer(e),300)}return}if(String(k).startsWith("h4:")){try{h4Abrir(String(k).slice(3))}catch(e){}return}try{
   if(k==="camp"){catF="camp";try{LS.set("catF","camp")}catch(e){}go("crm");setTimeout(()=>{try{renderCRM()}catch(e){}},300);return}
   if(k==="apal"){eqTab="mios";LS.set("snvOpen",1);go("equipo");(async()=>{await apalCargar(true);try{renderEquipo()}catch(e){}const x=(APL||[]).find(z=>z.pat===store.uid&&z.st==="p");if(x)apConf(x);else setTimeout(()=>{const e=$("#snvCard");if(e)e.scrollIntoView({block:"start",behavior:"smooth"})},400)})();return}
   if(/^fel_(np|ir)_/.test(k)){const[,t,...u]=k.split("_");felAbrir(t,u.join("_"));return}
   if(k==="np"){go("academia");setTimeout(()=>{try{npCurso()}catch(e){}},400);return}
   if(k==="cl"){go("inicio");setTimeout(()=>{try{cl3Ir()}catch(e){}},500);return}
   if(/^clf_/.test(k)){go("inicio");const id=k.slice(4),tr=(n)=>{if(constL&&cl40Dat(id)){try{const c=clCfg(),K="clFly:"+c.id,V=LS.get(K)||[];if(!V.includes(id))LS.set(K,V.concat([id]))}catch(e){}cl40Ver(id)}else if(n<8){if(!constL&&n===0)Promise.resolve(loadConst()).catch(()=>{});setTimeout(()=>tr(n+1),900)}else clVer()};tr(0);return}
-  if(k==="val"){go("inicio");(async()=>{try{await loadMios(true)}catch(e){}try{await irValsCargar()}catch(e){}valStrip();try{avBoxMostrar("valStrip")}catch(e){}setTimeout(()=>{const e=$("#valStrip");if(e&&!e.hidden){const s=e.closest(".avSl");if(s)s.scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"});const b=$("#avBox");if(b)b.scrollIntoView({behavior:"smooth",block:"start"})}},400)})();return}
+  if(k==="val"){go("inicio");(async()=>{try{await loadMios(true)}catch(e){}try{await irValsCargar()}catch(e){}valStrip();try{avBoxMostrar("valStrip")}catch(e){}if(H4_ON()){const v=valLista();if(v.length===1){const b=document.querySelector('#valStrip [data-irv]');if(b){b.click();return}}h4Det("valStrip");return}setTimeout(()=>{const e=$("#valStrip");if(e&&!e.hidden){const s=e.closest(".avSl");if(s)s.scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"});const b=$("#avBox");if(b)b.scrollIntoView({behavior:"smooth",block:"start"})}},400)})();return}
   if(k==="mat"){go("academia");setTimeout(()=>{try{acaMateriales()}catch(e){}},300);return}
   if(k==="ir"){go("inicio");setTimeout(()=>{try{irLista()}catch(e){}},400);return}
   if(k==="np"){go("academia");setTimeout(()=>{try{npCurso()}catch(e){}},300);return}
@@ -8460,6 +8469,7 @@ async function avisosCentro(_r){ // 11 nov: abre al instante con lo guardado y s
   (l3P||[]).forEach(x=>P.push(["📞",`${x.lz||x.lzE?"Lanzamiento":"Llamada de 3"} de ${(x.deN||x.n||"un socio").split(" ")[0]} por responder`,"","Responder","ag"]));
   if((l3D||[]).length)P.push(["📬",`${l3D.length===1?"1 respuesta":l3D.length+" respuestas"} a sus solicitudes`,"","Ver","ag"]);
   if(pe.length)P.push(["🎤",`${pe.length===1?"1 invitación":pe.length+" invitaciones"} a evento por confirmar`,"","Ver","ag"]);
+  try{evaPorAut().forEach(e=>P.push(["📝","Evento por autorizar: "+String(e.creN||"Un líder").split(" ")[0],evaNom(e,0)+" · "+evaCuando(e),"Revisar","ea:"+e.id]))}catch(e){}
   try{const vl=valLista();if(vl.length)P.push(["✅",vl.length===1?((vl[0].registro||{}).nombre||"Un socio").split(" ")[0]+" pide que valide su presentación":vl.length+" socios piden que valide su presentación","Inicio Rápido · primera presentación solo","Validar","val"])}catch(e){}
   const M4=(()=>{try{return H4_ON()?(h4Items(),(window._h4Mas||[]).map(x=>[x.ic,x.t,x.s,"Ver","h4:"+x.k])):[]}catch(e){return[]}})();
   const v=+LS.get("pushVisto")||0,H=((pushDoc&&pushDoc.h)||[]).slice().reverse(),d0=avHoy0(),Hh=H.filter(x=>(x.t||0)>=d0),Ha=H.filter(x=>(x.t||0)<d0);
@@ -8964,7 +8974,10 @@ const evaAutSt=e=>(e&&e.aut&&e.aut.st)||"ok"; // sin aut = eventos de antes (ya 
 const evaPend=e=>evaAutSt(e)!=="ok";
 function evaPuedeVer(e){return !evaPend(e)||isAdmin||e.cre===store.uid||(e.autU||[]).includes(store.uid)}
 function evaPuedeAut(e){return evaAutSt(e)==="p"&&e.cre!==store.uid&&(!!isAdmin||(e.autU||[]).includes(store.uid))}
-function evaAutores(){const yo=miRangoIdx();return miLinea().filter(x=>{let r=-1;try{r=rangoActualIdx({},x.n)}catch(z){}return r>yo&&(T.lideres||[]).some(l=>lzNs(l).includes(nrmN(x.n)))}).map(x=>x.uid).slice(0,10)}
+// 4 dic (Edwin): autorizan los Senior Marketing Director o mayores de la línea de arriba del creador que sean del Sistema.
+// Si el creador ya es Senior o mayor, su evento no pide autorización (claim smd en las reglas).
+function evaSinAut(){try{return !!isAdmin||miRangoIdx()>=3}catch(e){return !!isAdmin}}
+function evaAutores(){const yo=miRangoIdx();return miLinea().filter(x=>{let r=-1;try{r=rangoActualIdx({},x.n)}catch(z){}return r>=3&&r>yo&&(T.lideres||[]).some(l=>lzNs(l).includes(nrmN(x.n)))}).map(x=>x.uid).slice(0,10)}
 function evaVerPend(cre,autU){return [...new Set(["u:"+cre,"adm"].concat((autU||[]).map(u=>"u:"+u)))]}
 const evaTk=e=>(+e.tk||0)>0?"L "+Number(e.tk).toLocaleString("es-HN"):"Gratis";
 function evaWaN(t){let d=String(t||"").replace(/\D/g,"");if(d.length===8)d="504"+d;return d.length>=10&&d.length<=15?d:""}
@@ -9311,7 +9324,7 @@ function evaEditar(e){const bx=!!e.bx,gran=e.tipo==="gran",nu=gran&&evaDs(e)>0,f
       const upd=Object.assign({},d);if(cambio){const c0=e.cam&&e.cam.t&&Date.now()-e.cam.t<EVA_CAMH?e.cam:null;
         upd.cam={t:Date.now(),u:store.uid,por:miRegistro().nombre||miNombreCorto()||"",f:c0?c0.f:e.fecha,h:c0?c0.h:e.hora,l:c0?c0.l:lugar(e)}}
       // 15 nov: evento autorizado que cambia fecha/hora/lugar → vuelve a «por autorizar»; si no fue autorizado, se reenvía
-      if(gran&&!isAdmin&&e.aut&&(e.verA||e.ver||[]).includes("all")&&((cambio&&evaAutSt(e)==="ok")||evaAutSt(e)==="no")){const A=(e.autU&&e.autU.length)?e.autU:evaAutores();upd.aut={st:"p",t:Date.now(),nt:false};upd.autU=A;if(evaAutSt(e)==="ok")upd.verA=e.ver;upd.ver=evaVerPend(e.cre,A)}
+      if(gran&&!isAdmin&&!evaSinAut()&&e.aut&&(e.verA||e.ver||[]).includes("all")&&((cambio&&evaAutSt(e)==="ok")||evaAutSt(e)==="no")){const A=(e.autU&&e.autU.length)?e.autU:evaAutores();upd.aut={st:"p",t:Date.now(),nt:false};upd.autU=A;if(evaAutSt(e)==="ok")upd.verA=e.ver;upd.ver=evaVerPend(e.cre,A)}
       const b=$("#edOk");b.disabled=true;try{await store.db.doc("agendaEv/"+e.id).update(upd)}catch(x){b.disabled=false;toast(evaErrEd(x));return}
       if(foto){try{await store.db.doc("evFoto/"+e.id).set({f:foto,cre:store.uid,t:Date.now()});EVF[e.id]=foto}catch(x){toast("Se guardó, pero la foto no ("+errCod(x)+")")}}else if(foto==="")EVF[e.id]="";
       if((+d.cupo||0)!==(+e.cupo||0)&&e.cre===store.uid)evCupoSet(Object.assign({},e),+d.cupo||0);
@@ -9348,8 +9361,10 @@ async function evaVisCambiar(e){const ab=evaAbierta(e),mio=e.cre===store.uid;let
   if(!ab&&!verP)verP=(e.ver||[]).slice();
   const upd=ab?{ver:verP,vis:visP,verP,visP}:{ver:["all"],vis:"abierto",verP,visP};if(evaPend(e)){upd.verA=upd.ver;delete upd.ver}
   // 16 nov: un Evento privado que se abre a todos pasa por autorización (las reglas no dejan abrirlo directo)
-  else if(!ab&&e.tipo==="gran"&&!isAdmin){const A=(e.autU&&e.autU.length)?e.autU:evaAutores();Object.assign(upd,{verA:["all"],ver:evaVerPend(e.cre,A),autU:A,aut:{st:"p",t:Date.now(),nt:false}})}
-  try{await store.db.doc("agendaEv/"+e.id).update(upd)}catch(x){toast("No se pudo cambiar: "+(x&&x.code||""));return}
+  else if(!ab&&e.tipo==="gran"&&!isAdmin&&!evaSinAut()){const A=(e.autU&&e.autU.length)?e.autU:evaAutores();Object.assign(upd,{verA:["all"],ver:evaVerPend(e.cre,A),autU:A,aut:{st:"p",t:Date.now(),nt:false}})}
+  try{await store.db.doc("agendaEv/"+e.id).update(upd)}catch(x){
+    if(errCod(x)==="permission-denied"&&!ab&&e.tipo==="gran"&&!isAdmin&&!upd.aut&&!evaPend(e)){const A=(e.autU&&e.autU.length)?e.autU:evaAutores();Object.assign(upd,{verA:["all"],ver:evaVerPend(e.cre,A),autU:A,aut:{st:"p",t:Date.now(),nt:false}});try{await store.db.doc("agendaEv/"+e.id).update(upd)}catch(y){toast("No se pudo cambiar: "+errCod(y));return}}
+    else{toast("No se pudo cambiar: "+(x&&x.code||""));return}}
   Object.assign(e,upd);const E=(EVA||[]).find(y=>y.id===e.id);if(E)Object.assign(E,upd);try{renderEvA()}catch(x){}
   toast(ab?"🔒 Ahora solo la ve su línea":upd.aut?"⏳ Enviado a autorizar. Cuando lo autoricen, lo verán todos los socios.":"🌎 Abierta: todos los socios la verán en su Agenda");closeSheet();setTimeout(()=>evaVer(e),300)}
 async function evaVer(e){let file=null;const o=evaDatos(e),mio=e.cre===store.uid,conf=e.conf||{},pend=evaPend(e),st=evaAutSt(e),pAut=evaPuedeAut(e);
@@ -9595,8 +9610,11 @@ async function abrirCrearEva(kind,pre){if(!store.db||!(regDoc&&regDoc.registro))
       const visP="junta",verP=[...new Set(evaVerPriv(visP,Lin,lidU))],ver=d.vis==="abierto"?["all"]:verP;
       const doc=Object.assign({},d,ex,{cre:store.uid,creN:yo,lidU,ver,verP,visP,vL:rsvpVL(lidU),conf:{[store.uid]:"ok"},t:Date.now()});
       // Evento para todos los socios: queda «por autorizar» (solo lo ven el creador, quienes autorizan y los admins; al autorizar, ver = verA). Mi línea: sin autorización.
-      if(d.tipo==="gran"){if(isAdmin)doc.aut={st:"ok",u:store.uid,n:yo,t:Date.now()};else if(d.vis==="abierto"){const A=evaAutores();doc.autU=A;doc.verA=ver;doc.ver=evaVerPend(store.uid,A);doc.aut={st:"p",t:Date.now(),nt:false}}}
-      const b=$("#evOk");b.disabled=true;try{const ref=await evCol().add(doc);doc.id=ref.id}catch(x){b.disabled=false;toast(errCod(x)==="permission-denied"?"No se pudo publicar: falta pegar las reglas nuevas en Firebase.":"No se pudo publicar ("+errCod(x)+")");return}
+      if(d.tipo==="gran"){if(isAdmin)doc.aut={st:"ok",u:store.uid,n:yo,t:Date.now()};else if(d.vis==="abierto"&&!evaSinAut()){const A=evaAutores();doc.autU=A;doc.verA=ver;doc.ver=evaVerPend(store.uid,A);doc.aut={st:"p",t:Date.now(),nt:false}}}
+      const b=$("#evOk");b.disabled=true;
+      // Senior sin la marca aún (o reglas sin pegar): si Firebase lo rechaza, se manda a autorizar como antes.
+      if(d.tipo==="gran"&&!isAdmin&&d.vis==="abierto"&&!doc.aut){try{const ref=await evCol().add(doc);doc.id=ref.id}catch(x){if(errCod(x)!=="permission-denied"){b.disabled=false;toast("No se pudo publicar ("+errCod(x)+")");return}const A=evaAutores();doc.autU=A;doc.verA=ver;doc.ver=evaVerPend(store.uid,A);doc.aut={st:"p",t:Date.now(),nt:false}}}
+      if(!doc.id)try{const ref=await evCol().add(doc);doc.id=ref.id}catch(x){b.disabled=false;toast(errCod(x)==="permission-denied"?"No se pudo publicar: falta pegar las reglas nuevas en Firebase.":"No se pudo publicar ("+errCod(x)+")");return}
       if(foto){try{await store.db.doc("evFoto/"+doc.id).set({f:foto,cre:store.uid,t:Date.now()});EVF[doc.id]=foto}catch(x){toast("El evento quedó publicado, pero la foto no se pudo guardar ("+errCod(x)+")")}}
       if(doc.cupo)evCupoSet(doc,doc.cupo);
       try{cv6Guardar(doc,foto)}catch(x){}

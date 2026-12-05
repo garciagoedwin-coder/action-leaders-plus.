@@ -6,7 +6,9 @@
 // Logs públicos: SOLO conteos, nunca nombres, correos ni teléfonos.
 //   GRAND=1 → aprueba a todos los que ya están registrados (primera vez).  DRY=1 → no escribe nada.
 import fs from "node:fs";import crypto from "node:crypto";
-import { nrm, mismoNombre } from "./enviar.mjs";
+import { nrm, mismoNombre, rangoUsr } from "./enviar.mjs";
+// 4 dic (Edwin): claim smd = rango Senior Marketing Director o mayor (registro.rango, config.rangos o la hoja). Con él, su propio evento para todos no pide autorización (reglas).
+const RG_ALTO = s => /senior|regional|national|international|executive|board|ambassador/i.test(String(s || ""));
 
 export const ahF = x => { let h = 0x811c9dc5; for (const b of Buffer.from("alp|" + x, "utf8")) { h = (h ^ b) >>> 0; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, "0").slice(0, 6); };
 export const ahKe = e => { e = String(e || "").trim().toLowerCase(); return e.includes("@") ? ahF("e:" + e) : null; };
@@ -74,7 +76,7 @@ async function main() {
   // 20 nov: GitHub atrasa el cron (corre cada 6–9 h) y casi nunca caía en la hora exacta → la revisión completa no corría desde el 18 nov.
   // Ahora: completa si pasaron 6 h desde la última (team/sisU.t), sin depender de la hora.
   // 4 dic (Edwin, caso Nelson): si cambió la lista del Sistema de liderazgo (o los alias), revisión completa YA (antes esperaba hasta 6 h para dar el permiso del grupo).
-  const _sisD = (await db.doc("team/sisU").get()).data() || {}, _lzH = (() => { const t = JSON.stringify([(team.liderazgo || []).map(l => [l.nombre, l.nombreRanking || ""]).sort(), (team.config || {}).alias || {}]); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h); })();
+  const _sisD = (await db.doc("team/sisU").get()).data() || {}, _lzH = (() => { const t = JSON.stringify([(team.liderazgo || []).map(l => [l.nombre, l.nombreRanking || "", l.rango || ""]).sort(), (team.config || {}).alias || {}, (team.config || {}).rangos || {}]); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return String(h); })();
   const _sisT = _sisD.t || 0, hora = FULL || (_sisD.h !== _lzH) || (Date.now() - _sisT > 6 * 36e5) || (((team.config || {}).sisForzar || 0) > _sisT); // 22 nov: config.sisForzar (ms) = forzar una revisión completa en la próxima corrida (se apaga sola al guardar team/sisU.t) // cada 6 h: todas las cuentas
   // Aprobaciones manuales (patrocinador o admin): aprob/{uid} {ok, por, t}
   const M = (await db.collection("aprob").get()).docs;
@@ -146,10 +148,11 @@ async function main() {
       if (ap === true && !pv) aprobados.push(a.uid);
     }
     if (mem) sis = mem.uids.has(a.uid);
+    let smd = !!c.smd; if (mem) { const u2 = U.get(a.uid); smd = !!(u2 && u2.registro && RG_ALTO(rangoUsr(u2, team))); }
     if (ap === true) nAp++; if (sis) nSis++;
     const nr = ap === false && !reg;
     const okA = !!c.okA || shOk;
-    if (ap !== c.ap || sis !== !!c.sis || nr !== !!c.nr || pv !== (c.pv || 0) || rv !== !!c.rv || okA !== !!c.okA) { nCl++; if (!DRY) { const nc = { ...c, sis }; if (ap === undefined) delete nc.ap; else nc.ap = ap; if (nr) nc.nr = true; else delete nc.nr; if (pv) nc.pv = pv; else delete nc.pv; if (rv) nc.rv = true; else delete nc.rv; if (okA) nc.okA = true; else delete nc.okA; await auth.setCustomUserClaims(a.uid, nc); } }
+    if (ap !== c.ap || sis !== !!c.sis || smd !== !!c.smd || nr !== !!c.nr || pv !== (c.pv || 0) || rv !== !!c.rv || okA !== !!c.okA) { nCl++; if (!DRY) { const nc = { ...c, sis }; if (smd) nc.smd = true; else delete nc.smd; if (ap === undefined) delete nc.ap; else nc.ap = ap; if (nr) nc.nr = true; else delete nc.nr; if (pv) nc.pv = pv; else delete nc.pv; if (rv) nc.rv = true; else delete nc.rv; if (okA) nc.okA = true; else delete nc.okA; await auth.setCustomUserClaims(a.uid, nc); } }
     if (u && !DRY && ((apE && u.apE !== apE) || (apX !== undefined && (u.apX || null) !== apX) || apSH !== undefined || apOkA || u.apRe)) await db.doc("users/" + a.uid).set({ ...(u.apRe ? { apRe: FieldValue.delete() } : {}), ...(apE ? { apE, apT: Date.now() } : {}), ...(apX !== undefined ? { apX: apX || FieldValue.delete() } : {}), ...(apSH !== undefined ? { apSH: apSH || FieldValue.delete() } : {}), ...(apOkA ? { apOkA } : {}) }, { merge: true });
     if (u && reg && !["admin", "reporte"].includes(u.registro.planPor)) { const ks = [a.emailVerified ? ahKe(a.email) : null, ...claveDe(u)].filter(Boolean); const pq = ks.map(k => actK.get(k)).find(Boolean);
       if (pq && pq !== u.registro.plan) { nPlan++; if (!DRY) await db.doc("users/" + a.uid).set({ registro: { plan: pq, planPor: "inCruises", planCambio: new Date().toISOString() } }, { merge: true }); } }
