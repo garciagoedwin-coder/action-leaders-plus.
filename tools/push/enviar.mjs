@@ -665,9 +665,14 @@ async function main() {
     const a = async (uids, m) => { for (const u of uids) { const tk = await tkDe(u); if (tk) salida.push([u, tk, m]); } };
     const nuevo = t => +t > desde && +t <= ahora;
     let nc = 0, nl = 0, ncu = 0;
+    let AL = []; try { AL = ((JSON.parse(fs.readFileSync("../../data/team.json", "utf8")).config || {}).audioDia || {}).l || [] } catch (e) {}
+    const audT = k => { const y = AL.find(z => (z.k || z.ep || z.src) === k); return y && y.t ? y.t : "de la Audioteca" };
     for (const d of Q) { const x = d.data(), nm = primer(x.nombre || "Un socio");
       for (const [n, o] of Object.entries(x.npc || {})) if (o && o.c && !o.x && nuevo(o.t)) { nc++; await a(adm.filter(u => u !== d.id), { title: "💬 " + nm + " comentó el video " + n + " del curso", body: "«" + String(o.c).slice(0, 110) + "»" }); }
       for (const [k, t] of Object.entries(x.npl || {})) if (t && nuevo(t)) { const [au, n] = k.split("_"); if (!au || au === d.id) continue; nl++; await a([au], { title: "❤️ A " + nm + " le gustó su comentario", body: "En el video " + n + " de Networker Pro. ¡Siga compartiendo lo que aprende!" }); }
+      // 6 dic: Audioteca. Comentario nuevo → admins; ❤️ a un comentario → al autor.
+      for (const [k, o] of Object.entries(x.auc || {})) if (o && o.c && !o.x && nuevo(o.t)) { nc++; await a(adm.filter(u => u !== d.id), { title: "💬 " + nm + " comentó el audio «" + audT(k) + "»", body: "«" + String(o.c).slice(0, 110) + "»", v: "audt" }); }
+      for (const [kk, t] of Object.entries(x.aucl || {})) if (t && nuevo(t)) { const i = kk.indexOf("_"), au = kk.slice(0, i), k = kk.slice(i + 1); if (!au || au === d.id) continue; nl++; await a([au], { title: "❤️ A " + nm + " le gustó su comentario", body: "En el audio «" + audT(k) + "». ¡Siga compartiendo lo que aplica!", v: "audt" }); }
       if (x.npLk && nuevo(x.npLk)) { ncu++; await a(adm.filter(u => u !== d.id), { title: "❤️ A " + nm + " le gusta el curso Networker Pro", body: "Le dio me gusta al curso." }); }
     }
     console.log("Comentarios:", nc, "· likes a comentarios:", nl, "· likes al curso:", ncu);

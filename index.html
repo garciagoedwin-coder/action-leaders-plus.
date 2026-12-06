@@ -8432,6 +8432,7 @@ function avIr(k){if(k==="pmg"){pmGuia();return}if(String(k).startsWith("ea:")){c
   if(k==="camp"){catF="camp";try{LS.set("catF","camp")}catch(e){}go("crm");setTimeout(()=>{try{renderCRM()}catch(e){}},300);return}
   if(k==="apal"){eqTab="mios";LS.set("snvOpen",1);go("equipo");(async()=>{await apalCargar(true);try{renderEquipo()}catch(e){}const x=(APL||[]).find(z=>z.pat===store.uid&&z.st==="p");if(x)apConf(x);else setTimeout(()=>{const e=$("#snvCard");if(e)e.scrollIntoView({block:"start",behavior:"smooth"})},400)})();return}
   if(/^fel_(np|ir)_/.test(k)){const[,t,...u]=k.split("_");felAbrir(t,u.join("_"));return}
+  if(k==="audt"){go("academia");setTimeout(()=>{try{ac7Aud()}catch(e){}},400);return}
   if(k==="np"){go("academia");setTimeout(()=>{try{npCurso()}catch(e){}},400);return}
   if(k==="cl"){go("inicio");setTimeout(()=>{try{cl3Ir()}catch(e){}},500);return}
   if(/^clf_/.test(k)){go("inicio");const id=k.slice(4),tr=(n)=>{if(constL&&cl40Dat(id)){try{const c=clCfg(),K="clFly:"+c.id,V=LS.get(K)||[];if(!V.includes(id))LS.set(K,V.concat([id]))}catch(e){}cl40Ver(id)}else if(n<8){if(!constL&&n===0)Promise.resolve(loadConst()).catch(()=>{});setTimeout(()=>tr(n+1),900)}else clVer()};tr(0);return}
@@ -12224,7 +12225,7 @@ function spRepF(x,i){const K="spR:"+spK(x),p0=+(LS.get(K)||0);window._aucK=spK(x
 
 // 5 dic (Edwin «aplícalo para admin»): AUDIOS CON ❤️, COMENTARIOS Y CALIFICACIÓN. PRIMERO solo admins (AUC_TODOS=false; para todos: true y publicar).
 // constancia/{uid}: aul[k]=t (like al audio), auc[k]={c,t,x?} (qué va a aplicar), aucl["uidAutor_k"]=t (like al comentario), aur[k]=1..4 (calificación; solo la ven admins). k = spK(audio). Viaja en team/constres; sin reglas nuevas.
-const AUC_TODOS=false;
+const AUC_TODOS=true;
 function aucOn(){try{return AUC_TODOS||!!isAdmin}catch(e){return false}}
 const AUC_R=[["😐","Poco"],["🙂","Algo"],["😃","Mucho"],["🔥","Me cambió el día"]];
 let aucAll={};
@@ -14328,7 +14329,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261205210211";var busy=false,pend=null;
+(function(){var V="20261206093831";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
