@@ -102,6 +102,24 @@ if (process.env.CODE === "ic") { initializeApp({ credential: cert(JSON.parse(pro
     let tot=0,full=0,line=[]; for(let i=1;i<=20;i++){const k=String(i).padStart(2,"0"),s=M[k]||"00000",n=[...s].reduce((a,b)=>a+ +b,0); if(i<20){tot+=n; if(n===5)full++} line.push(k+":"+s)}
     console.log(L,"const mesPts",c.mesPts,"mesComp",c.mesComp,"mesDias",c.mesDias,"rv",c.rv,"vr",c.vr,"hoy",c.hoy,"fecha",c.fecha,"| días 1-19: pts",tot,"de 95 =",Math.round(tot*100/95)+"%","completos",full);
     console.log(L,line.join(" ")); L=String.fromCharCode(L.charCodeAt(0)+1)} process.exit(0) }
+if (process.env.CODE === "acc") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const qs=nz(process.env.Q).split(",").filter(Boolean);
+  const {ahKe,ahKw}=await import("./aprobar.mjs"); const T=JSON.parse((await import("fs")).readFileSync("../../data/team.json","utf8")); const C=T.config||{};
+  const acts=(T.activaciones||[]).filter(a=>qs.every(w=>nz(a.socio||a.nombre||a.n).includes(w)));
+  console.log("activaciones que coinciden",acts.length,acts.map(a=>JSON.stringify({f:(a.fecha||a.t||"").slice(0,16),pq:a.paquete||a.plan||"-",ek:!!a.ek,wk:!!a.wk,ps:!!a.ps,sc:!!a.sc})).join(" "));
+  const AK=new Set(acts.flatMap(a=>[a.ek,a.wk].filter(Boolean)));
+  let i=0; const lst=await getAuth().listUsers(1000);
+  for(const u of lst.users){const d=(await db.doc("users/"+u.uid).get()).data()||{}; const r=d.registro||{};
+    const hay=[u.email,u.displayName,r.nombre,r.correo].some(x=>qs.every(w=>nz(x).includes(w))); if(!hay)continue; i++;
+    const prov=u.providerData.map(p=>p.providerId).join("+");
+    const ks={cuenta:ahKe(u.email),regCorreo:ahKe(r.correo),wa:ahKw(r.whatsapp)};
+    console.log("cuenta",i,"proveedor",prov,"correoVerificado",u.emailVerified,"desactivada",u.disabled,"creada",u.metadata.creationTime,"ultimoAcceso",u.metadata.lastSignInTime,
+      "claims",JSON.stringify(u.customClaims||{}),"docUsers",!!Object.keys(d).length,"registrado",!!r.nombre,"apE",d.apE||"-","apX",d.apX||"-","apSH",JSON.stringify(d.apSH||null),"apRe",!!d.apRe,"del",!!d.del,
+      "invId",!!r.invId,"planPor",r.planPor||"-","plan",r.plan||"-","patUid",!!r.patrocinadorUid,"regCorreo=cuenta",nz(r.correo)===nz(u.email),
+      "huellaEnActivacion",JSON.stringify(Object.fromEntries(Object.entries(ks).map(([k,v])=>[k,v?AK.has(v):"sin dato"]))));
+    const ap=(await db.doc("aprob/"+u.uid).get()).data(); console.log("  aprob pendiente",!!ap);
+  }
+  console.log("cuentas",i); process.exit(0)}
 if (process.env.CODE === "persona") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const q=nz(process.env.Q);
   const us=await db.collection("users").get(); let i=0;
