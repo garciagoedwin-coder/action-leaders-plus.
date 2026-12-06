@@ -7,6 +7,20 @@ import crypto from "crypto";
 // Análisis para el Training: todo sale CIFRADO con la llave pública PK (solo quien tiene la privada lo lee). El log público no muestra datos.
 // Hábitos (20 nov): quién usa Mis hábitos. Salida CIFRADA (pk). Textos propios NO salen (privados): solo los sugeridos.
 
+// aud (6 dic): por audio de la Audioteca, cuántos lo terminaron, cuántos lo llevan hoy, ❤️, 💬 y calificaciones. Solo conteos.
+if (process.env.CODE === "aud") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  const T = JSON.parse(fs.readFileSync("../../data/team.json", "utf8")), A = T.config.audioDia || {}, L = A.l || [], P = A.prev || [], K = x => x.k || x.ep || x.src;
+  const hoy = new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10);
+  const U = (await db.collection("users").get()).docs; let conAu = 0; const fin = {}, cur = {};
+  for (const u of U) { const pf = await db.doc("users/" + u.id + "/datos/perfil").get(); const au = pf.exists && pf.data().au; if (!au) continue; conAu++;
+    let oy = Array.isArray(au.oy) ? au.oy : (au.i != null ? P.slice(0, au.i).concat(au.m5 && P[au.i] ? [P[au.i]] : []) : []);
+    oy.forEach(k => fin[k] = (fin[k] || 0) + 1);
+    if (au.k && au.d === hoy && !oy.includes(au.k)) cur[au.k] = (cur[au.k] || 0) + 1; }
+  const C = (await db.collection("constancia").get()).docs.map(x => x.data());
+  console.log("cuentas", U.length, "· con avance de audios", conAu, "· hoy", hoy);
+  L.forEach((x, i) => { const k = K(x); let lk = 0, cm = 0, rt = 0; C.forEach(y => { if (y.aul && y.aul[k]) lk++; if (y.auc && y.auc[k] && y.auc[k].c && !y.auc[k].x) cm++; if (y.aur && y.aur[k]) rt++ });
+    console.log(i + 1, x.t, "| terminaron", fin[k] || 0, "| lo llevan hoy sin terminar", cur[k] || 0, "| ❤️", lk, "| 💬", cm, "| calificaron", rt) });
+  process.exit(0) }
 // Pierna (4 dic): cierres del mes cuyo patrocinador no se encuentra en fotos (no suman a la línea de arriba). Solo índices y banderas.
 if (process.env.CODE === "pierna") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const T = JSON.parse(fs.readFileSync("../../data/team.json", "utf8")), d0 = Date.parse((T.config.cierreLz || {}).desde || "2026-12-01T00:00:00Z");
