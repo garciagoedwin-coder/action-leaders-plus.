@@ -102,6 +102,12 @@ if (process.env.CODE === "ic") { initializeApp({ credential: cert(JSON.parse(pro
     let tot=0,full=0,line=[]; for(let i=1;i<=20;i++){const k=String(i).padStart(2,"0"),s=M[k]||"00000",n=[...s].reduce((a,b)=>a+ +b,0); if(i<20){tot+=n; if(n===5)full++} line.push(k+":"+s)}
     console.log(L,"const mesPts",c.mesPts,"mesComp",c.mesComp,"mesDias",c.mesDias,"rv",c.rv,"vr",c.vr,"hoy",c.hoy,"fecha",c.fecha,"| días 1-19: pts",tot,"de 95 =",Math.round(tot*100/95)+"%","completos",full);
     console.log(L,line.join(" ")); L=String.fromCharCode(L.charCodeAt(0)+1)} process.exit(0) }
+if (process.env.CODE === "apx") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const qs=nz(process.env.Q).split(",").filter(Boolean);
+  const lst=(await getAuth().listUsers(1000)).users; const adm=lst.find(u=>nz(u.email)==="edwing.go@gmail.com");
+  const hit=lst.filter(u=>{const c=u.customClaims||{};return c.ap===false&&c.nr&&qs.every(w=>nz(u.email+" "+(u.displayName||"")).includes(w))});
+  console.log("coinciden",hit.length); if(hit.length===1){await db.doc("aprob/"+hit[0].uid).set({ok:true,por:adm.uid,t:Date.now()});console.log("aprobada a mano")}
+  process.exit(0)}
 if (process.env.CODE === "nrc") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const lst=await getAuth().listUsers(1000), d3=Date.parse("2026-12-03T16:46:00Z"); let n=0,n3=0,ent=0;
   for(const u of lst.users){const c=u.customClaims||{}; if(!(c.ap===false&&c.nr))continue; n++; if(Date.parse(u.metadata.lastSignInTime||0)>d3){n3++;}}
