@@ -249,9 +249,9 @@ export function lzCambios(viejo, nuevo) {
 }
 export function msgLz(c) {
   const n = primer(c.nombre), esp = c.nivel === 2;
-  if (c.nuevo) return { title: `🎉 ¡Bienvenido/a al Sistema de liderazgo, ${n}!`, body: `Calificó como ${esp ? "Líder Espartano" : "Líder"}. Abra la app para ver sus beneficios: reunión de los domingos, turnos y flyer del día.` };
+  if (c.nuevo) return { title: `🎉 ¡Bienvenido/a al Sistema de liderazgo, ${n}!`, body: `${esp ? "Es Team Leader de este mes y ganó su membresía gratuita para viajar en cruceros" : "Calificó como Líder"}. Abra la app para ver sus beneficios: reunión de los domingos, turnos y flyer del día.` };
   return esp
-    ? { title: `⚔️ ¡Felicidades, ${n}!`, body: "Ya es Líder Espartano este mes y sigue en el Sistema de liderazgo el próximo mes. ¡Siga así! 💪" }
+    ? { title: `⭐ ¡Felicidades, ${n}! Ya es Team Leader`, body: "Ganó su membresía gratuita para viajar en cruceros y sigue en el Sistema de liderazgo el próximo mes. ¡Siga así! 💪" }
     : { title: `🏅 ¡Felicidades, ${n}!`, body: "Ya calificó para seguir en el Sistema de liderazgo el próximo mes. Su constancia sostiene al equipo. ¡Siga así! 💪" };
 }
 
@@ -410,6 +410,7 @@ export function avDestino(modo, m) {
   if (/^inact/.test(modo)) return /ahorros? pendientes?/i.test(t) ? "ahp" : "urg";
   if (/^lzg/.test(modo)) return /compromiso/i.test(t) ? "comp" : "lzg";
   if (modo === "viaje") return "via";
+  if (modo === "tut") return "tut";
   if (modo === "crec") return "crec";
   if (modo === "lluvia") return "camp";
   if (modo === "sinapp") return "snv";
@@ -420,6 +421,7 @@ export function avDestino(modo, m) {
   if (modo === "recodia") return /Hoy es su día/.test(t) ? "recoyo" : "recodia";
   if (modo === "msg" && /Llamada de liderazgo/i.test(t)) return "lz";
   if (modo === "msg" && /Presentación virtual/i.test(t)) return "pv";
+  if (modo === "msg" && /tutorial/i.test(t)) return "tut";
   if (modo === "msg" && /Espartano|Inicio Rápido/i.test(t)) return "ir";
   if (modo === "msg" && /Compromiso de líderes/i.test(t)) return "cl";
   if (modo === "msg" && /Networker Pro/i.test(t)) return "np";
@@ -1093,6 +1095,18 @@ async function main() {
         { title: "✈️ " + primer(nm) + ", ¿ya viajó con inCruises?", body: "Comparta sus fotos y su experiencia: puede salir en la historia del día de todo el equipo. Toque aquí 📸" },
         { title: "📸 Su viaje puede inspirar al equipo", body: primer(nm) + ", si ya viajó con inCruises, suba sus fotos y cuéntenos cómo le fue. Es rápido." },
         { title: "🌴 ¡Queremos ver sus fotos de viaje!", body: "Si ya disfrutó su membresía, " + primer(nm) + ", compártala con el equipo desde la app." }], d.id + new Date().toISOString().slice(0, 10))]);
+    }
+  } else if (modo === "tut") {
+    // 6 dic (Edwin): recordatorio semanal (miércoles 10 a.m. HN) a quien tiene tutoriales pendientes (constancia.tu.n < config.tut).
+    let M = 0; try { M = ((JSON.parse(fs.readFileSync(new URL("../../data/team.json", import.meta.url))).config || {}).tut || []).filter(x => x && x.k && x.yt).length; } catch (e) {}
+    if (!M) { console.log("Sin tutoriales"); } else {
+      const C = {}; (await db.collection("constancia").get()).docs.forEach(d => { C[d.id] = d.data(); });
+      const P = (await db.collection("push").get()).docs.filter(d => d.data().tk);
+      let n0 = 0;
+      for (const d of P) { const c = C[d.id]; if (!c || !c.nombre) continue; const n = Math.min(M, (c.tu && +c.tu.n) || 0), f = M - n; if (f <= 0) continue;
+        const x = d.data(); hist[d.id] = x.h || []; n0++;
+        salida.push([d.id, x.tk, { title: "📚 " + primer(c.nombre) + ", tiene " + (f === 1 ? "1 tutorial pendiente" : f + " tutoriales pendientes"), body: "Son cortos y le ayudan a usar la app y la plataforma. Véalos en Academia › Tutoriales.", v: "tut" }]); }
+      console.log("Con tutoriales pendientes:", n0);
     }
   } else { console.log("Modo desconocido:", modo); process.exit(1); }
 
