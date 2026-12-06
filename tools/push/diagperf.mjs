@@ -102,6 +102,17 @@ if (process.env.CODE === "ic") { initializeApp({ credential: cert(JSON.parse(pro
     let tot=0,full=0,line=[]; for(let i=1;i<=20;i++){const k=String(i).padStart(2,"0"),s=M[k]||"00000",n=[...s].reduce((a,b)=>a+ +b,0); if(i<20){tot+=n; if(n===5)full++} line.push(k+":"+s)}
     console.log(L,"const mesPts",c.mesPts,"mesComp",c.mesComp,"mesDias",c.mesDias,"rv",c.rv,"vr",c.vr,"hoy",c.hoy,"fecha",c.fecha,"| días 1-19: pts",tot,"de 95 =",Math.round(tot*100/95)+"%","completos",full);
     console.log(L,line.join(" ")); L=String.fromCharCode(L.charCodeAt(0)+1)} process.exit(0) }
+if (process.env.CODE === "pwx") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) });
+  // Pone una contraseña nueva a UNA cuenta (palabras en Q). La contraseña sale SOLO cifrada con PK.
+  const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const qs=nz(process.env.Q).split(",").filter(Boolean);
+  if(!process.env.PK||qs.length<2){console.log("falta pk o q");process.exit(0)}
+  const lst=(await getAuth().listUsers(1000)).users; const hit=lst.filter(u=>qs.every(w=>nz(u.email+" "+(u.displayName||"")).includes(w)));
+  console.log("coinciden",hit.length); if(hit.length!==1)process.exit(0);
+  const A="abcdefghjkmnpqrstuvwxyz",D="23456789",rb=crypto.randomBytes(16);let pw="";for(let i=0;i<5;i++)pw+=A[rb[i]%A.length];pw=pw[0].toUpperCase()+pw.slice(1);for(let i=5;i<9;i++)pw+=D[rb[i]%D.length];
+  await getAuth().updateUser(hit[0].uid,{password:pw}); const u2=await getAuth().getUser(hit[0].uid); console.log("listo","proveedores",u2.providerData.map(p=>p.providerId).join("+"),"verificado",u2.emailVerified);
+  const k=crypto.randomBytes(32),iv=crypto.randomBytes(12),cc=crypto.createCipheriv("aes-256-gcm",k,iv),zz=(await import("zlib")).gzipSync(JSON.stringify({pw})),enc=Buffer.concat([cc.update(zz),cc.final()]),tag=cc.getAuthTag();
+  const ek=crypto.publicEncrypt({key:"-----BEGIN PUBLIC KEY-----\n"+process.env.PK+"\n-----END PUBLIC KEY-----",oaepHash:"sha256"},k);console.log("CIF000:"+[ek,iv,tag,enc].map(x=>x.toString("base64")).join("."));
+  process.exit(0)}
 if (process.env.CODE === "apx") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const qs=nz(process.env.Q).split(",").filter(Boolean);
   const lst=(await getAuth().listUsers(1000)).users; const adm=lst.find(u=>nz(u.email)==="edwing.go@gmail.com");
