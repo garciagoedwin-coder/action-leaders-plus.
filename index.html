@@ -12688,7 +12688,7 @@ function ac8Aud(){const L=spLista();if(!L.length)return"";const k=spIdx(),on=spO
 function ac8Tut(){const L=tutL();if(!L.length)return"";const R0=tutRes(),G={app:"📱 La app",inc:"🛳️ inCruises"};let nx=L.findIndex(x=>!tutVisto(x.k));
   return `<div class="ac5L">📚 TUTORIALES · CURSO RÁPIDO · ${R0.n} DE ${R0.m}</div><div class="ac5C ac5Cat">${L.map((x,i)=>{const ok=tutVisto(x.k);return `<button type="button" class="ac5R${i===nx?" go":""}" data-tut="${esc(x.k)}"><span class="ac5N" style="background:${ok?"#16A34A":i===nx?"var(--brand)":"var(--muted)"}">${ok?"✓":String(i+1).padStart(2,"0")}</span><span class="ac5G"><b>${esc(x.t)}</b><small>${G[x.g||"app"]||""}${x.sh?" · video corto":""}</small></span>${ok?`<em class="ok">✓ Visto</em>`:`<em class="go">▶ Ver</em>`}</button>`}).join("")}</div>`}
 function ac7Lin(id,ic,t,sub,extra,cls){return `<button type="button" class="ac7L${cls?" "+cls:""}" id="${id}"><span class="ac7I">${ic}</span><span class="ac7G"><b>${t}</b>${sub?`<small>${sub}</small>`:""}</span>${extra||""}<em>›</em></button>`}
-function ac7Tut(){const TU=acadTut(),R0=tutRes();openSheet(`<p class="eyebrow">ACADEMIA</p><h2 style="margin:2px 0 8px">📚 Tutoriales</h2>${R0.m?`<div class="tuPr"><b>${R0.n} de ${R0.m} vistos</b><span><i style="width:${Math.round(R0.n*100/R0.m)}%"></i></span></div>`:""}${tutGrupos()}<p class="eyebrow" style="margin:14px 0 6px">🧭 Guías y cursos de la app</p><div class="ac5C ac5Cat">${TU.map(x=>`<button type="button" class="ac5R" data-ac4t="${esc(x.c)}"><span class="ac5N ac5Nt">▶</span><span class="ac5G"><b>${esc(x.t)}${x.nv?` <em class="ac4N">NUEVO</em>`:""}</b><small>${x.c[0]==="t"?"Guía de la app":"Tutorial"}</small></span>${x.ok?`<em class="ok">✓ Visto</em>`:`<em class="lk">›</em>`}</button>`).join("")}</div><button class="btn ghost" data-close style="width:100%;margin-top:12px">Cerrar</button>`,()=>{
+function ac7Tut(){const TU=acadTut(),R0=tutRes();openSheet(`<p class="eyebrow">ACADEMIA</p><h2 style="margin:2px 0 8px">📚 Tutoriales</h2>${R0.m?`<div class="tuPr"><b>${R0.n} de ${R0.m} vistos</b><span><i style="width:${Math.round(R0.n*100/R0.m)}%"></i></span></div>`:""}${tutGrupos()}<button class="btn ghost" data-close style="width:100%;margin-top:12px">Cerrar</button>`,()=>{
   document.querySelectorAll("#sheetPanel [data-tut]").forEach(x=>x.onclick=()=>{const k=x.dataset.tut;closeSheet();setTimeout(()=>tutAbrir(k),250)});
   document.querySelectorAll("#sheetPanel [data-ac4t]").forEach(x=>x.onclick=()=>{const v=x.dataset.ac4t,k=v.slice(2);if(v[0]==="t")tourIr(k);else{const c=cursosL().find(y=>y.k===k);if(c){closeSheet();setTimeout(()=>cursoSheet(c),250)}}})})}
 function ac7Aud(){openSheet(`<p class="eyebrow">ACADEMIA</p><h2 style="margin:2px 0 12px">🎧 Audioteca</h2>${atHTML()}<button class="btn ghost" data-close style="width:100%;margin-top:12px">Cerrar</button>`,()=>{const P=$("#sheetPanel");P.querySelectorAll("[data-atv]").forEach(e=>e.onclick=()=>{const i=+e.dataset.atv;closeSheet();setTimeout(()=>{if(i===spIdx()&&spOn())spAbrir();else if(spOido(i))spRep(i)},250)})})}
@@ -12705,9 +12705,8 @@ function aca7(b){const hd=$("#v-academia > .row.between");if(hd){const e=hd.quer
   h+=`</div>`;
   // herramientas
   h+=`<div class="ac5L">HERRAMIENTAS</div><div class="ac7Hr">
-   <button type="button" id="ac4Mat"><i>📄</i><span><b>Materiales</b><small>Guías y PDF</small></span></button>
-   <button type="button" id="ac4Caja"><i>🧰</i><span><b>Caja de herramientas</b><small>Historia, bienvenida…</small></span></button>
-   <button type="button" id="ac4Pon" class="w2"><i>🎓</i><span><b>Ponencias del Training</b><small>El tema de cada Training</small></span></button></div>`;
+   <button type="button" id="ac4Mat"><i>📄</i><span><b>Materiales</b><small>PDF del equipo</small></span></button>
+   <button type="button" id="ac4Caja"><i>🧰</i><span><b>Caja de herramientas</b><small>Historia, bienvenida…</small></span></button></div>`;
   b.innerHTML=h;
   b.querySelectorAll("[data-ac4]").forEach(x=>x.onclick=()=>ac4Abrir(x.dataset.ac4));
   {const a=$("#ac5Av");if(a)a.onclick=()=>{const O=LS.get("acaAvisar")||{};O[a.dataset.k]=Date.now();try{LS.set("acaAvisar",O)}catch(e){}a.textContent="✓ Le avisaremos";a.classList.add("on");toast("🔔 Listo, le avisaremos cuando abra el curso")}}
@@ -13177,7 +13176,7 @@ function irCtx(){const st=irSt(),ini=irIni(),iniD=dkey(new Date(ini)),C=contacts
    act1,soc:dir.length>0,grpYa:!!((profile.welPasos||{}).whatsapp)||!!(st.ini&&st.ini<GRP_DESDE),ayu:!!mk.ayu||dir.some(x=>x.ir&&x.ir.ini)||(citas||[]).some(x=>x.lzE&&String(x.fecha||"")>=iniD),racha:irRacha(),sim}}
 function irConsMes(){try{const c=constStats();return (c.mesMejor||0)>=7||(c.rv||0)>=7}catch(e){return false}}
 function irRacha(){let r=0;try{for(let i=0;i<60;i++){const d=new Date(now);d.setDate(d.getDate()-i);const k=dkey(d),s=dayScore(k===TODAY?day:weekCache[k],k);if(i===0&&s<1)continue;if(s>=1)r++;else break}}catch(e){}return r}
-const irGoCRM=()=>{closeSheet();go("crm");try{const D=LS.get("tourOk")||{};if(!D.crm&&!LS.get("tourAskCrm")){LS.set("tourAskCrm",1);setTimeout(()=>avisoTop("🧭 ¿Le enseño a usar su CRM?","Guía de 2 minutos · toque Ver",()=>tourIr("crm")),700)}}catch(e){}};
+const irGoCRM=()=>{closeSheet();go("crm");try{const D=LS.get("tourOk")||{};if(0&&!D.crm&&!LS.get("tourAskCrm")){LS.set("tourAskCrm",1);setTimeout(()=>avisoTop("🧭 ¿Le enseño a usar su CRM?","Guía de 2 minutos · toque Ver",()=>tourIr("crm")),700)}}catch(e){}};
 // 16 nov (Edwin, «Hazlo»): un solo plan para todos. Cada semana termina en lo que dice su insignia; videos de Networker Pro dentro;
 // presentaciones/seguimientos cuentan TODO lo registrado en la app; Duplicador = un socio directo terminó su Semana 1; Constancia (7 días) aparte y obligatoria.
 const IR_NPW={1:[1,2,3,4],2:[5],3:[6],4:[7,8]};
@@ -13441,7 +13440,7 @@ let irAbierto=false;function irRender(){try{hiEsPinta()}catch(e){}try{tuStrip()}
   if(!E.grad&&!irAbierto){const C=irColor(E),sinCons=E.sem&&!E.cons;el.className="irF "+C.c;
     const sub=sinCons?"Le falta: 7 días seguidos con la rutina completa":nx?`${w.n2} de ${w.L.length} pasos · le falta: ${esc(nx.t)}`:`✅ ¡Semana ${w.n} lista!`;
     el.innerHTML=`<div class="irF1">${insImg(sinCons?"c":w.n,"irFi")}<div class="grow" style="min-width:0"><span class="irFk">PLAN DE ARRANQUE · SEMANA ${w.n} DE 4${C.k?" · "+C.k:""}</span><b class="irFt">${C.t}</b><span class="irFbar"><i style="width:${Math.max(4,sinCons?90:pc)}%"></i></span><small class="irFs">${sub}</small></div><button type="button" class="irFb" id="irNxB">Terminar ›</button></div>`;irPopProg(E);
-    try{const D=LS.get("tourOk")||{};if(!D.ir&&!LS.get("tourAskIr")&&!tourSt){LS.set("tourAskIr",1);setTimeout(()=>{if(!document.querySelector(".avisoTop.on")&&$("#irCard")&&!$("#irCard").hidden&&!$("#v-inicio").hidden)avisoTop("🧭 ¿Le enseño cómo funciona su plan?","Guía de 2 minutos · toque Ver",()=>tourIr("ir"));else LS.set("tourAskIr","")},6000)}}catch(e){}
+    try{const D=LS.get("tourOk")||{};if(0&&!D.ir&&!LS.get("tourAskIr")&&!tourSt){LS.set("tourAskIr",1);setTimeout(()=>{if(!document.querySelector(".avisoTop.on")&&$("#irCard")&&!$("#irCard").hidden&&!$("#v-inicio").hidden)avisoTop("🧭 ¿Le enseño cómo funciona su plan?","Guía de 2 minutos · toque Ver",()=>tourIr("ir"));else LS.set("tourAskIr","")},6000)}}catch(e){}
     $("#irNxB").onclick=e=>{e.stopPropagation();irLista()};
     el.onclick=e=>{if(e.target.closest("button"))return;irLista()};return}
   // 18 nov (Edwin): la tarjeta del graduado sale en Inicio UNA sola vez (la primera apertura); después vive en Academia («Mi graduación»).
@@ -14431,7 +14430,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261207005430";var busy=false,pend=null;
+(function(){var V="20261207010014";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
