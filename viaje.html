@@ -252,7 +252,7 @@ const aLand=()=>{try{if(V.id)save({},true)}catch(e){}if(history.length>1&&/desti
 if(desdeLand&&!soyYo){const x=document.createElement("button");x.type="button";x.textContent="← Volver a la página";x.style.cssText="position:fixed;left:12px;bottom:max(14px,env(safe-area-inset-bottom));z-index:9999;border:1px solid rgba(255,255,255,.35);background:rgba(6,18,28,.85);color:#fff;font:800 13px/1 system-ui,sans-serif;padding:11px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.4);cursor:pointer";x.onclick=aLand;document.body.appendChild(x);setInterval(()=>{const c=document.querySelector(".cta1");const on=c&&!c.hidden&&c.offsetParent!==null;x.style.bottom=on?"calc(max(14px,env(safe-area-inset-bottom)) + 66px)":"max(14px,env(safe-area-inset-bottom))"},700);
   const l=document.createElement("a");l.href="#";l.textContent="📄 Ver toda la información";l.style.cssText="display:block;text-align:center;margin:14px 0 4px;color:#7FE0FF;font-weight:800;font-size:14px;text-decoration:none;position:relative";l.onclick=e=>{e.preventDefault();aLand()};const ct=document.querySelector("#land .ctas");if(ct)ct.after(l)}
 if(pName&&!pide&&!V.fin&&!verSolo&&!soyYo){const b=$("bNoSoy");b.hidden=false;b.textContent="¿No eres "+first+"? Toca aquí";b.onclick=()=>{const u=new URL(location.href);u.searchParams.set("otro","1");location.href=u.toString()}}
-const D={};const canTrack=!!(P&&P.uid)&&!verSolo;
+const D={};/* 6 dic: el avance guardado nunca baja (volver a abrir el link no lo pone en 0) */try{D.pct=V.fin?100:Math.min(99,Math.round((V.max||0)/1228*100))}catch(e){}const canTrack=!!(P&&P.uid)&&!verSolo;
 let saveT;async function save(extra,now){Object.assign(D,extra||{});if(!canTrack)return;clearTimeout(saveT);const go=async()=>{try{
   if(!V.id){V.id="v_"+Math.random().toString(36).slice(2,9)+Date.now().toString(36);LSs(vKey,V);D.t0=Date.now();D.n=(pName||"Sin nombre").slice(0,60);if(cid)D.c=cid;if(orig)D.o=orig}
   if(V.n&&!D.n)D.n=V.n.slice(0,60);if(V.w)D.w=V.w;D.t=Date.now();
@@ -269,7 +269,7 @@ function pinta(t){let ci0=0;CAPS.forEach((c,k)=>{if(t>=c[1])ci0=k});const c0=CAP
   $("rT").textContent="En vuelo · "+CAPS[ci][0];
   let i=0;CARDS.forEach((c,k)=>{if(t>=c[0])i=k});if(i!==cardI){cardI=i;document.querySelectorAll(".card").forEach((c,k)=>c.classList.toggle("on",k===i));personaliza()}
   $("cta1").hidden=!(t>=CTA_DESDE&&(ref||hostWa));
-  if(Math.abs((V._cs||-1)-ci)>0){V._cs=ci;save({motivo:"cap:"+CAPS[ci][0]})}}
+  if(Math.abs((V._cs||-1)-ci)>0){V._cs=ci;if(!V.fin)save({motivo:"cap:"+CAPS[ci][0]})}}
 // ----- links -----
 const waTo=t=>hostWa?"https://wa.me/"+hostWa+"?text="+encodeURIComponent(t):"https://wa.me/?text="+encodeURIComponent(t);
 function resumen(){const r=V.r,o=[];if(r.valor)o.push("Lo que más valoro: "+VAL[r.valor][1].toLowerCase());if(r.dest)o.push("Sueño con conocer: "+destTx());if(r.listo)o.push("Qué tan listo/a estoy: "+r.listo+"/10");return o.join("\n")}
@@ -291,7 +291,7 @@ $("bBack").onclick=()=>{if(!YTP||inQ)return;try{YTP.seekTo(Math.max(0,YTP.getCur
 setInterval(()=>{if(!ready||!YTP||!YTP.getCurrentTime||ended)return;const t=YTP.getCurrentTime()||0;
   if(t>V.max+(window.__vjT||12)){try{YTP.seekTo(V.max,true)}catch(e){}return}
   V.pos=t;V.max=Math.max(V.max,t);LSs(vKey,V);pinta(t);
-  const pct=Math.min(99,Math.round(t/(dur||TOT)*100));if(pct>=(D.pct||0)+5)save({pct});
+  const pct=Math.min(99,Math.round(V.max/(dur||TOT)*100));if(pct>=(D.pct||0)+5&&!V.fin)save({pct});
   if(!inQ)for(const k of Object.keys(PREG))if(!V.asked[k]&&t>=PREG[k]){ask(k);break}},500);
 // ----- preguntas -----
 function abrirQ(html){$("q").innerHTML=html;$("qv").hidden=false}
@@ -324,7 +324,7 @@ async function abordar(){if(!$("bForm").hidden){const n=$("fN").value.replace(/[
     if(n.length<3||!/\s/.test(n)&&n.length<3){$("fErr").textContent="Escribe tu nombre para tu pase de abordar.";$("fN").focus();return}
     if(t.length<7){$("fErr").textContent="Escribe tu número de WhatsApp completo.";$("fT").focus();return}
     pName=n;first=n.split(/\s+/)[0];V.n=n;V.w=(t.startsWith(cc)&&t.length>cc.length+6?"":cc)+t;LSs(vKey,V);$("bForm").hidden=true}
-  links();$("bPass").classList.add("rip");$("bGo").disabled=true;save({pct:D.pct||0},true);setTimeout(()=>{$("board").hidden=true;$("room").hidden=false;window.scrollTo(0,0);pinta(V.pos||0);startPlayer()},650)}
+  links();$("bPass").classList.add("rip");$("bGo").disabled=true;save(V.id?{}:{pct:D.pct||0},true);setTimeout(()=>{$("board").hidden=true;$("room").hidden=false;window.scrollTo(0,0);pinta(V.pos||0);startPlayer()},650)}
 $("bGo").onclick=abordar;
 if(V.fin){$("board").hidden=true;landing()}else if(V.pos>5){$("bGo").textContent="✈️ Continuar mi viaje · "+fmt(V.pos);}
 </script>

@@ -9868,8 +9868,8 @@ let salaAutoB=false;async function salaAuto(){if(!salaOk()||salaAutoB||!Array.is
   if(cambio){LS.set("salaV",VV)}
   for(const v of Object.values(salaCache())){if(!String(v.id||"").startsWith("v_")||!v.c)continue;const c=contacts.find(x=>x.id===v.c);if(!c)continue;
     const n=/^\d+$/.test(String(v.pulso||""))?+v.pulso:0,fin=(+v.pct||0)>=100||v.motivo==="fin"||n>0,f=String(c.name||"").split(" ")[0];
-    const lv=n>=8||v.como==="registro"?3:fin?2:(+v.pct||0)>0?1:0,h=H[v.id]||{};
-    if(lv>(h.l||0)){const s=lv===3?"Por cerrar":lv===2?"Seguimiento":"Presentación",por=lv===3?(n>=8?"marcó "+n+"/10 en la presentación virtual":"tocó «Crear mi cuenta» en la presentación virtual"):lv===2?"terminó la presentación virtual"+(n?" ("+n+"/10)":""):"empezó a ver la presentación virtual";
+    const lv=n>=8||(v.como==="registro"&&fin)?3:fin?2:((+v.pct||0)>0||v.como)?1:0,h=H[v.id]||{};
+    if(lv>(h.l||0)){const s=lv===3?"Por cerrar":lv===2?"Seguimiento":"Presentación",por=lv===3?(n>=8?"marcó "+n+"/10 en la presentación virtual":"tocó «Crear mi cuenta» en la presentación virtual"):lv===2?"terminó la presentación virtual"+(n?" ("+n+"/10)":""):v.como==="registro"?"tocó «Crear mi cuenta» sin terminar el video":"empezó a ver la presentación virtual";
       await stAvanza(c,s,por);h.l=lv;cambio=true}
     if(fin&&!h.p){h.p=1;cambio=true;if(!pfDe(c).v){try{await sumarPres(c,null,"v")}catch(x){}}}
     // 20 nov (Edwin): prospecto de la campaña que termina la presentación HOY → también suma «Nuevos contactos» (una sola vez por persona: c.conN)
@@ -10782,7 +10782,7 @@ function c9PagMsg(c,r){const U=!c.tu,lk=destUrl(c.name,c.id);r=String(r||"").tri
   return U?`${a}\n\nAquí le dejo mi página con toda la información de la membresía y cómo empezar 👇\n\n👉 ${lk}\n\nCuando la revise, me cuenta y vemos juntos su siguiente paso 😊`:`${a}\n\nAquí te dejo mi página con toda la información de la membresía y cómo empezar 👇\n\n👉 ${lk}\n\nCuando la revises, me cuentas y vemos juntos tu siguiente paso 😊`}
 window._c9R=window._c9R||{};
 function c9Seg(c){const id=esc(c.id),h=flH(c),f=c9Forma(c),v=salaDe(c.id),r=window._c9R[c.id]||(c.fl&&c.fl.gr)||"";
-  const top=f==="v"&&v?`✈️ Terminó la presentación${v.pulso&&/^\d+$/.test(String(v.pulso))?" · "+v.pulso+"/10":""}`:f==="z"?"🌎 Entró al Zoom":"🤝 Se reunieron";
+  const vF=v&&((+v.pct||0)>=100||v.motivo==="fin"||v.fin||/^\d+$/.test(String(v.pulso||""))),top=f==="v"&&v?(vF?`✈️ Terminó la presentación${v.pulso&&/^\d+$/.test(String(v.pulso))?" · "+v.pulso+"/10":""}`:v.como==="registro"?`🛳️ Tocó «Crear mi cuenta» · vio el ${Math.min(99,+v.pct||0)} % del video`:`✈️ Va en el ${Math.min(99,+v.pct||0)} % de la presentación`):f==="z"?"🌎 Entró al Zoom":"🤝 Se reunieron";
   return `<div class="c9Ok g"><span>${top}</span></div>`+c9Card("v","PASO 5 · SEGUIMIENTO","¿Qué fue lo que más le gustó?",`<div class="c9L">1. Pregúntele (mensaje listo)</div><button type="button" class="c9B w${h.gq?" dn":""}" data-c9gq="${id}">💬 Preguntarle por WhatsApp${h.gq?" ✓":""}</button>
     <div class="c9L">2. ¿Qué le respondió?</div><textarea class="c9T" data-c9gr="${id}" rows="2" maxlength="160" placeholder="Ej.: los viajes a precio de socio">${esc(r)}</textarea>
     <div class="c9L">3. Su mensaje, ya armado</div><div class="c9M" id="c9M-${id}">${esc(c9PagMsg(c,r)).replace(/\n/g,"<br>")}</div>
@@ -14384,7 +14384,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261206143526";var busy=false,pend=null;
+(function(){var V="20261206192123";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
