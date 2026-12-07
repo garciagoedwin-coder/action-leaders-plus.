@@ -9753,7 +9753,13 @@ async function memVisitas(){LS.set("memOn",1);try{await loadSala(true)}catch(x){
    ${V.length?V.map(v=>`<div class="row" style="gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:flex-start"><span style="font-size:22px">${v.como?"🔥":v.resp==="sim"?"🧮":"👀"}</span><div class="grow" style="min-width:0"><b>${esc(v.n||"Sin nombre")}</b><div class="small muted">${memHace(v.t)} · bajó el ${+v.pct||0}%${v.resp==="sim"?" · usó el simulador":""}${v.como?" · tocó \"Quiero\"":""}</div></div></div>`).join(""):emptyCard("Aún no hay visitas","Comparta su página de membresía y aquí verá quién la abrió.")}
    <button class="btn" id="mvNew" style="width:100%;margin-top:10px">🛳️ Compartir página de membresía</button><button class="btn ghost" data-close style="width:100%;margin-top:8px">Cerrar</button>`,()=>{$("#mvNew").onclick=()=>memCompartir()})}
 let memVT=0;document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&LS.get("memOn")&&Date.now()-memVT>120000){memVT=Date.now();loadSala()}});
-function salaDe(cid){if(!cid)return null;const V=salaCache();let b=null;for(const k in V){const v=V[k];if(v.c===cid&&(!b||(v.t||0)>(b.t||0)))b=v}return b}
+/* 6 dic (caso Joel): si el prospecto abrió el link en otro navegador/teléfono hay VARIOS docs; antes se mostraba solo el más nuevo (0 %, sin respuestas). Ahora se juntan: el mayor avance, todas las respuestas, el «Crear mi cuenta». */
+function salaDe(cid){if(!cid)return null;const V=salaCache(),L=[];for(const k in V){const v=V[k];if(v&&v.c===cid)L.push(v)}if(!L.length)return null;if(L.length===1)return L[0];
+  const fin=v=>(+v.pct||0)>=100||v.motivo==="fin"||v.fin||/^\d+$/.test(String(v.pulso||""));
+  L.sort((a,b)=>(fin(b)-fin(a))||((+b.pct||0)-(+a.pct||0))||((b.t||0)-(a.t||0)));
+  const m=Object.assign({},L[0]);m.t=Math.max(...L.map(v=>+v.t||0));const t0=L.map(v=>+v.t0||0).filter(Boolean);if(t0.length)m.t0=Math.min(...t0);
+  const porT=L.slice().sort((a,b)=>(b.t||0)-(a.t||0));["r1","pais","resp","pulso","w","o","n"].forEach(k=>{if(m[k]==null||m[k]===""){const x=porT.find(v=>v[k]!=null&&v[k]!=="");if(x)m[k]=x[k]}});
+  const cm=L.find(v=>v.como==="registro")||L.find(v=>v.como);if(cm)m.como=cm.como;if(L.some(fin)&&m.motivo!=="fin"&&!((+m.pct||0)>=100))m.motivo=L.find(fin).motivo==="fin"?"fin":m.motivo;m._n=L.length;return m}
 function salaNivel(v){if(v.resp==="ambas")return["🔥 Caliente","c-bad","#C2410C"];if(v.resp==="viajar"||v.resp==="ingresos")return["🟠 Tibio","c-gold","#B45309"];if(v.resp==="no")return["❄️ No por ahora","c-brand","#0369A1"];return[(+v.pct||0)>=75?"👀 Casi termina":(+v.pct||0)>0?"⏳ Viéndola":"👋 Entró",(+v.pct||0)>=75?"c-gold":"c-brand","var(--muted)"]}
 async function loadSala(force){if(!store.db||!store.uid||!(salaOk()||LS.get("memOn")||LS.get("salaYoP")))return;if(!force&&!LS.get("salaOn")&&!LS.get("memOn"))return;const since=+LS.get("salaSync")||0;
   try{const q=since?await store.db.collection("users/"+store.uid+"/sala").where("t",since,">").get():await store.db.collection("users/"+store.uid+"/sala").get();
@@ -14384,7 +14390,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261206192123";var busy=false,pend=null;
+(function(){var V="20261206192248";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
