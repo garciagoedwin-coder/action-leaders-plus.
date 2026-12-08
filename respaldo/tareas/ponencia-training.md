@@ -63,3 +63,7 @@ El MODO PREPARAR corre DOS días antes (domingo → martes, martes → jueves, v
 1. Clona el repo (§0). Dispara diagperf con `inputs[code]=tema` (no necesita pk; el log solo trae fechas): líneas `TEMA idEvento ponentes_con_tema N ultimo MS`.
 2. Para cada Training de HOY o MAÑANA: si `ultimo` > máximo de `config.ponencias[idEvento].tmV` (o no hay tmV y ultimo > 0) → hay tema nuevo o cambios: haz §1 completo (análisis cifrado) y rehaz la ponencia (§2 pasos 1–5) con el tema del líder (§4). `act` = ahora. Si no hay nada nuevo: termina en silencio (sin mensaje a Edwin, borra el run).
 3. Aviso a Edwin en una línea: «Ponencia del {día} rehecha con el tema de {Nombre}: «{título}»» + adjunta los PDF.
+
+
+## Rachas en «Así va el equipo» (Edwin, 8 dic)
+Usar la RACHA DEL MES (constancia `vr`), no la de por vida: nombrar a todos los que llevan todos los días del mes (y cuántos van a 1 día de eso). La de por vida (`rv`) solo en una línea pequeña.
