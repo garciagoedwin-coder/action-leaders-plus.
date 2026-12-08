@@ -67,3 +67,6 @@ El MODO PREPARAR corre DOS días antes (domingo → martes, martes → jueves, v
 
 ## Rachas en «Así va el equipo» (Edwin, 8 dic)
 Usar la RACHA DEL MES (constancia `vr`), no la de por vida: nombrar a todos los que llevan todos los días del mes (y cuántos van a 1 día de eso). La de por vida (`rv`) solo en una línea pequeña.
+
+## Pin del rango (Edwin, 8 dic)
+Cada vez que se presente a un anfitrión o ponente con rango Marketing Director o mayor, poner su PIN junto al rango: `../../../media/cert/pin-{md|smd|rd|nd|id|ed|bod}.png` (portada, bienvenida y portada del ponente).
