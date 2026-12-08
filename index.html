@@ -13945,7 +13945,7 @@ const lzICc=(l,px)=>px==null?"var(--muted)":lzNvM(l)?"var(--brand)":IDX_C(px);
 function icYo(){try{if(!store.uid)return null;const c=constStats();if(!c)return null;let d=diasMes(),pts=+c.mesPts||0;if(d>1){d-=1;pts=Math.max(0,pts-ptsDia(day,TODAY))}const pos=ROUTINE.length*d;return pos>0?Math.min(100,Math.round(pts*100/pos)):0}catch(e){return null}}
 // 22 nov (Edwin): en noviembre el link del Zoom y del grupo queda abierto para todos; el candado del IC vuelve el 1 de diciembre (hora HN).
 const LZ_CAND_DESDE="2026-12-07"; // 1 dic (Edwin): una semana sin candado para que hagan sus acciones; vuelve el lunes 7
-function lzRojo(){try{if(isAdmin||TODAY<LZ_CAND_DESDE)return null;const L=lzMiL();if(!L||lzNvM(L))return null;let p=icYo();if(p==null)p=lzPers(L);else{try{if(ahBloqYo())p=0}catch(e){}}return p!=null&&p<40?p:null}catch(e){return null}}
+function lzRojo(){try{if(isAdmin||TODAY<LZ_CAND_DESDE||((T.config||{}).llamadaLz||{}).libre)return null;const L=lzMiL();if(!L||lzNvM(L))return null;let p=icYo();if(p==null)p=lzPers(L);else{try{if(ahBloqYo())p=0}catch(e){}}return p!=null&&p<40?p:null}catch(e){return null}}
 const lzRojoTx=p=>`Su índice de constancia está en ${p}%. Llegue a 40% para habilitarlo.`;
 const lzgRojo=()=>{const p=lzRojo();if(p==null)return null;try{if(lzgYa()||LS.get("lzgE:"+store.uid+":"+mesMeta()))return null}catch(e){}return p};
 function lzCandado(t,p){openSheet(`<p class="eyebrow">SISTEMA DE LIDERAZGO</p><h3 style="margin:4px 0 6px">🔒 ${t}</h3><p class="muted" style="margin:0 0 12px">${lzRojoTx(p)} Haga su rutina diaria completa y se habilita en cuanto suba.</p><button class="btn" id="lzCdR" style="width:100%">✅ Ir a mi rutina</button><button class="btn ghost" data-close style="width:100%;margin-top:8px">Cerrar</button>`,()=>{$("#lzCdR").onclick=()=>{closeSheet();setTimeout(()=>{const b=document.querySelector('[data-v="inicio"]');b&&b.click()},250)}})}
@@ -14430,7 +14430,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261207010014";var busy=false,pend=null;
+(function(){var V="20261208100533";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
