@@ -2421,6 +2421,17 @@ body.rk6on #snvCard .prem::before{content:"★ Premium";font-size:12px;color:#B7
 /* 26 nov: mientras llegan los datos reales, sin números falsos */
 body.tjWait #compStrip:not([hidden]),body.tjWait #clStrip:not([hidden]),body.mWait #irCard:not([hidden]){position:relative;pointer-events:none}
 body.tjWait #compStrip::before,body.tjWait #clStrip::before,body.mWait #irCard::before{content:"Actualizando…";position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;border-radius:16px;background:color-mix(in srgb,var(--surface) 86%,transparent);color:var(--muted);font:600 13px Figtree,system-ui,sans-serif;letter-spacing:.02em}
+.bnSt{border:1.5px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column}
+.bnSt.on{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 12%,transparent)}
+.bnSt.ok{border-color:#16A34A;background:color-mix(in srgb,#16A34A 7%,var(--surface))}
+.bnSt.off{opacity:.6}
+.bnSh{display:flex;align-items:center;gap:10px;font-size:17px;color:var(--ink)}
+.bnSn{width:28px;height:28px;border-radius:50%;background:var(--brand);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none}
+.bnSt.ok .bnSn{background:#16A34A}.bnSt.off .bnSn{background:var(--muted)}
+.bnSd{margin:6px 0 10px 38px!important}
+.bnSok{margin:6px 0 0 38px!important;color:#16A34A;font-weight:700}.bnSok a{color:#16A34A}
+.bnEnG{display:flex;gap:10px;align-items:center;margin:0 0 10px 38px;font-weight:600;color:var(--ink);cursor:pointer}.bnEnG input{width:20px;height:20px;accent-color:#16A34A}
+#bnGo:disabled{background:var(--surface-2);color:var(--muted);box-shadow:none}#bnGo.bnOkB{background:#16A34A}
 </style>
 
 </head>
@@ -8309,11 +8320,16 @@ function abrirBienvenida(c){c=c||{};let tipo=c.stage==="Cliente"?"c":"s",gl="",c
     <p class="small muted" style="margin:0">${bnNew()?"Con correo y la casilla marcada entra a su CRM y a su Dream Team. <b>Sin correo</b> también puede enviarle la bienvenida: queda en su CRM como Cliente y lo agrega a su Dream Team después.":"Al enviar, se agrega a su CRM y a su Dream Team como cliente."}</p></div>
    <label class="btn ghost" style="width:100%;justify-content:center;cursor:pointer">📷 Foto<input type="file" id="bnFoto" accept="image/*" hidden></label>
    <div id="bnBox" style="aspect-ratio:9/16;width:100%;max-width:300px;margin:0 auto;border-radius:14px;background:#0b0b10;display:flex;align-items:center;justify-content:center;overflow:hidden"><span class="small" style="color:#fff">Escribe el nombre…</span></div>
-   <button class="btn" id="bnGo" style="width:100%">🎉 Celebrar en un grupo</button>
-   <p class="small muted" style="margin:-4px 0 0;text-align:center">Flyer y mensaje de celebración, <b>sin enlaces</b>.</p>
-   <button class="btn ghost" id="bnPriv" style="width:100%">🔒 Enviar en privado al socio nuevo</button>
-   <p class="small muted" id="bnPrivTx" style="margin:-4px 0 0;text-align:center">Lleva el link del grupo y su enlace personal para entrar a la app. Solo a esa persona.</p>
-   ${bnNew()?'<button class="btn ghost" id="bnCopyP" style="width:100%">📋 Copiar mensaje privado (con link del grupo)</button>':""}<div class="row" style="gap:8px"><button class="btn ghost grow" id="bnCopy">${bnNew()?"Copiar celebración (para el grupo)":"Copiar celebración"}</button><button class="btn ghost grow" id="bnDl">Descargar flyer</button></div>
+   <div class="bnSt on" id="bnS1"><div class="bnSh"><span class="bnSn" id="bnS1n">1</span><b id="bnS1t">Dele la bienvenida en privado</b></div>
+    <p class="small muted bnSd" id="bnPrivTx">Lleva el link del grupo y su enlace personal para entrar a la app. Solo a esa persona.</p>
+    <p class="small bnSok" id="bnS1ok" hidden></p>
+    <div id="bnS1b"><button class="btn" id="bnPriv" style="width:100%">🔒 Enviar bienvenida al socio nuevo</button>
+    ${bnNew()?'<button class="btn ghost" id="bnCopyP" style="width:100%;margin-top:8px">📋 Copiar mensaje privado</button>':""}</div></div>
+   <div class="bnSt off" id="bnS2"><div class="bnSh"><span class="bnSn">2</span><b>Celébrelo en el grupo</b></div>
+    <p class="small muted bnSd" id="bnS2d">Cuando ya esté en el grupo, comparta su flyer para que el equipo le dé la bienvenida.</p>
+    <label class="bnEnG"><input type="checkbox" id="bnEnG"> <span>Ya está en el grupo</span></label>
+    <button class="btn" id="bnGo" style="width:100%" disabled>🎉 Celebrar en el grupo</button>
+    <div class="row" style="gap:8px;margin-top:8px"><button class="btn ghost grow" id="bnCopy">Copiar celebración</button><button class="btn ghost grow" id="bnDl">Descargar flyer</button></div></div>
    <a id="bnWa" hidden></a>
    <button class="btn ghost" data-close style="width:100%">Cerrar</button>`,()=>{
     let tk=0;const upd=async()=>{n=$("#bnN").value.trim().replace(/\s+/g," ");if(!gT&&n){f=genF(n);$("#bnG").querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",(x.dataset.g==="f")===f))}const my=++tk;const box=$("#bnBox");if(!n){box.innerHTML='<span class="small" style="color:#fff">Escribe el nombre…</span>';file=null;return}
@@ -8355,16 +8371,18 @@ function abrirBienvenida(c){c=c||{};let tipo=c.stage==="Cliente"?"c":"s",gl="",c
     $("#bnPais").onchange=()=>{pais=$("#bnPais").value;{const cs=$("#bnCC"),k=(PAISES.find(x=>x[0]===pais)||[])[1];if(cs&&k&&cs.value!==k){cs.value=k;cs.dispatchEvent(new Event("change"))}}upd()};
     $("#bnP").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;plan=b.dataset.p;$("#bnP").querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",x===b));upd()};
     $("#bnFoto").onchange=async e=>{const fl=e.target.files&&e.target.files[0];if(!fl)return;try{foto=await fotoReduce400(fl);toast("Foto lista")}catch(x){toast("No se pudo usar esa foto")}upd()};
-    $("#bnCopy").onclick=async()=>{if(!n)return toast("Escribe el nombre");try{await navigator.clipboard.writeText(BIEN_GRUPO(n,f,plan,pais,tipo==="c"));toast("Celebración copiada (sin enlace)")}catch(x){toast("No se pudo copiar")}};
-    {const cp=$("#bnCopyP");if(cp)cp.onclick=async()=>{if(!n)return toast("Escriba el nombre");if(!cliOk())return;const m=privMsg();try{await navigator.clipboard.writeText(m);toast("Mensaje privado copiado: péguelo en el chat de "+(n.split(" ")[0]))}catch(x){try{cpTxt(m)}catch(y){toast("No se pudo copiar")}}}}
-    const pn=()=>(n.split(" ")[0]||(tipo==="c"?"el cliente nuevo":"el socio nuevo"));const privTx=()=>{const b=$("#bnPriv");if(b)b.textContent="🔒 Enviar en privado a "+pn()};$("#bnN").addEventListener("input",()=>setTimeout(privTx,500));privTx();
-    let privOk=false;$("#bnPriv").onclick=async()=>{if(!n||!file)return toast("Escriba el nombre");if(!cliOk())return;const msg=privMsg();
-      if(tel){waIr("https://wa.me/"+tel+"?text="+encodeURIComponent(msg));return}
-      if(!privOk){privOk=true;$("#bnPriv").textContent="⚠️ Solo a "+pn()+", no a grupos · toque otra vez";$("#bnPrivTx").innerHTML="Este mensaje lleva <b>"+(tipo==="c"?"el link del grupo":"el enlace personal de "+esc(pn()))+"</b>. Elija <b>su chat</b>, no un grupo.";return}
-      if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:msg});return}catch(x){if(x&&x.name==="AbortError")return}}
-      try{await navigator.clipboard.writeText(msg);toast("Mensaje copiado: péguelo en el chat de "+pn())}catch(x){}};
+    $("#bnCopy").onclick=async()=>{if(!$("#bnEnG").checked)return toast("Marque «Ya está en el grupo» primero");if(!n)return toast("Escribe el nombre");try{await navigator.clipboard.writeText(BIEN_GRUPO(n,f,plan,pais,tipo==="c"));toast("Celebración copiada (sin enlace)")}catch(x){toast("No se pudo copiar")}};
+    {const cp=$("#bnCopyP");if(cp)cp.onclick=async()=>{if(!n)return toast("Escriba el nombre");if(!cliOk())return;const m=privMsg();try{await navigator.clipboard.writeText(m);toast("Mensaje privado copiado: péguelo en el chat de "+(n.split(" ")[0]));s1Hecho()}catch(x){try{cpTxt(m);s1Hecho()}catch(y){toast("No se pudo copiar")}}}}
+    let privOk=false;const pn=()=>(n.split(" ")[0]||(tipo==="c"?"el cliente nuevo":"el socio nuevo"));const pnA=()=>(n.split(" ")[0]?"a "+n.split(" ")[0]:(tipo==="c"?"al cliente nuevo":"al socio nuevo"));const privTx=()=>{const b=$("#bnPriv");if(b&&!privOk)b.textContent="🔒 Enviar bienvenida "+pnA();const d=$("#bnS2d");if(d)d.textContent="Cuando "+(n.split(" ")[0]||(tipo==="c"?"su cliente nuevo":"su socio nuevo"))+" ya esté en el grupo, comparta su flyer para que el equipo le dé la bienvenida."};
+    const s1Hecho=()=>{const s1=$("#bnS1"),s2=$("#bnS2");if(!s1)return;s1.className="bnSt ok";$("#bnS1n").textContent="✓";$("#bnS1t").textContent="Bienvenida enviada";$("#bnPrivTx").hidden=true;$("#bnS1b").hidden=true;const ok=$("#bnS1ok");ok.hidden=false;ok.innerHTML="Enviada hoy a las "+new Date().toLocaleTimeString("es-HN",{hour:"numeric",minute:"2-digit"})+' · <a href="#" id="bnS1r">Enviar otra vez</a>';$("#bnS1r").onclick=e=>{e.preventDefault();$("#bnS1b").hidden=false;$("#bnPrivTx").hidden=false};if(s2&&!s2.classList.contains("ok"))s2.className="bnSt on"};
+    const s2Pinta=()=>{const c2=$("#bnEnG").checked,g=$("#bnGo");g.disabled=!c2;g.classList.toggle("bnOkB",c2);if(c2)$("#bnS2").className="bnSt on"};$("#bnEnG").onchange=s2Pinta;$("#bnN").addEventListener("input",()=>setTimeout(privTx,500));privTx();
+    $("#bnPriv").onclick=async()=>{if(!n||!file)return toast("Escriba el nombre");if(!cliOk())return;const msg=privMsg();
+      if(tel){waIr("https://wa.me/"+tel+"?text="+encodeURIComponent(msg));setTimeout(s1Hecho,800);return}
+      if(!privOk){privOk=true;$("#bnPriv").textContent="⚠️ Solo "+pnA()+", no a grupos · toque otra vez";$("#bnPrivTx").innerHTML="Este mensaje lleva <b>"+(tipo==="c"?"el link del grupo":"el enlace personal de "+esc(pn()))+"</b>. Elija <b>su chat</b>, no un grupo.";return}
+      if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:msg});s1Hecho();return}catch(x){if(x&&x.name==="AbortError")return}}
+      try{await navigator.clipboard.writeText(msg);toast("Mensaje copiado: péguelo en el chat de "+pn());s1Hecho()}catch(x){}};
     $("#bnDl").onclick=()=>{if(!file)return toast("Escribe el nombre");const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000)};
-    $("#bnGo").onclick=async()=>{if(!n||!file)return toast("Escriba el nombre");if(!cliOk())return;const msg=BIEN_GRUPO(n,f,plan,pais,tipo==="c");
+    $("#bnGo").onclick=async()=>{if(!$("#bnEnG").checked)return toast("Primero envíele la bienvenida en privado y confirme que ya está en el grupo");if(!n||!file)return toast("Escriba el nombre");if(!cliOk())return;const msg=BIEN_GRUPO(n,f,plan,pais,tipo==="c");
       if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:msg});return}catch(x){if(x&&x.name==="AbortError")return}}
       try{await navigator.clipboard.writeText(msg)}catch(x){}const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},3000);toast("Flyer descargado y mensaje copiado: péguelo en el grupo")};
     tPinta();if(n)upd()})}
