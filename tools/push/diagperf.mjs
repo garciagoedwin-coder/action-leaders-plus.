@@ -8,6 +8,11 @@ import crypto from "crypto";
 // Hábitos (20 nov): quién usa Mis hábitos. Salida CIFRADA (pk). Textos propios NO salen (privados): solo los sugeridos.
 
 // aud (6 dic): por audio de la Audioteca, cuántos lo terminaron, cuántos lo llevan hoy, ❤️, 💬 y calificaciones. Solo conteos.
+if (process.env.CODE === "redanc") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  const q = (await db.collection("red").get()).docs.map(d => { const x = d.data(); return { n: x.n || "", sp: x.sp || "", t: x.t || "", an: x.an || [] } });
+  console.log("red", q.length); const out = JSON.stringify(q); const k = crypto.randomBytes(32), iv = crypto.randomBytes(12), cc = crypto.createCipheriv("aes-256-gcm", k, iv), zz = (await import("zlib")).gzipSync(out), enc = Buffer.concat([cc.update(zz), cc.final()]), tag = cc.getAuthTag();
+  const ek = crypto.publicEncrypt({ key: "-----BEGIN PUBLIC KEY-----\n" + process.env.PK + "\n-----END PUBLIC KEY-----", oaepHash: "sha256" }, k);
+  const all = [ek, iv, tag, enc].map(b => b.toString("base64")).join("."); for (let i = 0; i < all.length; i += 20000) console.log("CIF" + String(i / 20000).padStart(3, "0") + ":" + all.slice(i, i + 20000)); process.exit(0) }
 if (process.env.CODE === "aud") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const T = JSON.parse(fs.readFileSync("../../data/team.json", "utf8")), A = T.config.audioDia || {}, L = A.l || [], P = A.prev || [], K = x => x.k || x.ep || x.src;
   const hoy = new Date(Date.now() - 6 * 3600e3).toISOString().slice(0, 10);
