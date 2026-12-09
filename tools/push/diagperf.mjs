@@ -121,6 +121,14 @@ if (process.env.CODE === "ic") { initializeApp({ credential: cert(JSON.parse(pro
     let tot=0,full=0,line=[]; for(let i=1;i<=20;i++){const k=String(i).padStart(2,"0"),s=M[k]||"00000",n=[...s].reduce((a,b)=>a+ +b,0); if(i<20){tot+=n; if(n===5)full++} line.push(k+":"+s)}
     console.log(L,"const mesPts",c.mesPts,"mesComp",c.mesComp,"mesDias",c.mesDias,"rv",c.rv,"vr",c.vr,"hoy",c.hoy,"fecha",c.fecha,"| días 1-19: pts",tot,"de 95 =",Math.round(tot*100/95)+"%","completos",full);
     console.log(L,line.join(" ")); L=String.fromCharCode(L.charCodeAt(0)+1)} process.exit(0) }
+// RUT (8 dic): rutina de una persona por día (solo números y banderas)
+if (process.env.CODE === "rut") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const qs=nz(process.env.Q).split(",").filter(Boolean);
+  const us=(await db.collection("users").get()).docs.filter(x=>qs.every(w=>nz((x.data().registro||{}).nombre).includes(w))); console.log("coinciden",us.length);
+  for(const d of us){const c=(await db.doc("constancia/"+d.id).get()).data()||{}; console.log("const hoy",c.hoy,"fecha",c.fecha,"rr",c.rr,"rv",c.rv,"vr",c.vr,"vn",c.vn,"vu",JSON.stringify(c.vu||null),"mesComp",c.mesComp);
+    const ds=await db.collection("users").doc(d.id).collection("datos").where("__name__",">=","rutina-2026-12-01").where("__name__","<=","rutina-2026-12-31").get();
+    ds.docs.forEach(x=>{const v=x.data(); console.log(x.id.slice(7),"hist",v.historia??"-","hAtr",v.hAtr??"-","hFly",v.hFly??"-","audio",v.audio??"-","cont",v.contactos??"-","conL",(v.conL||[]).length,"pres",v.presentaciones??"-","presL",(v.presL||[]).length,"seg",v.seguimientos??"-","segL",(v.segL||[]).length,"decl",v.decl??"-","upd",v.updated?new Date(v.updated).toISOString().slice(0,16):(v.t?new Date(v.t).toISOString().slice(0,16):"-"))})}
+  process.exit(0) }
 if (process.env.CODE === "pwx") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) });
   // Pone una contraseña nueva a UNA cuenta (palabras en Q). La contraseña sale SOLO cifrada con PK.
   const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const qs=nz(process.env.Q).split(",").filter(Boolean);
