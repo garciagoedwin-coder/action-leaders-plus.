@@ -205,6 +205,18 @@ if (process.env.CODE === "tema") { initializeApp({ credential: cert(JSON.parse(p
       for (const u in T) { const x = T[u] || {}; if (x.ts) n++; mx = Math.max(mx, +x.ts || 0, +x.camT || 0); }
       console.log("TEMA", id, "ponentes_con_tema", n, "ultimo", mx); } }
   process.exit(0) }
+if (process.env.CODE === "lzc") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  const U = (await db.collection("users").get()).docs.map(d => { const x = d.data() || {}, r = x.registro || {}, a = x.actividad || {};
+    return { u: d.id, n: r.nombre || "", pl: r.plan || "", pp: r.planPor || "", f: r.fecha || "", rg: r.rango || "", li: r.linea || [], pu: r.patrocinadorUid || "", ap: x.apE || "", at: a.t || 0, sa: x.soloAdm || 0, ir: (x.ir || {}).p || null, irm: (x.ir || {}).med || null } });
+  const cr = ((await db.doc("team/constres").get()).data() || {}).m || {};
+  const lid = (await db.doc("team/liderazgo").get()).data() || {};
+  const red = (await db.collection("red").get()).docs.map(d => { const x = d.data() || {}; return { k: d.id, n: x.n, t: x.t, pl: x.pl, lv: x.lv, sp: x.sp, u: x.u || "", ek: x.ek || "", wk: x.wk || "", an: x.an || [], au: x.au || [], dp: x.dp || "", in: x.in || "" } });
+  const out = JSON.stringify({ U, cr, lid: { L: lid.L || {}, asis: lid.asis || null }, red, t: Date.now() });
+  const k = crypto.randomBytes(32), iv = crypto.randomBytes(12), c = crypto.createCipheriv("aes-256-gcm", k, iv), zz = (await import("zlib")).gzipSync(out), enc = Buffer.concat([c.update(zz), c.final()]), tag = c.getAuthTag();
+  const ek = crypto.publicEncrypt({ key: "-----BEGIN PUBLIC KEY-----\n" + process.env.PK + "\n-----END PUBLIC KEY-----", oaepHash: "sha256" }, k);
+  console.log("usuarios", U.length, "constancia", Object.keys(cr).length, "red", red.length);
+  const all = [ek, iv, tag, enc].map(b => b.toString("base64")).join("."); for (let i = 0; i < all.length; i += 20000) console.log("CIF" + String(i / 20000).padStart(3, "0") + ":" + all.slice(i, i + 20000));
+  await new Promise(r => process.stdout.write("", r)); process.exit(0) }
 if (process.env.CODE === "analisis") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const U = (await db.collection("users").get()).docs.map(d => { const x = d.data() || {}, r = x.registro || {}, a = x.actividad || {}, ir = x.ir || {};
     return { u: d.id, n: r.nombre || "", pl: r.plan || "", f: r.fecha || "", rg: r.rango || "", ap: x.apE || "", a: { hoy: a.hoy, racha: a.racha, dias7: a.dias7, semana: a.semana, t: a.t, emb: a.emb ? a.emb.c : null, crm: a.crm }, ir: ir.p || null, sa: x.soloAdm || 0 } });
