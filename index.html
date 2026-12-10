@@ -3317,6 +3317,8 @@ async function abrirFlyHoy(){const e=presHoyPend()||presHoyL()[0];if(!e){toast("
   const box=$("#fhImg");if(box){if(flyHoyF){box.innerHTML="";const im=new Image();im.src=URL.createObjectURL(flyHoyF);im.style.cssText="width:100%;height:100%;object-fit:cover";box.appendChild(im)}else box.innerHTML='<span class="small" style="color:#fff">No se pudo crear el flyer</span>'}}
 setInterval(()=>{try{if(!fbUser||TODAY<HFLY_DESDE)return;const k=!!presHoyPend();if(k!==window._phk){window._phk=k;renderTasks()}}catch(e){}},120000);
 function renderTasks(){setTimeout(()=>{try{bellPinta()}catch(e){}},600);setTimeout(()=>{try{f20Pinta()}catch(e){}},60);try{crHoy()}catch(e){}if(histSync())saveDay();try{if(declRutOn()&&!day.decl&&declHecha()){day.decl=1;saveDay()}}catch(e){}
+  // 9 dic (caso Karla): el audio quedó «terminado» en el perfil pero el punto de la rutina no se guardó → se marca solo.
+  try{if(!day.audio&&(spM5()||spFin())){day.audio=1;saveDay()}}catch(e){}
   const declRow=declRutOn()?(()=>{const dn=!!day.decl;let rc=0;try{rc=declRacha()}catch(e){}
     return `<div class="task" data-drow="1"><button class="check" aria-pressed="${dn}" data-decl="1" aria-label="Declaración de éxito">${dn?CHECK:""}</button><span class="grow"><span class="${dn?"done-t":""}">🗣️ Haga su declaración de éxito</span><br><span class="small muted">${dn?"Hecha hoy"+(rc>1?" · 🔥 "+rc+" días declarando":""):"Programe su mente para ganar · 2 minutos"}</span>${dn?"":`<br><button type="button" class="chip c-good" data-decl="1" style="border:0;font:inherit;font-weight:700;margin-top:6px;cursor:pointer">🗣️ Declarar</button>`}</span></div>`})():""; // 23 nov (Edwin): la declaración va PRIMERO
   $("#tasks").innerHTML=declRow+ROUTINE.map(r=>{const v=day[r.k]||0,done=v>=1;
@@ -14457,7 +14459,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261209161553";var busy=false,pend=null;
+(function(){var V="20261209204544";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
