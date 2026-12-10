@@ -3047,7 +3047,7 @@ html body.acc3 #acc3 .acc3G button>span{background:color-mix(in srgb,var(--c) 13
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,getRedirectResult,onAuthStateChanged,signOut,setPersistence,browserLocalPersistence,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendEmailVerification,sendPasswordResetEmail,EmailAuthProvider,linkWithCredential,reauthenticateWithPopup,updatePassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,getDoc,getDocFromServer,getDocFromCache,setDoc,getDocs,getDocsFromCache,addDoc,deleteDoc,onSnapshot,serverTimestamp,query,where,limit,writeBatch,updateDoc,terminate} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyA0ehZ7NNzLE46Ifs-kvWXVVYfsohpdPXM",authDomain:"action-leaders-plus-8f1b8.firebaseapp.com",projectId:"action-leaders-plus-8f1b8",storageBucket:"action-leaders-plus-8f1b8.firebasestorage.app",messagingSenderId:"782054956613",appId:"1:782054956613:web:a34f683a893d00b9980d2c"});let acI=null,acTok=null;try{const _ac=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js");acTok=_ac.getToken;acI=_ac.initializeAppCheck(app,{provider:new _ac.ReCaptchaEnterpriseProvider("6LfesRkuAAAAAJQPpPOr5UFCDPoy2WuclKV0hgdg"),isTokenAutoRefreshEnabled:true})}catch(e){} /* App Check (10 nov 2026): solo la app oficial habla con Firebase */
 const auth=getAuth(app);
@@ -3086,6 +3086,12 @@ window.FB={auth,db,serverTimestamp,
   mailUrl(){let u=location.origin+location.pathname;try{const i=localStorage.getItem("alp:inv"),b=localStorage.getItem("alp:invb");if(i)u+="?unirme="+encodeURIComponent(i)+(b?"&b="+encodeURIComponent(b):"")}catch(x){}return u},
   async mailUp(e,p){const r=await createUserWithEmailAndPassword(auth,e,p);try{await sendEmailVerification(r.user,{url:window.FB.mailUrl()})}catch(x){try{localStorage.setItem("alp:mailErr",(x&&x.code)||"error")}catch(y){}}return r},
   mailReset(e){return sendPasswordResetEmail(auth,e,{url:location.origin+location.pathname})},
+  // 10 dic (Edwin): socios que entraron con Google se crean una contraseña (misma cuenta, dos formas de entrar).
+  pwProv(){const u=auth.currentUser;return u?u.providerData.map(p=>p.providerId):[]},
+  async pwLink(p){const u=auth.currentUser;if(!u||!u.email)throw {code:"sin-cuenta"};const tiene=u.providerData.some(x=>x.providerId==="password");
+    const hazlo=()=>tiene?updatePassword(auth.currentUser,p):linkWithCredential(auth.currentUser,EmailAuthProvider.credential(u.email,p));
+    try{await hazlo()}catch(e){if(e&&e.code==="auth/requires-recent-login"&&u.providerData.some(x=>x.providerId==="google.com")){const gp=new GoogleAuthProvider();gp.setCustomParameters({login_hint:u.email});await reauthenticateWithPopup(auth.currentUser,gp);await hazlo()}else throw e}
+    try{await auth.currentUser.reload()}catch(x){}return true},
   async mailVerif(){const u=auth.currentUser;if(u)await sendEmailVerification(u,{url:window.FB.mailUrl()})},
   async mailOk(){const u=auth.currentUser;if(!u)return false;await u.reload();if(auth.currentUser.emailVerified){await auth.currentUser.getIdToken(true);return true}return false},
   async pushToken(vapid){const m=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js");if(!(await m.isSupported()))return null;
@@ -13108,7 +13114,7 @@ function renderMeBtn(){const b=$("#meBtn");if(!b)return;b.hidden=!fbUser;if(!fbU
   b.style.backgroundImage=f?`url('${f}')`:"";b.textContent=f?"":initials(miNombreFull()||"Yo");try{hi7Pinta()}catch(e){}}
 function verBienvenidaOtraVez(){closeSheet();try{localStorage.removeItem("alp:welDone")}catch(e){}welState=Object.assign({},profile.welPasos||{},welState,{video:true});if(regDoc&&regDoc.registro)welState.registro=true;profile.welPasos=Object.assign({},welState);profile.bienvenida=false;welOpenedAt=0;renderWel()}
 // 20 nov (Edwin «Si hazlo»): Perfil agrupado y plegable (pf7): tarjeta como el encabezado de Inicio, 3 accesos rápidos y grupos <details> (uno abierto a la vez, LS pf7G). Mueve los mismos botones (ids y handlers intactos).
-const PF7_G=[["cta","👤","Mi cuenta","Datos, WhatsApp, enlace de invitación, respaldo",["pfNombre","pfInv","pfBk"]],["log","🏅","Mis logros","Reconocimiento, diploma, declaración",["pfTl","pfCert","pfDecl"]],["com","📣","Compartir","Membresía, flyer de nueva etapa, mi viaje",["pfMem","pfMemV","pfLzs","pfVia","pfSala"]],["ayu","❓","Ayuda","Ver bienvenida, instalar la app",["pfWel","pfInst","pfFront"]],["adm","🛠️","Admin","Solo administradores",["pfCie","pfRep","pfLlu","pfTz","pfGrp","pfSim","pfAdm","pfRh","pfRd","pfPrev"]]];
+const PF7_G=[["cta","👤","Mi cuenta","Datos, WhatsApp, enlace de invitación, respaldo",["pfNombre","pfPw","pfInv","pfBk"]],["log","🏅","Mis logros","Reconocimiento, diploma, declaración",["pfTl","pfCert","pfDecl"]],["com","📣","Compartir","Membresía, flyer de nueva etapa, mi viaje",["pfMem","pfMemV","pfLzs","pfVia","pfSala"]],["ayu","❓","Ayuda","Ver bienvenida, instalar la app",["pfWel","pfInst","pfFront"]],["adm","🛠️","Admin","Solo administradores",["pfCie","pfRep","pfLlu","pfTz","pfGrp","pfSim","pfAdm","pfRh","pfRd","pfPrev"]]];
 function abrirPerfil(){abrirPerfil0();try{pf7()}catch(e){}}
 function pf7(){const P=$("#sheetPanel"),L=P&&P.querySelector(".pf-list"),H=P&&P.querySelector(".pf-head");if(!L||!H)return;P.classList.add("pf7");
   const R=miRegistro(),full=miNombreFull()||"",f=miFotoUrl();let g=false;try{g=!!(irModo()&&irEstado().grad)}catch(x){}let idx=-1;try{idx=miRangoIdx()}catch(x){}let rg,c;
@@ -13130,7 +13136,7 @@ function abrirPerfil0(){const R=miRegistro(),nm=miNombreFull(),f=miFotoUrl();
     <p class="small" style="margin:6px 0 0">${R.plan?`<span class="chip">${esc(R.plan)}</span> `:""}${R.patrocinador?`<span class="muted">Patrocinador: ${esc(nv(R.patrocinador))}</span>`:""}</p></div></div>
    <div class="pf-list">
     ${irSimple()?`<div class="pf-h">Mis datos</div>`:""}<button class="pf-it" id="pfFoto"><span class="ic">📷</span>Cambiar mi foto</button>
-    <button class="pf-it" id="pfNombre"><span class="ic">👤</span>Mis datos <span class="small muted" style="font-weight:500">· nombre y WhatsApp</span></button><button class="pf-it" id="pfAvisos"><span class="ic">🔔</span>Mis avisos</button>
+    <button class="pf-it" id="pfNombre"><span class="ic">👤</span>Mis datos <span class="small muted" style="font-weight:500">· nombre y WhatsApp</span></button><button class="pf-it" id="pfAvisos"><span class="ic">🔔</span>Mis avisos</button>${pwVer()?`<button class="pf-it" id="pfPw"><span class="ic">🔑</span>${pwTiene()?'Mi contraseña <span class="small muted" style="font-weight:500">· cambiarla</span>':'Crear mi contraseña <span class="small muted" style="font-weight:500">· entrar con correo</span>'}</button>`:""}
     ${irSimple()?`<div class="pf-h">Mis páginas</div>`:""}<button class="pf-it" id="pfPag"><span class="ic">🌐</span>Mi página para prospectos</button><button class="pf-it" id="pfDecl"><span class="ic">🗣️</span>Mi declaración de éxito</button>${certPfHTML()}<button class="pf-it" id="pfVia"><span class="ic">✈️</span>Compartir mi viaje (fotos y testimonio)</button>
     <button class="pf-it" id="pfLzs"><span class="ic">📣</span>Mi flyer de nueva etapa</button>
     <button class="pf-it" id="pfMem"><span class="ic">🛳️</span>Compartir página de membresía</button>
@@ -13146,7 +13152,7 @@ function abrirPerfil0(){const R=miRegistro(),nm=miNombreFull(),f=miFotoUrl();
    </div><button class="btn ghost" data-close style="margin-top:12px;width:100%">Cerrar</button>`,()=>{
     $("#pfFoto").onclick=()=>{const n=miNombreFull();if(!n){toast("Primero completa tu registro");return}if(!profile.miNombre){profile.miNombre=n;store.set("perfil",profile)}closeSheet();pedirFoto(profile.miNombre)};
     {const bk=$("#pfBk");if(bk)bk.onclick=()=>{closeSheet();setTimeout(()=>openSheet(`<h2 style="margin:0">💾 Respaldo de sus contactos</h2><p class="small muted" style="margin:6px 0 12px">Sus contactos ya se guardan solos en su cuenta. Si quiere, puede guardar además una copia en un archivo.</p><button class="btn" id="pfBkS" style="width:100%">Descargar mi respaldo</button><button class="btn ghost" id="pfBkL" style="width:100%">Cargar un respaldo</button><button class="btn ghost" data-close style="width:100%">Cerrar</button>`,()=>{$("#pfBkS").onclick=()=>{closeSheet();$("#bkSave").click()};$("#pfBkL").onclick=()=>{closeSheet();$("#bkLoad").click()}}),250)}}
-    $("#pfNombre").onclick=abrirMisDatos;$("#pfAvisos").onclick=()=>{closeSheet();setTimeout(misAvisos,250)};{const gp=$("#pfGrp");if(gp)gp.onclick=()=>{closeSheet();setTimeout(grpAdmin,250)}}{const rp=$("#pfRep");if(rp)rp.onclick=()=>{closeSheet();setTimeout(repAdmin,250)}}{const ll=$("#pfLlu");if(ll)ll.onclick=()=>{closeSheet();setTimeout(lluPanel,250)}}{const tz=$("#pfTz");if(tz)tz.onclick=()=>{closeSheet();setTimeout(trZoomAdmin,250)}}{const sm=$("#pfSim");if(sm)sm.onclick=()=>{closeSheet();setTimeout(simAbrir,250)}}{const cz=$("#pfCie");if(cz)cz.onclick=()=>{closeSheet();eqTab="cierre";go("equipo");renderEquipo()}}{const ps=$("#pfSala");if(ps)ps.onclick=()=>{closeSheet();abrirSala()}}
+    $("#pfNombre").onclick=abrirMisDatos;{const pw=$("#pfPw");if(pw)pw.onclick=()=>{closeSheet();setTimeout(pwAbrir,250)}}$("#pfAvisos").onclick=()=>{closeSheet();setTimeout(misAvisos,250)};{const gp=$("#pfGrp");if(gp)gp.onclick=()=>{closeSheet();setTimeout(grpAdmin,250)}}{const rp=$("#pfRep");if(rp)rp.onclick=()=>{closeSheet();setTimeout(repAdmin,250)}}{const ll=$("#pfLlu");if(ll)ll.onclick=()=>{closeSheet();setTimeout(lluPanel,250)}}{const tz=$("#pfTz");if(tz)tz.onclick=()=>{closeSheet();setTimeout(trZoomAdmin,250)}}{const sm=$("#pfSim");if(sm)sm.onclick=()=>{closeSheet();setTimeout(simAbrir,250)}}{const cz=$("#pfCie");if(cz)cz.onclick=()=>{closeSheet();eqTab="cierre";go("equipo");renderEquipo()}}{const ps=$("#pfSala");if(ps)ps.onclick=()=>{closeSheet();abrirSala()}}
     $("#pfWel").onclick=verBienvenidaOtraVez;$("#pfPag").onclick=abrirMiPagina;$("#pfVia").onclick=()=>window.open(VIA_FORM,"_blank","noopener");{const b=$("#pfDecl");if(b)b.onclick=()=>{closeSheet();setTimeout(declAbrir,250)}}{const b=$("#pfCert");if(b)b.onclick=()=>{closeSheet();setTimeout(recoLista,250)}}{const b=$("#pfTl");if(b)b.onclick=()=>{closeSheet();setTimeout(()=>{miReco()?recoMio():tlInfo()},250)}}$("#pfMem").onclick=()=>memCompartir();$("#pfLzs").onclick=()=>{closeSheet();setTimeout(abrirLanzSocio,250)};$("#pfMemV").onclick=()=>memVisitas();
     $("#pfInv").onclick=()=>{closeSheet();setTimeout(invPlanHoja,250)};
     $("#pfInst").onclick=()=>openSheet(`<h2>Instala la app</h2>
@@ -13160,6 +13166,27 @@ function abrirPerfil0(){const R=miRegistro(),nm=miNombreFull(),f=miFotoUrl();
   })}
 $("#meBtn").onclick=abrirPerfil;
 setInterval(()=>{if(!document.hidden)renderMeBtn()},15000);
+// 10 dic (Edwin «hagamos»): CREAR MI CONTRASEÑA para quien entró con Google. Agrega correo+contraseña a la MISMA cuenta (linkWithCredential); si ya tiene, la cambia (updatePassword). Si Firebase pide entrar de nuevo, confirma con Google. 0 lecturas, sin reglas.
+function pwProv(){try{return (window.FB&&window.FB.pwProv&&window.FB.pwProv())||[]}catch(e){return[]}}
+function pwVer(){const p=pwProv();return p.includes("google.com")||p.includes("password")}
+function pwTiene(){return pwProv().includes("password")}
+function pwAbrir(){const u=window.FB&&window.FB.auth&&window.FB.auth.currentUser;if(!u||!u.email){toast("Entre a su cuenta primero");return}const ya=pwTiene();
+  openSheet(`<h3 style="margin:0 0 4px">🔑 ${ya?"Cambiar mi contraseña":"Crear mi contraseña"}</h3>
+   <p class="muted" style="margin:0 0 12px">${ya?"Escriba su contraseña nueva. Podrá seguir entrando con Google o con su correo.":"Así podrá entrar de dos formas: con <b>Google</b> o con <b>«Entrar con correo»</b> usando su Gmail y esta contraseña. Es la misma cuenta: no pierde nada."}</p>
+   <label class="small muted">Su correo</label><input value="${esc(u.email)}" readonly style="opacity:.75" data-nofocus>
+   <label class="small muted" style="display:block;margin-top:10px">Contraseña (mínimo 6 caracteres)</label><input id="pw1" type="password" autocomplete="new-password">
+   <label class="small muted" style="display:block;margin-top:10px">Repita la contraseña</label><input id="pw2" type="password" autocomplete="new-password">
+   <label class="small" style="display:flex;gap:6px;align-items:center;margin-top:8px"><input type="checkbox" id="pwVer" style="width:auto"> Mostrar contraseña</label>
+   <div id="pwMsg" class="small" style="min-height:18px;margin-top:8px;color:#DC2626"></div>
+   <button class="btn" id="pwOk" style="width:100%;margin-top:6px">${ya?"Guardar contraseña nueva":"Guardar mi contraseña"}</button>
+   <button class="btn ghost" data-close style="width:100%;margin-top:8px">Cancelar</button>`,()=>{
+    $("#pwVer").onchange=e=>{["#pw1","#pw2"].forEach(k=>$(k).type=e.target.checked?"text":"password")};
+    $("#pwOk").onclick=async()=>{const a=$("#pw1").value,b=$("#pw2").value,m=$("#pwMsg");m.textContent="";
+      if(a.length<6){m.textContent="La contraseña debe tener al menos 6 caracteres.";return}if(a!==b){m.textContent="Las dos contraseñas no son iguales.";return}
+      const bt=$("#pwOk");bt.disabled=true;bt.textContent="Guardando…";
+      try{await window.FB.pwLink(a);openSheet(`<div style="text-align:center;padding:8px 0"><div style="font-size:44px">✅</div><h3 style="margin:6px 0">¡Listo!</h3><p class="muted" style="margin:0 0 12px">Ahora puede entrar con <b>Google</b> o con <b>«Entrar con correo»</b>:<br><b>${esc(u.email)}</b> + su contraseña.</p><p class="small muted" style="margin:0 0 14px">Guárdela en un lugar seguro. Si la olvida, use «¿Olvidó su contraseña?» con este mismo correo.</p><button class="btn" data-close style="width:100%">Entendido</button></div>`)}
+      catch(e){const c=(e&&e.code)||"";bt.disabled=false;bt.textContent=ya?"Guardar contraseña nueva":"Guardar mi contraseña";
+        m.textContent=c==="auth/weak-password"?"Esa contraseña es muy débil. Use al menos 6 caracteres, con letras y números.":c==="auth/popup-closed-by-user"||c==="auth/cancelled-popup-request"?"Para guardarla, confirme con Google en la ventana que se abre.":c==="auth/popup-blocked"?"Su teléfono bloqueó la ventana de Google. Toque otra vez «Guardar».":c==="auth/credential-already-in-use"||c==="auth/email-already-in-use"||c==="auth/provider-already-linked"?"Este correo ya tiene contraseña. Puede entrar con «Entrar con correo».":c==="auth/network-request-failed"?"Sin internet. Revise su señal e intente otra vez.":"No se pudo guardar"+(c?" · "+c.replace("auth/",""):"")}}})}
 function openSheet(html,bind){try{h4Back()}catch(e){}window._sheetNoBg=0;window._pmG=0;$("#sheetPanel").innerHTML=html;$("#sheetPanel").classList.remove("ev6","cv6","pf7","cpPopP");$("#sheet").hidden=false;bind&&bind();linkTx();if($("#sheetPanel [data-nofocus]"))return;const f=$("#sheetPanel input");f&&f.focus()}
 window.addEventListener("popstate",()=>{try{if(window._pmG&&!$("#sheet").hidden){window._pmG=0;closeSheet();toast("📝 Lo que llevaba quedó guardado")}}catch(e){}});
 function closeSheet(){$("#sheet").hidden=true;window._aucV=null;window._sheetNoBg=0;if(window._pmG){window._pmG=0;try{if(window.history.state&&window.history.state.pmG)window.history.back()}catch(e){}}try{h4Back();h4Q()}catch(e){}$("#sheetPanel").classList.remove("cpPopP")}
@@ -14477,7 +14504,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261210122618";var busy=false,pend=null;
+(function(){var V="20261210174259";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}

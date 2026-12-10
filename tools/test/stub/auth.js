@@ -1,5 +1,5 @@
 const st={u:JSON.parse(localStorage.getItem('stubUser')||'null'),cbs:[]};
-export const getAuth=()=>({get currentUser(){return st.u?Object.assign({getIdToken:async()=>'tk',reload:async()=>{}},st.u):null}});export class GoogleAuthProvider{setCustomParameters(){}}
+export const getAuth=()=>({get currentUser(){return st.u?Object.assign({getIdToken:async()=>'tk',reload:async()=>{},providerData:(st.u.pd||[(String(st.u.uid||'').startsWith('m_')?'password':'google.com')]).map(i=>({providerId:i}))},st.u):null}});export class GoogleAuthProvider{setCustomParameters(){}}
 export const signInWithPopup=async()=>{localStorage.setItem('stubUser',JSON.stringify({uid:'u1',email:'socio@gmail.com',emailVerified:true,displayName:'Juan Pérez'}));st.u=JSON.parse(localStorage.getItem('stubUser'));st.cbs.forEach(c=>c(st.u))};
 export const signInWithRedirect=signInWithPopup;export const getRedirectResult=async()=>null;
 export const onAuthStateChanged=(a,cb)=>{st.cbs.push(cb);setTimeout(()=>cb(st.u),50)};
@@ -13,3 +13,9 @@ export const signInWithEmailAndPassword=async(a,e,p)=>{const x=pw()[e];if(!x||x.
 export const createUserWithEmailAndPassword=async(a,e,p)=>{const P=pw();if(P[e])throw E('auth/email-already-in-use');if(p.length<6)throw E('auth/weak-password');P[e]={p,v:false};localStorage.setItem('stubPw',JSON.stringify(P));const u={uid:'m_'+e.replace(/\W/g,''),email:e,emailVerified:false,displayName:''};setU(u);return {user:u}};
 export const sendEmailVerification=async()=>{localStorage.setItem('stubVerifSent',String(Date.now()))};
 export const sendPasswordResetEmail=async(a,e)=>{localStorage.setItem('stubReset',e)};
+
+// 10 dic: crear contraseña en cuenta de Google
+export const EmailAuthProvider={credential:(e,p)=>({e,p})};
+export const reauthenticateWithPopup=async()=>{};
+export const linkWithCredential=async(u,c)=>{if(c.p.length<6)throw E('auth/weak-password');const P=pw();P[c.e]={p:c.p,v:true};localStorage.setItem('stubPw',JSON.stringify(P));st.u.pd=['google.com','password'];localStorage.setItem('stubUser',JSON.stringify(st.u))};
+export const updatePassword=async(u,p)=>{if(p.length<6)throw E('auth/weak-password');const P=pw();P[st.u.email]={p,v:true};localStorage.setItem('stubPw',JSON.stringify(P))};
