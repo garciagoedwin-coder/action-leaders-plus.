@@ -2884,6 +2884,7 @@ html body.acc3 #acc3 .acc3G button>span{background:color-mix(in srgb,var(--c) 13
         <div class="avSl" data-k="ponStrip" hidden><button type="button" class="avX" aria-label="Ocultar por hoy">✕</button><div class="olvS" id="ponStrip" hidden></div></div>
         <div class="avSl" data-k="valStrip" hidden><button type="button" class="avX" aria-label="Ocultar por hoy">✕</button><div class="olvS" id="valStrip" hidden></div></div>
         <div class="avSl" data-k="anuStrip" hidden><button type="button" class="avX" aria-label="Ocultar por hoy">✕</button><div id="anuStrip" hidden></div></div>
+        <div class="avSl" data-k="qbiStrip" hidden><button type="button" class="avX" aria-label="Ocultar por hoy">✕</button><div class="olvS" id="qbiStrip" hidden style="border-left-color:#DC2626"></div></div>
         <div class="avSl" data-k="urgStrip" hidden><button type="button" class="avX" aria-label="Ocultar por hoy">✕</button><div class="urgS" id="urgStrip" hidden></div></div>
         <div class="avSl" data-k="lzgStrip" hidden><button type="button" class="avX" aria-label="Ocultar por hoy">✕</button><div class="lzgS" id="lzgStrip" hidden></div></div>
         <div class="avSl" data-k="rc3Strip" hidden><button type="button" class="avX" aria-label="Ocultar por hoy">✕</button><div class="olvS rc3S" id="rc3Strip" hidden></div></div>
@@ -7677,6 +7678,22 @@ function ahpVentana(a){a=a||ahpLista();if(!a)return;const dupT=m=>{const t=Date.
     document.querySelectorAll("[data-ahw]").forEach(b=>b.onclick=async()=>{const m=L[+b.dataset.ahw],x=urgSocio(m),nn=m.n.split(" ")[0],yo=miNombreCorto()||"";
       const t=`¡Hola, ${nn}! 👋\n\nLe escribo porque su membresía de inCruises tiene un pago pendiente.\n\nNo queremos que pierda su cuenta ni sus puntos dobles. ¿Le ayudo a ponerse al día? 🙌${recDup(m.g)}${recExtra(recK([m.k,m.w]),1)}${yo?"\n\n*"+yo+"*":""}`;
       try{urgMarcar(m)}catch(e){}let w=x?waSocio(x):"";if(x&&!w)w=await dtWa(x.uid);waIr("https://wa.me/"+(w&&w.length>=8?w:"")+"?text="+encodeURIComponent(t))})})}
+// 10 dic (Edwin): AHORROS QUE AFECTAN EL QBI. El servidor (enviar.mjs inact, 8:30 a.m.) deja en push/{uid}.qbi la lista privada
+// del patrocinador, su rango responsable (MD+) y los admins, con el WhatsApp de la red para abrir su chat directo. Se va sola cuando paga.
+let qbiAll=false;
+function qbiLista(){const q=(pushDoc||{}).qbi,c=(T.config||{}).qbi;if(!q||!c||q.id!==c.id||!(q.l||[]).length||Date.now()-(q.t||0)>3*864e5)return[];return q.l.slice().sort((a,b)=>(!!urgGest(a)-!!urgGest(b))||(b.d-a.d))}
+function qbiWa(m){const d=String(m.w||"").replace(/\D/g,"");return d.length>=11?d:d.length>=8?waNum(d):""}
+function qbiStrip(){const el=$("#qbiStrip");if(!el)return;const L=qbiLista();if(!L.length){el.hidden=true;return}
+  const ges=L.filter(m=>urgGest(m)).length,V=qbiAll?L:L.slice(0,4);
+  el.innerHTML=`<div class="lzgI">🏆</div><div class="lzgT"><b>${L.length===1?"1 ahorro afecta el QBI":L.length+" ahorros afectan el QBI"}</b><span>Gestiónelos hoy: escríbales directo para que pongan su ahorro al día.${ges?" ✓ "+ges+" gestionado"+(ges>1?"s":"")+" hoy.":""}</span>
+   <div class="olvL">${V.map(m=>{const i=L.indexOf(m),gx=urgGest(m);return `<div class="olvR"><span class="olvN"><b>${esc(m.n)}</b><small>${m.d?"⭐ Su directo":"Patrocina: "+esc(m.s||"—")}${m.p?" · "+esc(m.p):""}${gx?" · ✓ "+(gx==="Usted"?"Usted le escribió hoy":esc(gx)+" ya le escribió"):""}</small></span><button type="button" class="olvW${gx?"":" o"}" data-qbw="${i}" data-h4x>💬 Escribirle</button></div>`}).join("")}
+   ${L.length>4?`<button type="button" class="olvW" id="qbiMas" data-h4x style="margin-top:4px">${qbiAll?"Ver menos ▴":"Ver los "+L.length+" ▾"}</button>`:""}</div></div>`;
+  el.hidden=false;
+  const mas=el.querySelector("#qbiMas");if(mas)mas.onclick=()=>{qbiAll=!qbiAll;qbiStrip()};
+  el.querySelectorAll("[data-qbw]").forEach(b=>b.onclick=()=>{const m=L[+b.dataset.qbw],n=String(m.n||"").split(" ")[0],yo=miNombreCorto()||"";
+    const t=`¡Hola, ${n}! 👋\n\nLe escribo porque su ahorro de inCruises aparece pendiente.\n\n¿Me ayuda a ponerlo al día hoy? Así su cuenta sigue activa y su ahorro sigue creciendo para su próximo viaje 🛳️\n\nSi necesita ayuda con el pago, aquí estoy 🙌${yo?"\n\n*"+yo+"*":""}`;
+    let w=qbiWa(m);if(!w){const x=urgSocio(m);if(x)w=waSocio(x)||""}
+    waIr("https://wa.me/"+(w&&w.length>=8?w:"")+"?text="+encodeURIComponent(t));try{urgMarcar(m)}catch(e){}setTimeout(qbiStrip,800)})}
 function urgStrip(){const el=$("#urgStrip");if(!el)return;const L=urgLista();if(!L.length){el.hidden=true;return}
   const pend=L.filter(m=>!m.p),pag=L.filter(m=>m.p),hoy=pend.filter(m=>urgCuando(m.x)==="hoy").length,man=pend.filter(m=>urgCuando(m.x)==="mañana").length,ges=pend.filter(m=>urgGest(m)).length;
   const tit=pend.length?`${pend.length===1?"1 de su equipo se inactiva pronto":pend.length+" de su equipo se inactivan pronto"}`:`${pag.length===1?"¡1 de su equipo ya pagó!":"¡"+pag.length+" de su equipo ya pagaron!"} 🎉`;
@@ -7697,7 +7714,7 @@ function urgStrip(){const el=$("#urgStrip");if(!el)return;const L=urgLista();if(
 
 // ---------- Avisos de hoy (7 nov): urgStrip, lzgStrip y evHoy en una tarjeta deslizable con ✕ (oculta por hoy: LS avX:id = fecha) ----------
 // 20 nov (Edwin): los avisos informativos del carrusel «HOY» salen solo en la 1.ª apertura del día; los de acción se quedan hasta hacerlos y los «en vivo» solo cuando están en vivo (o falta menos de 1 h).
-const AV_ACC=["pmStrip","urgStrip","turStrip","valStrip","lluStrip","ponStrip","declStrip","lzgStrip","lzCallStrip"],AV_VIVO=["trHoy","eqzStrip","evHoy"];
+const AV_ACC=["qbiStrip","pmStrip","urgStrip","turStrip","valStrip","lluStrip","ponStrip","declStrip","lzgStrip","lzCallStrip"],AV_VIVO=["trHoy","eqzStrip","evHoy"];
 function av1(){if(window._av1d!==TODAY){window._av1d=TODAY;let d="";try{d=LS.get("av1d")}catch(e){}window._av1=d!==TODAY;try{LS.set("av1d",TODAY)}catch(e){}}return window._av1}
 function avOcultoDia(k,c){if(av1()||AV_ACC.includes(k))return false;if(AV_VIVO.includes(k))return !/en vivo|en curso|⏰ en \d+ min/i.test((c&&c.textContent)||"");return true}
 let avBoxR=0;function avBoxPinta(){const box=$("#avBox"),tr=$("#avTrack");if(!box||!tr)return;const vis=[];
@@ -7714,7 +7731,7 @@ function avBoxMostrar(k){LS.set("avX:"+k,"");window._av1=true;avBoxPinta();const
 // Los avisos de siempre siguen armándose en #avBox (ahora oculto, fuera de la pantalla); de cada uno se saca una tarjeta igual: ícono, etiqueta, título, una línea y un botón.
 // Orden: urgentes → compromiso/cierre (si va atrasado o no lo ha hecho) → lo que tiene hora (solo 1 h antes) → compromiso al día → ranking → informativos. Lo que no cabe va a la campanita.
 const H4_TODOS=true,H4_ON=()=>{try{return !!(fbUser&&store.uid&&irSimple()&&acc3On()&&(H4_TODOS||isAdmin))}catch(e){return false}};
-const H4_M={pmStrip:["u","#EA580C","📅","PLANES DE MI EQUIPO"],urgStrip:["u","#DC2626","🚨","URGENTE · AHORROS"],turStrip:["u","#DC2626","📅","TURNO POR CONFIRMAR"],valStrip:["u","#DC2626","✅","VALIDAR PRESENTACIÓN"],lluStrip:["u","#0A7DAD","🌧️","PROSPECTOS NUEVOS"],ponStrip:["u","#7C3AED","🎓","SU PONENCIA"],lzgStrip:["u","#16A34A","💬","SISTEMA DE LIDERAZGO"],declStrip:["u","#EA580C","🗣️","DECLARACIÓN"],
+const H4_M={qbiStrip:["u","#DC2626","🏆","QBI · AHORROS URGENTES"],pmStrip:["u","#EA580C","📅","PLANES DE MI EQUIPO"],urgStrip:["u","#DC2626","🚨","URGENTE · AHORROS"],turStrip:["u","#DC2626","📅","TURNO POR CONFIRMAR"],valStrip:["u","#DC2626","✅","VALIDAR PRESENTACIÓN"],lluStrip:["u","#0A7DAD","🌧️","PROSPECTOS NUEVOS"],ponStrip:["u","#7C3AED","🎓","SU PONENCIA"],lzgStrip:["u","#16A34A","💬","SISTEMA DE LIDERAZGO"],declStrip:["u","#EA580C","🗣️","DECLARACIÓN"],
  lzCallStrip:["h","#0A7DAD","📞","LLAMADA DE LIDERAZGO"],trHoy:["h","#0A7DAD","🎓","ACTION LEADERS TRAINING"],eqzStrip:["h","#0A7DAD","📞","REUNIÓN DE EQUIPO"],evHoy:["h","#0A7DAD","🤝","JUNTA DE HOY"],
  anuStrip:["i","#B45309","🎟️","EVENTO"],rc3Strip:["i","#EA580C","🔥","MI RACHA"],olvStrip:["i","#0A7DAD","🔁","SEGUIMIENTOS"],audStrip:["i","#B45309","🎧","MENSAJE DE AUDIO"],viaStrip:["i","#0A7DAD","✈️","TESTIMONIOS"],tuStrip:["i","#0A7DAD","📚","TUTORIALES"],cieStrip:["i","#0A7DAD","⏳","CIERRE SEMANAL"],cmpStrip:["i","#EA580C","🏁","COMPETENCIA"],incStrip:["i","#DC2626","⏱","INCENTIVO"],npBan:["i","#0A7DAD","🎓","NETWORKER PRO"],raStrip:["i","#16A34A","🚀","DESPEGUE"],pushStrip:["i","#64748B","🔔","AVISOS"],recStrip:["i","#DC2626","🔁","PAGO RECURRENTE"]};
 function h4Ini(k){try{const n=new Date();
@@ -7728,7 +7745,7 @@ function h4Txt(el){const bt=new Set([...el.querySelectorAll("button,a")].map(b=>
     const w=n=>{for(const c of n.childNodes){if(c.nodeType===3)cur+=c.textContent;else if(c.nodeType===1&&!/^(BUTTON|A|SCRIPT|STYLE)$/.test(c.tagName)){const b=BK.test(c.tagName);if(b)fl();w(c);if(b)fl()}}};w(el);fl();if(P.length)raw=P.join("\n")}
   const L=raw.split("\n").map(s=>s.trim()).filter(s=>s&&s.length>1&&!bt.has(s)&&/[a-záéíóúñü0-9]/i.test(s));let kk="";
   if(L.length>1&&L[0].length<48&&/[A-ZÁÉÍÓÚÑ]/.test(L[0])&&L[0]===L[0].toUpperCase())kk=L.shift();return{kk,t:L[0]||"",s:L[1]||""}}
-function h4Bt(el){return [...el.querySelectorAll("button,a")].find(b=>{const t=(b.innerText||"").trim();return t&&!/^[✕▾▴×]+$/.test(t)&&!b.classList.contains("avX")&&b.getClientRects().length})||null}
+function h4Bt(el){return [...el.querySelectorAll("button,a")].find(b=>{const t=(b.innerText||"").trim();return t&&!/^[✕▾▴×]+$/.test(t)&&!b.classList.contains("avX")&&!b.hasAttribute("data-h4x")&&b.getClientRects().length})||null}
 function h4Comp(){if(pmOn())return null;const czo=czOn(),vf=()=>{let rk=null;try{rk=rankDe(miNombreFull()||miNombreCorto())}catch(e){}return rk||{A:0,V:0}};
   const C=compPuede()?miComp():null,R=vf();let st="none",mio="";
   if(C&&!C.no){const vm=+C.vol||0,v=vm?R.V:R.A,g=vm||+C.act||1,S=cp6Est(v,g,compDias(),vm);st=S.ok?"ok":S.c==="cg"?"al":"bad";mio=`${fmt(v)} / ${fmt(g)} ${vm?"pts":"act."}`;
@@ -8522,6 +8539,7 @@ function avIr(k){if(k==="pmg"){pmGuia();return}if(String(k).startsWith("ea:")){c
   if(k==="np"){go("academia");setTimeout(()=>{try{npCurso()}catch(e){}},400);return}
   if(k==="cl"){go("inicio");setTimeout(()=>{try{cl3Ir()}catch(e){}},500);return}
   if(/^clf_/.test(k)){go("inicio");const id=k.slice(4),tr=(n)=>{if(constL&&cl40Dat(id)){try{const c=clCfg(),K="clFly:"+c.id,V=LS.get(K)||[];if(!V.includes(id))LS.set(K,V.concat([id]))}catch(e){}cl40Ver(id)}else if(n<8){if(!constL&&n===0)Promise.resolve(loadConst()).catch(()=>{});setTimeout(()=>tr(n+1),900)}else clVer()};tr(0);return}
+  if(k==="qbi"){go("inicio");(async()=>{try{await pushCargarDoc()}catch(e){}qbiAll=true;qbiStrip();try{avBoxMostrar("qbiStrip")}catch(e){}if(H4_ON()){h4Det("qbiStrip");return}setTimeout(()=>{const e=$("#qbiStrip");if(e&&!e.hidden){const s=e.closest(".avSl");if(s)s.scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"})}},400)})();return}
   if(k==="val"){go("inicio");(async()=>{try{await loadMios(true)}catch(e){}try{await irValsCargar()}catch(e){}valStrip();try{avBoxMostrar("valStrip")}catch(e){}if(H4_ON()){const v=valLista();if(v.length===1){const b=document.querySelector('#valStrip [data-irv]');if(b){b.click();return}}h4Det("valStrip");return}setTimeout(()=>{const e=$("#valStrip");if(e&&!e.hidden){const s=e.closest(".avSl");if(s)s.scrollIntoView({behavior:"smooth",block:"nearest",inline:"start"});const b=$("#avBox");if(b)b.scrollIntoView({behavior:"smooth",block:"start"})}},400)})();return}
   if(k==="mat"){go("academia");setTimeout(()=>{try{acaMateriales()}catch(e){}},300);return}
   if(k==="ir"){go("inicio");setTimeout(()=>{try{irLista()}catch(e){}},400);return}
@@ -13455,7 +13473,7 @@ function irPopVer(n){irPopT=0;const K="irPop:"+(store.uid||"");if(LS.get(K)===TO
     ${sinCons?`<div class="irPl"><span>○ 7 días seguidos con la rutina completa</span></div>`:F.length?`<div class="irPl">${F.slice(0,5).map(i=>`<span>○ ${esc(i.t)}</span>`).join("")}${F.length>5?`<span class="muted">y ${F.length-5} más…</span>`:""}</div>`:""}
     <div class="irPins">${[1,2,3,4,"c","g"].map(x=>{const ok=x==="g"?E.grad:x==="c"?E.cons:!!(E.W[x-1]&&E.W[x-1].n2>=E.W[x-1].L.length);return `<img src="${insSrc(x)}" alt="" class="${ok?"":"g"}" decoding="async">`}).join("")}</div>
     <button class="btn irPgo" id="irPg">🚀 Terminar mi plan</button><button class="btn ghost" data-close style="width:100%;margin-top:8px">Más tarde</button></div>`,()=>{$("#irPg").onclick=()=>{closeSheet();setTimeout(()=>irLista(),250)}})}
-let irAbierto=false;function irRender(){try{hiEsPinta()}catch(e){}try{tuStrip()}catch(e){}try{recStrip()}catch(e){}try{raStrip()}catch(e){}try{ponStrip()}catch(e){}try{solRevisar()}catch(e){}try{incStrip()}catch(e){}try{lzgStrip()}catch(e){}try{clStrip()}catch(e){}try{olvStrip()}catch(e){}try{lluStrip()}catch(e){}try{valStrip()}catch(e){}try{eqzStrip()}catch(e){}try{audStrip()}catch(e){}try{turStrip()}catch(e){}try{viaStrip()}catch(e){}try{urgStrip()}catch(e){}const el=$("#irCard");if(!el)return;try{
+let irAbierto=false;function irRender(){try{hiEsPinta()}catch(e){}try{tuStrip()}catch(e){}try{recStrip()}catch(e){}try{raStrip()}catch(e){}try{ponStrip()}catch(e){}try{solRevisar()}catch(e){}try{incStrip()}catch(e){}try{lzgStrip()}catch(e){}try{clStrip()}catch(e){}try{olvStrip()}catch(e){}try{lluStrip()}catch(e){}try{valStrip()}catch(e){}try{eqzStrip()}catch(e){}try{audStrip()}catch(e){}try{turStrip()}catch(e){}try{viaStrip()}catch(e){}try{urgStrip()}catch(e){}try{qbiStrip()}catch(e){}const el=$("#irCard");if(!el)return;try{
   const m=irModo(),st=irSt();if(!m){el.hidden=true;return}
   if(m==="actual"&&!st.ini){el.hidden=false;el.className="irF am";
     el.innerHTML=`<div class="irF1">${insImg(1,"irFi")}<div class="grow" style="min-width:0"><span class="irFk">PLAN DE ARRANQUE · 4 SEMANAS</span><b class="irFt">Empiece su Plan de Arranque</b><small class="irFs">4 insignias · gradúese como Espartano</small></div><button type="button" class="irFb" id="irEmp">Empezar ›</button></div>`;
@@ -14275,7 +14293,7 @@ async function loadMine(){
     if(regDoc&&regDoc.bienvenida)profile.bienvenida=true;
     welState=Object.assign({},profile.welPasos||{});mineReady=true;renderWel()};
   const arrancar=()=>{if(window._mineArr)return;window._mineArr=1;
-    setTimeout(()=>{pushRefrescar();pushPinta();badgePinta();pushCargarDoc().then(()=>{try{bellPinta()}catch(e){}try{urgStrip()}catch(e){}try{avParam()}catch(e){}}).catch(()=>{})},6000);
+    setTimeout(()=>{pushRefrescar();pushPinta();badgePinta();pushCargarDoc().then(()=>{try{bellPinta()}catch(e){}try{urgStrip()}catch(e){}try{qbiStrip()}catch(e){}try{avParam()}catch(e){}}).catch(()=>{})},6000);
     setTimeout(importarProspectos,1500);setTimeout(()=>loadSala(),2500);setTimeout(()=>loadL3(),1800);setTimeout(()=>{try{renderDT();dtCargar(false)}catch(e){}},2600);setTimeout(lcRevisar,6000);setTimeout(crSync,9000);setTimeout(()=>loadEvA(),2200);loadCitas();setTimeout(irRevisar,1500)};
   /* 26 nov (rendimiento): FASE 1 = copia del teléfono, al instante. FASE 2 = servidor, y se repinta. */
   let fase1=false;
@@ -14459,7 +14477,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261209204544";var busy=false,pend=null;
+(function(){var V="20261210122618";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}

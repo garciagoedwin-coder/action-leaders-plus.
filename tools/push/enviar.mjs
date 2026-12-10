@@ -353,6 +353,48 @@ export function msgInact(L, ms = Date.now()) {
   return { title: `${urg ? "🚨" : "⚠️"} ${L.length} de su equipo se inactivan pronto`,
     body: L.slice(0, 4).map(m => `${m.n.split(" ")[0]} (${cuandoHN(m.x, ms).replace("el ", "")})`).join(", ") + ". Llámeles hoy; la lista está en su app." };
 }
+// ---------- 10 dic (Edwin): ahorros pendientes que afectan el QBI ----------
+// config.qbi {id, t, h:[huella del nombre]} (huella = fnv("q:" + palabras ordenadas), igual que tools/qbi.py). Sin nombres ni teléfonos en el repo.
+// Destinos: patrocinador directo + su rango responsable más cercano (Marketing Director o más) + admins.
+// Se guarda en push/{uid}.qbi {t, id, l:[{k, n, s, r, p, w, d}]} (privado: solo lo lee su dueño). w = WhatsApp de la red (para abrir su chat directo).
+export const qFnv = s => { let h = 0x811c9dc5; for (const b of Buffer.from("alp|" + s, "utf8")) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, "0").slice(0, 6); };
+export const qH = n => qFnv("q:" + String(n || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z ]/g, " ").split(" ").filter(Boolean).sort().join(" "));
+const RG_MD = /marketing|director|regional|national|international|executive|board/i;
+export function destinosQbi(cfg, red, rows, users, team, seen) {
+  const D = {}, Q = new Set((cfg && cfg.h) || []), nuevosVistos = [], log = { ok: 0, sinDatos: 0, pagaron: 0, sinPat: 0 };
+  if (!Q.size) return { D, nuevosVistos, log };
+  const alias = (team.config || {}).alias || {};
+  const adm = users.filter(u => ADMINS.includes(String(u.email || "").toLowerCase())).map(u => u.uid);
+  const U = uid => users.find(v => v.uid === uid);
+  const porNombre = n => { const nn = alias[n] || n; const c = users.filter(u => u.registro && String(u.email || "").toLowerCase() !== "garciagoedwin@gmail.com" && (mismoNombre(u.registro.nombre, nn) || (u.registro.nombreRanking && mismoNombre(u.registro.nombreRanking, nn)))); return c.length === 1 ? c[0] : null; };
+  for (const h of Q) {
+    const rd = (red || []).filter(r => qH(r.n) === h).sort((a, b) => (b.t === "p") - (a.t === "p"))[0];
+    const row = (rows || []).find(r => qH(r.n) === h || (rd && rd.ek && (r.k || []).includes(rd.ek)));
+    if (!rd && !row) { log.sinDatos++; continue; }
+    if (row) nuevosVistos.push(h); else if (seen.has(h)) { log.pagaron++; continue; }
+    const nom = (rd && rd.n) || row.n, spN = (rd && rd.sp) || (row && row.s) || "";
+    let cad = rd && (rd.au || []).length ? rd.au.slice() : [];
+    if (!cad[0]) { const s = porNombre(spN); if (s) cad = [s.uid].concat(((s.registro || {}).linea) || []); }
+    const pat = cad[0] ? U(cad[0]) : null;
+    if (!pat) log.sinPat++;
+    let resp = null; for (const uid of cad) { const u = uid && U(uid); if (u && String(u.email || "").toLowerCase() !== "garciagoedwin@gmail.com" && RG_MD.test(rangoUsr(u, team))) { resp = u; break; } }
+    const base = { k: (rd && rd.ek) || ((row && row.k) || [])[0] || "q:" + h, h, n: corto(nom), s: corto(spN), r: resp ? corto(resp.registro.nombre) : "", p: (rd && rd.pl) || (row && row.p) || "", w: String((rd && rd.w) || "").replace(/\D/g, "") };
+    const add = (uid, d) => { const L = (D[uid] = D[uid] || []); const i = L.findIndex(m => m.h === h); if (i < 0) L.push({ ...base, d }); else if (d) L[i].d = 1; };
+    if (pat) add(pat.uid, 1);
+    if (resp && (!pat || resp.uid !== pat.uid)) add(resp.uid, 0);
+    for (const uid of adm) add(uid, pat && pat.uid === uid ? 1 : 0);
+    log.ok++;
+  }
+  return { D, nuevosVistos, log };
+}
+export function msgQbi(L, nombre) {
+  if (!L || !L.length) return null; const f = primer(nombre || "");
+  return { title: `🏆 ${f ? f + ", t" : "T"}iene ${L.length} ${L.length === 1 ? "ahorro que afecta" : "ahorros que afectan"} el QBI`, body: (L.length === 1 ? L[0].n + " tiene su ahorro pendiente. " : L.slice(0, 3).map(m => m.n.split(" ")[0]).join(", ") + (L.length > 3 ? " y más" : "") + " tienen su ahorro pendiente. ") + "Gestiónelo hoy: en su app tiene el botón para escribirles directo 📲", v: "qbi" };
+}
+export function msgQbiPago(L) {
+  if (!L || !L.length) return null;
+  return { title: L.length === 1 ? `✅ ¡${L[0].n} ya puso su ahorro al día! 🎉` : `✅ ${L.length} ahorros del QBI ya están al día 🎉`, body: "Un ahorro menos que afecta el QBI. ¡Buena gestión!", v: "qbi" };
+}
 export function msgPago(L) {
   if (!L || !L.length) return null;
   if (L.length === 1) return { title: `✅ ¡${L[0].n} ya pagó! 🎉`, body: "Buena gestión: su cuenta y sus puntos dobles siguen activos." };
@@ -501,7 +543,7 @@ async function main() {
     if (!m) { console.log("Sin incentivo vigente para este aviso."); return; }
     const P = (await db.collection("push").get()).docs.map(d => ({ uid: d.id, ...d.data() })).filter(p => p.tk);
     P.forEach(p => { hist[p.uid] = p.h || []; salida.push([p.uid, p.tk, m]); });
-  } else if (modo === "inact" || modo === "inact-sync") {
+  } else if (modo === "inact" || modo === "inact-sync" || modo === "qbi") {  // qbi = solo arma la lista del QBI (sin avisos)
     vista = "inicio";
     const team = JSON.parse(fs.readFileSync("../../data/team.json", "utf8"));
     const rows = await leerAhorro(db);
@@ -509,20 +551,35 @@ async function main() {
     const users = (await db.collection("users").get()).docs.map(d => ({ uid: d.id, ...d.data() }));
     const D = destinosInact(rows, users, team), DA = modo === "inact" ? destinosInact(rows, users, team, Date.now(), true) : {};
     const P = {}; (await db.collection("push").get()).docs.forEach(d => P[d.id] = d.data());
-    const t = Date.now(), W = [], uids = new Set([...Object.keys(D), ...Object.keys(DA), ...Object.keys(P).filter(u => (P[u].urg && (P[u].urg.l || []).length) || (P[u].ahp && (P[u].ahp.l || []).length))]);
+    // 10 dic: ahorros que afectan el QBI (config.qbi). Lee la red solo si hay lista.
+    const qCfg = (team.config || {}).qbi; let QB = { D: {}, nuevosVistos: [], log: {} }, qMeta = null, qSeen = new Set();
+    if (qCfg && (qCfg.h || []).length) {
+      const red = (await db.collection("red").get()).docs.map(d => d.data());
+      qMeta = db.doc("push_meta/qbi"); const qm = (await qMeta.get()).data() || {}; if (qm.id === qCfg.id) qSeen = new Set(qm.s || []);
+      QB = destinosQbi(qCfg, red, rows, users, team, qSeen);
+      console.log("QBI →", JSON.stringify(QB.log), "líderes:", Object.keys(QB.D).length);
+    }
+    const t = Date.now(), W = [], uids = new Set([...Object.keys(D), ...Object.keys(DA), ...Object.keys(QB.D), ...Object.keys(P).filter(u => (P[u].urg && (P[u].urg.l || []).length) || (P[u].ahp && (P[u].ahp.l || []).length) || (P[u].qbi && (P[u].qbi.l || []).length))]);
     for (const uid of uids) {
       const p = P[uid] || {}, { l, pagos } = unirUrg((p.urg || {}).l, D[uid], pendKeys, t);
       const w = { urg: { t, l } };
       if (modo === "inact") { const A = DA[uid] || []; const Ao = A.slice().sort((a, b) => ((Date.parse(b.g) > t) - (Date.parse(a.g) > t)) || ((Date.parse(a.g) > t && Date.parse(b.g) > t) ? Date.parse(a.g) - Date.parse(b.g) : 0)); w.ahp = { t, n: A.length, s7: A.filter(m => m.x && Date.parse(m.x) - t <= 7 * 864e5).length, dup: A.filter(m => m.g && Date.parse(m.g) > t).length, l: Ao.slice(0, 40) }; }
+      const QL = (qCfg && QB.D[uid]) || [], qAnt = (p.qbi && p.qbi.id === (qCfg || {}).id) ? (p.qbi.l || []) : [];
+      const qPag = qAnt.filter(m => !QL.some(x => x.h === m.h) && qSeen.has(m.h));
+      w.qbi = { t, id: (qCfg || {}).id || "", l: QL };
+      if (modo === "qbi") { W.push([uid, { qbi: w.qbi }]); continue; }
       W.push([uid, w]); hist[uid] = p.h || [];
       const ok = p.tk && (p.pr || {}).inact !== false;
       if (ok && pagos.length) salida.push([uid, p.tk, msgPago(pagos)]);
-      if (ok && modo === "inact" && (DA[uid] || []).length) { const u = users.find(v => v.uid === uid), m = msgAh(DA[uid], ((u || {}).registro || {}).nombre); if (m) salida.push([uid, p.tk, m]); }
+      if (ok && qPag.length) salida.push([uid, p.tk, msgQbiPago(qPag)]);
+      if (ok && modo === "inact" && QL.length) { const u = users.find(v => v.uid === uid), m = msgQbi(QL, ((u || {}).registro || {}).nombre); if (m) salida.push([uid, p.tk, m]); }
+      else if (ok && modo === "inact" && (DA[uid] || []).length) { const u = users.find(v => v.uid === uid), m = msgAh(DA[uid], ((u || {}).registro || {}).nombre); if (m) salida.push([uid, p.tk, m]); }
       else if (ok && modo === "inact" && D[uid]) { const m = msgInact(D[uid]); if (m) salida.push([uid, p.tk, m]); }
       if (DRY) console.log("·", uid.slice(0, 5) + "…", l.map(x => x.n + (x.p ? " ✅pagó" : " " + cuandoHN(x.x)) + (x.d ? " (directo)" : "")).join(" | "));
     }
     console.log(`Miembros por inactivarse → ${Object.keys(D).length} líderes con aviso.`);
     if (!DRY) for (const [uid, data] of W) await db.doc("push/" + uid).set(data, { merge: true });
+    if (!DRY && qMeta) await qMeta.set({ id: qCfg.id, s: [...new Set([...qSeen, ...QB.nuevosVistos])], t: Date.now() });
   } else if (modo === "agenda") {
     let cal = []; try { cal = JSON.parse(fs.readFileSync(viejoP || "../../data/team.json", "utf8")).calendario || []; } catch {}
     const E = agendaPendientes(cal);
