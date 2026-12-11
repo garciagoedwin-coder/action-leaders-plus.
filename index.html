@@ -5531,7 +5531,17 @@ function cl3Leg(u){const c=clCfg();if(!c||!u)return 0;const k=(T.activaciones||[
   if(!cl3LegM.has(u))cl3LegM.set(u,cl3LegR(u,Date.parse(c.desde),Date.parse(c.hasta)));return cl3LegM.get(u)}
 // nuevos del mes anterior en la pierna (sugerencia; se puede corregir)
 function cl3NvAnt(u){const c=clCfg();if(!c||!u)return 0;const d=new Date(c.desde),ini=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-1,1),fin=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1);return cl3LegR(u,ini,fin,1)}
-function cl3Logr(x){if(!x)return 0;const R=clCalc();const vp=R.P[x.uid]||0;if(x.v===3){const E=cl3Eff(x.fr);let dup=0;try{dup=cl3ApDup(x.uid,E)}catch(e){}return vp-dup+E.reduce((s,f)=>s+(f.ap?0:cl3LegF(f)),0)}return vp+(R.E[x.uid]||0)}
+// cada activación cuenta UNA sola vez en el rango (antes un cierre podía sumar en lo personal y en la pierna de un frontal, o en dos frontales)
+const cl3AId=a=>String(a.id||a.socio||Date.parse(a.fecha));
+function cl3ActsOk(){const c=clCfg();if(!c)return [];const d=Date.parse(c.desde),h=Date.parse(c.hasta);return (T.activaciones||[]).filter(a=>{try{if(actSinVol(a)||!CL3_P[a.paquete]||!a.patrocinador)return false;const t=Date.parse(a.fecha);return t>=d&&t<h}catch(e){return false}})}
+function cl3LegIds(u){const S=new Set();if(!u)return S;cl3ActsOk().forEach(a=>{try{const L=cl3LinA(a);if(L&&L.includes(u))S.add(cl3AId(a))}catch(e){}});return S}
+function cl3LegRedIds(id){const S=new Set();const d=cl3RedDoc(id);if(!d)return S;const L=cl3RedLeg(id),ns=[d.n].concat(L.map(x=>x.n)).filter(Boolean),ks=new Set();[d].concat(L).forEach(x=>{if(x.ek)ks.add(x.ek);if(x.wk)ks.add(x.wk)});
+  cl3ActsOk().forEach(a=>{try{if(ns.some(n=>sameN(n,a.patrocinador)||sameN(n,aliasRank(a.patrocinador)))||(a.ek&&ks.has(a.ek))||(a.wk&&ks.has(a.wk)))S.add(cl3AId(a))}catch(e){}});return S}
+function cl3LegFIds(f){const fu=cl3FU(f);if(fu)return cl3LegIds(fu);if(!f||!f.r||!Array.isArray(redL))return new Set();return cl3LegRedIds(f.r)}
+function cl3Logr(x){if(!x)return 0;const R=clCalc();const vp=R.P[x.uid]||0;if(x.v===3){const E=cl3Eff(x.fr);
+  try{const ids=new Set((R.A||[]).filter(a=>a.u===x.uid&&a.k==="p").map(a=>String(a.id)));let pa=0;(R.A||[]).forEach(a=>{if(a.u===x.uid&&a.k==="p")pa+=a.v||0});
+    E.forEach(f=>{if(!f.ap)cl3LegFIds(f).forEach(i=>ids.add(i))});const V=new Map(cl3ActsOk().map(a=>[cl3AId(a),CL3_P[a.paquete]]));let s=0;ids.forEach(i=>{s+=V.get(i)||0});return s+Math.max(0,vp-pa)}
+  catch(e){let dup=0;try{dup=cl3ApDup(x.uid,E)}catch(e2){}return vp-dup+E.reduce((s,f)=>s+(f.ap?0:cl3LegF(f)),0)}}return vp+(R.E[x.uid]||0)}
 // respuestas a pedidos: constancia/{uid}.clr[id][deUid] = {v,ok,t}
 function cl3Resp(u,de){const c=clCfg();if(!c)return null;if(u===store.uid){const l=LS.get("clr:"+store.uid+":"+c.id+":"+de);if(l)return l}const x=(constL||[]).find(y=>y.uid===u);return x&&x.clr&&x.clr[c.id]&&x.clr[c.id][de]||null}
 function cl3Pedidos(u){u=u||store.uid;const ks=u===store.uid?new Set(misKs()):new Set();return pmLista().filter(x=>!x.no&&x.v===3&&x.uid!==u).map(x=>({de:x.uid,n:x.n,f:(x.fr||[]).find(f=>!f.sil&&(f.u===u||(!f.u&&((f.ek&&ks.has(f.ek))||(f.wk&&ks.has(f.wk)))))),t:x.t})).filter(p=>p.f)}
@@ -14505,7 +14515,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261210185914";var busy=false,pend=null;
+(function(){var V="20261210191425";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -14513,7 +14523,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;max-width:520px;margin:0 auto;background:#17161B;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px";
   d.innerHTML='<span style="flex:1">✨ Hay una versión nueva de la app</span><button style="background:#2AC1F1;color:#10222b;border:0;border-radius:999px;padding:8px 14px;font-weight:800">Actualizar</button>';
   d.querySelector("button").onclick=function(){var b=d.querySelector("button");b.disabled=true;b.textContent="Actualizando…";try{location.replace(t)}catch(e){location.reload()}};document.body.appendChild(d)}
- function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261210185914"')>=0?u:null}).catch(function(){return null})}
+ function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261210191425"')>=0?u:null}).catch(function(){return null})}
  function chk(){if(busy)return;busy=true;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
   if(!t||t===V||(t.length===V.length&&t<V))return;
   if(Date.now()-(window._updT||0)<90000)return;window._updT=Date.now();
