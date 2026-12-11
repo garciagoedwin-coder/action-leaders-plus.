@@ -6478,7 +6478,7 @@ function svDatos(){try{const ok=salaYoOk();let y=LS.get("svYd")||"";if(ok&&!y){c
    Ahora: las cuentas admin siempre la muestran, y si este teléfono no tiene la vista guardada se busca en el servidor (salaYoServ, máx. 1 vez al día). */
 function pvPub(){try{if(!store.db||!store.uid||!(regDoc&&regDoc.registro))return;const k="pvPub:"+store.uid;
   const put=ok=>{if(LS.get(k)===(ok?1:0))return;store.db.doc("perfiles/"+miPCode()).set({uid:store.uid,pv:ok},{merge:true}).then(()=>LS.set(k,ok?1:0)).catch(()=>{})};
-  if(isAdmin||salaYoOk()){put(true);return}
+  if(SALA_LIBRE||isAdmin||salaYoOk()){put(true);return}
   const kd="pvSrv:"+store.uid;if(LS.get(kd)===TODAY){put(false);return}LS.set(kd,TODAY);
   salaYoServ().then(ok=>put(!!ok||!!salaYoOk()),()=>put(false))}catch(e){}}
 let svUlt="";/* 4 dic (Edwin, caso Mayra): la página pública (perfiles/{code}.foto) se copiaba una sola vez; ahora se actualiza cuando cambia la foto */
@@ -9747,6 +9747,7 @@ function salaCache(){const V=LS.get("salaV")||{},o={};for(const k in V)if(!k.sta
 // 14 nov (Edwin): el socio VIVE su presentación virtual antes de enviarla (c "yo" en viaje.html?yo=1). Hasta verla (90 % o terminarla) no puede enviarla.
 function salaYo(){const V=LS.get("salaV")||{};let b=null;for(const k in V){const v=V[k];if(v.c==="yo"&&(!b||(v.t||0)>(b.t||0)))b=v}return b}
 const salaYoFin=v=>!!v&&((+v.pct||0)>=90||v.motivo==="fin"||/^\d+$/.test(String(v.pulso||"")));
+var SALA_LIBRE=true;/* 10 dic Edwin: enviar la presentación virtual sin verla antes */
 function salaYoOk(){return salaYoFin(salaYo())||!!LS.get("salaYoOk:"+(store.uid||""))||!!LS.get("svYd")}
 /* 19 nov (caso Lizeth): si este teléfono no tiene guardada su presentación vista (otro teléfono, datos borrados), la busca en el servidor antes de bloquear */
 async function salaYoServ(){try{if(!store.db||!store.uid)return false;const q=await store.db.collection("users/"+store.uid+"/sala").where("c","yo","==").get();const V=LS.get("salaV")||{};q.docs.forEach(d=>{V[d.id]=Object.assign({id:d.id},d.data())});LS.set("salaV",V);if(salaYoOk()){LS.set("salaYoOk:"+store.uid,1);return true}
@@ -9809,7 +9810,7 @@ async function memCompartir(){if(!(regDoc&&regDoc.registro)){toast("Complete su 
 function destUrl(nombre,cid){let u="https://actionleadersplus.com/destino.html?de="+miPCode();if(nombre)u+="&p="+encodeURIComponent(String(nombre).trim().slice(0,50));if(cid)u+="&c="+encodeURIComponent(cid);return u}
 function destMsg(nombre,u){const f=String(nombre||"").trim().split(/\s+/)[0]||"",yo=miNombreCorto()||"";
   return `¡Hola${f?", "+f:""}! 😊\n\nTe comparto esta página para que veas cómo *viajar más, gastar menos y emprender desde tu celular* ✈️\n\nAhí puedes ver la presentación de 20 minutos y calcular tu próximo crucero:\n👉 ${u}\n\nCuando la veas, me cuentas qué fue lo que más te gustó. 🙌${yo?"\n\n*"+yo+"*":""}`}
-function destCompartir(){if(!(regDoc&&regDoc.registro)){toast("Complete su registro primero");return}if(!salaYoOk()&&!window._syAdm){salaYoGate();return}let listo=false;
+function destCompartir(){if(!(regDoc&&regDoc.registro)){toast("Complete su registro primero");return}if(!SALA_LIBRE&&!salaYoOk()&&!window._syAdm){salaYoGate();return}let listo=false;
   openSheet(`<h2>🌐 Mi página</h2><p class="small muted" style="margin:0 0 10px">Su landing completa: la presentación virtual, cómo funciona la membresía, el simulador de cruceros y testimonios. Le avisa cuando alguien la abre.</p>
    <div class="field"><label for="dsN">¿Para quién es? (opcional)</label><input class="inp" id="dsN" placeholder="Nombre de la persona" maxlength="50"></div>
    <div style="display:grid;gap:8px"><button class="btn" id="dsWa" style="background:#25D366;color:#fff" disabled>📲 Enviar por WhatsApp</button><button class="btn ghost" id="dsCp" disabled>🔗 Copiar enlace</button><button class="btn ghost" id="dsVer" disabled>👀 Ver mi página</button></div>
@@ -9879,7 +9880,7 @@ window.__aud=()=>({c:audCfg(),abrir:audAbrir});function audRevisar(){audStrip();
 const SALA_OR=[["Campaña","📣","camp"],["Lista fría","🧊","fria"],["Prospección pasiva","🧲","pasiva"],["De un grupo","👥","grupo"],["De mi estado","📲","estado"],["Facebook","📘","fb"],["Instagram","📸","ig"],["TikTok","🎵","tt"],["Otro","✏️","otro"]];
 const salaSlug=t=>String(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30);
 const salaOrIc=o=>{const s=String(o||"");if(/^Se lo compartió/.test(s))return "🔁";const k=SALA_OR.find(([t])=>s.startsWith(t));return k?k[1]:"📍"};
-async function salaCompartir(){if(!(regDoc&&regDoc.registro)){toast("Complete su registro primero");return}if(ahGate())return;if(!salaYoOk()&&!window._syAdm){salaYoGate();return}let tab=LS.get("scTab")||"p",ori="";
+async function salaCompartir(){if(!(regDoc&&regDoc.registro)){toast("Complete su registro primero");return}if(ahGate())return;if(!SALA_LIBRE&&!salaYoOk()&&!window._syAdm){salaYoGate();return}let tab=LS.get("scTab")||"p",ori="";
   const pinta=()=>{const P=tab==="p";$("#scTabs").querySelectorAll("[data-t]").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===tab));$("#scP").hidden=!P;$("#scO").hidden=P;
     $("#scSub").textContent=P?"Edwin le presenta en 20 minutos y a usted le llega cada respuesta al teléfono.":"Un mismo link para varias personas que vienen de un mismo lugar. Cada una escribe su nombre y WhatsApp al abrirlo.";
     $("#scWa").textContent=P?"📲 Enviar por WhatsApp":"📲 Enviar script por WhatsApp";
@@ -9965,7 +9966,7 @@ async function salaPrep(){if(!(regDoc&&regDoc.registro)){toast("Complete su regi
   LS.set("salaOn",1);return true}
 function salaMsgInv(nombre,u){const f=String(nombre||"").trim().split(/\s+/)[0]||"",yo=miNombreCorto()||"";
   return `¡Hola${f?", "+f:""}! 😊\n\nLe comparto mi *presentación privada de 20 minutos* ✈️ sobre cómo viajar más pagando menos y generar ingresos desde el celular.\n\n🎬 Véala aquí con sonido, en un momento tranquilo:\n👉 ${u}\n\n${f?"En el camino le hacen unas preguntas: sus respuestas me ayudan a orientarle mejor.":"Al abrirla le pide su nombre y WhatsApp para su pase de abordar. Sus respuestas me ayudan a orientarle mejor."} 🙌${yo?"\n\n*"+yo+"*":""}`}
-async function enviarSala(c){if(!c)return;if(ahGate())return;if(!salaYoOk()&&!window._syAdm){salaYoGate();return}if(!(await salaPrep()))return;stAvanza(c,"Contactado","le envió la presentación virtual");const t=salaMsgInv(c.name,salaUrl(c.name,c.id)),n=waNum(c.phone,c.cc);try{LS.set("salaOn",1);const E=LS.get("salaEnv")||{};E[c.id]=Date.now();LS.set("salaEnv",E);c.seg=(c.seg||[]).concat([{t:Date.now(),k:"pve"}]).slice(-SG_MAX);c.updated=Date.now();try{store.saveContact(Object.assign({},c))}catch(z){}setTimeout(renderCRM,800)}catch(x){}
+async function enviarSala(c){if(!c)return;if(ahGate())return;if(!SALA_LIBRE&&!salaYoOk()&&!window._syAdm){salaYoGate();return}if(!(await salaPrep()))return;stAvanza(c,"Contactado","le envió la presentación virtual");const t=salaMsgInv(c.name,salaUrl(c.name,c.id)),n=waNum(c.phone,c.cc);try{LS.set("salaOn",1);const E=LS.get("salaEnv")||{};E[c.id]=Date.now();LS.set("salaEnv",E);c.seg=(c.seg||[]).concat([{t:Date.now(),k:"pve"}]).slice(-SG_MAX);c.updated=Date.now();try{store.saveContact(Object.assign({},c))}catch(z){}setTimeout(renderCRM,800)}catch(x){}
   if(n){waIr("https://wa.me/"+n+"?text="+encodeURIComponent(t));return}
   if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==="AbortError")return}}location.href="https://wa.me/?text="+encodeURIComponent(t)}
 function salaSeg(v){const f=String(v.n||"").trim().split(/\s+/)[0]||"",yo=miNombreCorto()||"",pa=v.pais?` y vi que le gustaría conocer *${v.pais.split(",")[0].trim()}*`:"";
@@ -10392,7 +10393,7 @@ async function flAtras(c){const f=c.fl=Object.assign({h:{},r:""},c.fl||{});
   await flGuardar(c);toast("↩ Regresó un paso")}
 function flMarca(c,k,r){c.fl=Object.assign({h:{},r:""},c.fl||{});flSnap(c);c.fl.h=Object.assign({},c.fl.h||{});c.fl.h[k]=Date.now();if(r!==undefined)c.fl.r=r}
 function flEnviar(c,k){if(k==="pres"){presAbrir(c);return}
-  if(k==="pva"||k==="pvl"||k==="pvt"){if(ahGate())return;if(!salaYoOk()&&!window._syAdm){salaYoGate();return}if(!window._pvRdy){toast("Un momento, preparando su presentación…");salaPrep().then(ok=>{if(ok){window._pvRdy=1;flEnviar(c,k)}});return}}if(k==="bien"){flMarca(c,"bien");flGuardar(c);abrirBienvenida(c);return}
+  if(k==="pva"||k==="pvl"||k==="pvt"){if(ahGate())return;if(!SALA_LIBRE&&!salaYoOk()&&!window._syAdm){salaYoGate();return}if(!window._pvRdy){toast("Un momento, preparando su presentación…");salaPrep().then(ok=>{if(ok){window._pvRdy=1;flEnviar(c,k)}});return}}if(k==="bien"){flMarca(c,"bien");flGuardar(c);abrirBienvenida(c);return}
   let v=0;const pinta=()=>{$("#flT").value=flMsg(c,k==="re2"?"seg":k,v)};
   const extra=k==="agd"?`<p class="small muted" style="margin:10px 0 6px">Cuando le diga el día, póngalo aquí:</p><div style="display:grid;gap:8px"><button class="btn ghost" data-fla="cita">📅 Poner la cita</button>${presOk()?`<button class="btn ghost" data-fla="pres">🎤 Presentarle ahora mismo</button>`:""}<button class="btn ghost" data-fla="l3">📞 Llamada de 3 con mi líder</button>${salaOk()?`<button class="btn ghost" data-fla="pva">✈️ Mejor la presentación virtual</button>`:""}</div>`
     :k==="seg"&&((c.pres&&c.pres.n)||0)<6?`<button class="btn ghost" data-fla="l3" style="width:100%;margin-top:10px">📞 Pedir llamada de 3 con mi líder</button>`:"";
@@ -11767,7 +11768,7 @@ async function gcGuardar(c,o){c.gc=Object.assign({},c.gc||{},o||{});if(o&&o.t)ne
 // Hoja del mensaje: campos para lo que falta, texto editable, Enviar por WhatsApp / Copiar.
 async function gcAbrir(c,k){if(!c)return;gcS();const S=gcSt(c),step=GC_P.indexOf(k),f=String(c.name||"").split(" ")[0],R=gcRol(k);let lk="";
   if(GC_AUD(k))return gcAudio(c,k,(()=>{try{return LS.get("gaModo")||"a"}catch(x){return "a"}})());
-  if(R==="pres"){if(!salaYoOk()&&!window._syAdm&&!isAdmin){salaYoGate();return}if(!(await salaPrep()))return;lk=salaUrl(c.name,c.id)}
+  if(R==="pres"){if(!SALA_LIBRE&&!salaYoOk()&&!window._syAdm&&!isAdmin){salaYoGate();return}if(!(await salaPrep()))return;lk=salaUrl(c.name,c.id)}
   if(R==="conf"){const e=gcEv();if(!e){toast("No encuentro el evento en la app. Ábralo en Agenda › Eventos y juntas.");return}try{await rsvpPrep(e)}catch(x){}lk=rsvpLink(e)}
   const fl=R==="con"?["d","¿Qué le respondió? (lo que más le gustó de la presentación)",S.g.d||""]:R==="con1"?["d","¿Qué le respondió? (lo que más le llamó la atención)",S.g.d||""]:R==="acc"&&!gcV2()?["w","¿A qué se dedica? Pegue lo que le respondió (ej.: «Soy administradora de una empresa»)",S.g.w||""]:R==="pres"?["cu","¿Cuándo la va a ver? (ej.: «hoy a las 8 p.m.»)",S.g.cu||""]:null;
   const tit=step>=0?"💬 Paso "+(step+1)+" · "+GC_N[step]:(GC_S[k]||GC_Q[k]||"💬 Mensaje");
@@ -14504,7 +14505,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261210174259";var busy=false,pend=null;
+(function(){var V="20261210180006";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
