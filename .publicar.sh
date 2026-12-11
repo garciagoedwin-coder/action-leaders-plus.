@@ -11,4 +11,4 @@ if command -v node >/dev/null 2>&1 && node -e "require('playwright')" 2>/dev/nul
 fi
 V=$(date +%Y%m%d%H%M%S)
 sed -i -E 's/var V="[^"]*"/var V="'$V'"/' index.html
-printf '%s\n' "$V" > version.txt
+# version.txt lo cambia .github/workflows/version.yml unos 12 min después (cuando la versión ya está en todos lados)

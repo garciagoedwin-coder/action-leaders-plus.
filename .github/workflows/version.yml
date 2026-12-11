@@ -1,0 +1,33 @@
+name: Avisar versión nueva (cuando ya está publicada)
+# .publicar.sh solo cambia var V en index.html. Este workflow espera a que GitHub Pages
+# termine de publicar y a que venza la copia del CDN (10 min), y SOLO ENTONCES cambia
+# version.txt. Así la app nunca avisa «Actualizar» antes de que la versión nueva exista
+# (antes el aviso salía varias veces porque recargaba y todavía recibía la versión vieja).
+on:
+  push:
+    branches: [main]
+    paths: [index.html]
+  workflow_dispatch:
+concurrency:
+  group: version
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Esperar a que la versión nueva esté en todos lados
+        run: sleep 750
+      - uses: actions/checkout@v4
+      - name: Publicar version.txt
+        run: |
+          V=$(grep -o 'var V="[^"]*"' index.html | head -1 | cut -d'"' -f2)
+          [ -n "$V" ] || { echo "Sin versión"; exit 1; }
+          if [ "$(tr -d '[:space:]' < version.txt)" = "$V" ]; then echo "Ya estaba: $V"; exit 0; fi
+          printf '%s\n' "$V" > version.txt
+          git add version.txt
+          git -c user.name="Action Leaders Bot" -c user.email="actions@users.noreply.github.com" commit -q -m "Versión $V lista para todos"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
+          echo "Versión publicada: $V"
