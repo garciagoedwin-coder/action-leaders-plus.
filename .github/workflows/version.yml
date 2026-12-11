@@ -27,7 +27,9 @@ jobs:
           [ -n "$V" ] || { echo "Sin versión"; exit 1; }
           if [ "$(tr -d '[:space:]' < version.txt)" = "$V" ]; then echo "Ya estaba: $V"; exit 0; fi
           printf '%s\n' "$V" > version.txt
+          git config user.name "Action Leaders Bot"
+          git config user.email "actions@users.noreply.github.com"
           git add version.txt
-          git -c user.name="Action Leaders Bot" -c user.email="actions@users.noreply.github.com" commit -q -m "Versión $V lista para todos"
-          for i in 1 2 3; do git pull -q --rebase && git push -q && break; sleep 5; done
-          echo "Versión publicada: $V"
+          git commit -q -m "Versión $V lista para todos"
+          for i in 1 2 3 4; do if git pull -q --rebase && git push -q; then echo "Versión publicada: $V"; exit 0; fi; sleep 8; done
+          echo "No se pudo publicar version.txt"; exit 1
