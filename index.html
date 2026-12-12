@@ -5776,16 +5776,18 @@ function pmDeclTx(o){const nm=esc(typeof nv==="function"?nv(miNombreFull()||miNo
   return `Yo, <em>${nm}</em>, me comprometo a que en ${mes} voy a lograr ${meta}${ex.length?`, junto con ${ex.join(" y ")}`:""}.<br><br>Voy a cerrar <em>${fmt(o.p||0)} pts</em> personales, de los cuales <em>${fmt(o.m||0)} no los voy a fallar</em>, y voy a dar <em>${fmt(o.pr||30)} presentaciones</em>, una cada día.<br><br>Lo declaro con mi palabra. Hasta que funcione.`}
 function pmRecMsg(n){const f=String(n||"").trim().split(" ")[0];return `Hola${f?" "+f:""} 👋\n\n¿Ya planificó su mes? 📅\n\nEn la app toque *Planificar mi mes*: en 3 minutos define su meta, su ruta y cuántas presentaciones necesita.\n\nLos que ganan el mes lo deciden desde el principio. ¡Vamos con todo! 💪`}
 function pmUsa(f){try{if(!f||!f.u)return null;const c=clCfg(),x=(constL||[]).find(y=>y.uid===f.u);const cl=x&&x.cl&&x.cl.id===c.id&&!x.cl.no?Object.assign({},x.cl,{uid:f.u,n:x.nombre}):null;if(!pmHecho(cl))return null;const T0=cl3Tot(cl);return T0>0?T0:null}catch(e){return null}}
-function pmAbrir(){const c=clCfg();if(!c||!clAbierto()){toast("El plan del mes todavía no está abierto");return}const yo=clMio();let P0=yo&&!yo.no?yo:{};try{const mc=miComp();if(!P0.pm&&!P0.p&&mc&&!mc.no){const v=+mc.vol||(+mc.act||0)*200;if(v)P0=Object.assign({},P0,{p:v})}}catch(e){}
+function pmAbrir(){const c=clCfg();if(!c||!clAbierto()){toast("El plan del mes todavía no está abierto");return}if(snInfo===null&&store.db){store.get("suenosInfo").then(d=>{snInfo=d||{};pmAbrir()}).catch(()=>{snInfo={};pmAbrir()});return}const yo=clMio();let P0=yo&&!yo.no?yo:{};try{const mc=miComp();if(!P0.pm&&!P0.p&&mc&&!mc.no){const v=+mc.vol||(+mc.act||0)*200;if(v)P0=Object.assign({},P0,{p:v})}}catch(e){}
   const num=v=>Math.round(+String(v||"").replace(/[^\d]/g,"")||0);let fr=(P0.v===3&&Array.isArray(P0.fr)?P0.fr:[]).map(f=>Object.assign({},f));
   const nx=pmNext(),cu=pmCur(),M0=P0.v===3&&!P0.no?(+P0.m||0):0;let rg=P0.rg||(P0.pm?"":nx?nx[0]:"");const ob={s:P0.obj?!!P0.obj.s:1,mb:P0.obj?!!P0.obj.mb:1};let ee=+P0.ee||0,ruta=P0.ruta||"",step=1,conEq=fr.length>0||(()=>{try{return !P0.ruta&&cl3Cands().some(x=>x.d)}catch(e){return false}})(),pSug=0;
   // (3 dic) BORRADOR: lo que va escribiendo se guarda en el teléfono; si la ventana se cierra sin firmar, al abrir sigue donde quedó.
   const DRK="pmDr:"+store.uid+":"+c.id;let DR=null;try{DR=LS.get(DRK);if(DR&&(!DR.t||Date.now()-DR.t>14*864e5||((P0.t||0)>DR.t&&P0.pm)))DR=null}catch(e){DR=null}
   let step0=1;if(DR){try{fr=(DR.fr||[]).map(f=>Object.assign({},f));rg=DR.rg||"";ob.s=!!DR.ob.s;ob.mb=!!DR.ob.mb;ee=+DR.ee||0;ruta=DR.ruta||"";conEq=!!DR.conEq;step0=Math.min(4,Math.max(1,+DR.step||1));P0=Object.assign({},P0,{p:DR.p||"",a:DR.a||"",m:DR.m||""})}catch(e){DR=null}}
+  // 12 dic (Edwin): el plan empieza con su POR QUÉ y termina con su RITMO DIARIO (antes eran pasos sueltos del Plan de Arranque)
+  const why0=String((snInfo||{}).porque||""),irM0=(()=>{try{return irSt().meta||{}}catch(e){return{}}})();let rit={tiempo:(DR&&DR.rit&&DR.rit.tiempo)||irM0.tiempo||"",cont:(DR&&DR.rit&&DR.rit.cont)||irM0.cont||""};const whyD=DR&&typeof DR.why==="string"?DR.why:null;
   const peds=cl3Pedidos();const rf=()=>{try{window._c3Rf&&window._c3Rf()}catch(e){}};if(mios===null&&store.db){loadMios().then(rf).catch(()=>{})}if(!Array.isArray(redL)&&store.db){redCargar().then(rf).catch(()=>{if(!redL)redL=[]})}
   fr=cl3Ord(cl3Eff(fr));const op=new Set(),ab=new Set();const NV=n=>esc(typeof nv==="function"?nv(n||""):n||"");
   const mesU=esc(String(clMesN()).split(" ")[0].toUpperCase()),mesL=esc(String(clMesN()).split(" ")[0].toLowerCase());
-  const STP=["Mis objetivos","Mi ruta","Cómo lo voy a lograr","Mi declaratoria"];
+  const STP=["Mi por qué y mis objetivos","Mi ruta","Cómo lo voy a lograr","Mi declaratoria"];
   openSheet(`<div class="cf7 pmW">
   <div class="cf7H" id="c2T"><div class="cf7K">📅 PLANIFICAR MI MES · ${mesU}</div>
    <div class="cf7Hr"><div class="cf7Ri" id="cfRi"><b><span id="cfPc">0%</span><small>de su meta</small></b></div>
@@ -5795,7 +5797,7 @@ function pmAbrir(){const c=clCfg();if(!c||!clAbierto()){toast("El plan del mes t
    <div class="cf7W" id="cfW" hidden></div></div>
   <div class="pmSb">${STP.map((s,i)=>`<i data-b="${i+1}"></i>`).join("")}</div><div class="pmSn" id="pmSn"></div><button type="button" class="pmGuL in" data-pmgu="1" id="pmGuL">📖 ¿Primera vez? Lea la guía paso a paso ›</button>
   <div id="pmPeds">${peds.map(p=>cl3PedHTML(p,1)).join("")}</div>
-  <section class="pmS" data-s="1"><div class="cf7L">TOQUE LOS QUE VA A LOGRAR ESTE MES</div><div class="cf7C" id="pmOb"></div></section>
+  <section class="pmS" data-s="1"><div class="cf7L">💭 PRIMERO, MI POR QUÉ</div><div class="cf7C pmWhy"><p class="muted small" style="margin:0">¿Por qué hace este negocio? Toque las frases que van con usted o escríbalo con sus palabras.</p><div class="snFr" id="pmWf">${SN_FRASES.map(f=>`<button type="button">${esc(f)}</button>`).join("")}</div><textarea class="inp" id="pmWhy" rows="3" maxlength="180" placeholder="Lo hago para…" style="margin-top:10px">${esc(whyD!==null?whyD:why0)}</textarea></div><div class="cf7L">TOQUE LOS QUE VA A LOGRAR ESTE MES</div><div class="cf7C" id="pmOb"></div></section>
   <section class="pmS" data-s="2"><div id="pmR"></div>
    <div id="pmEq"><div class="cf7L">AHORROS</div><div class="cf7C"><label class="cf7R"><span class="cf7I">💰</span><span class="cf7T">Ahorro total de otros miembros<small>Socios y miembros que no construyen (Classic 100 · Premium 250)</small></span><input id="c2a" type="text" inputmode="numeric" placeholder="0" value="${P0.a||""}"><u>pts</u></label></div>
     <div class="cf7L">MIS LÍDERES FRONTALES · <span id="c3N">0</span></div>
@@ -5805,7 +5807,8 @@ function pmAbrir(){const c=clCfg();if(!c||!clAbierto()){toast("El plan del mes t
    <div class="cf7L">¿CUÁNTO VA A CERRAR USTED?</div><div class="cf7C"><label class="cf7R"><span class="cf7I">👤</span><span class="cf7T">Mi volumen personal<small>Activaciones que cierra usted este mes</small></span><input id="c2p" type="text" inputmode="numeric" placeholder="0" value="${P0.p||""}"><u>pts</u></label><div class="pmCh" id="pmPc"></div><p class="pmMi" id="pmPm"></p></div>
    <div class="cf7L">🛡️ VOLUMEN PERSONAL QUE NO DEBO FALLAR</div><div class="cf7C"><label class="cf7R"><span class="cf7I r">🛡️</span><span class="cf7T">No debo fallar<small>Lo mínimo que cierra usted sí o sí</small></span><input id="c2m" type="text" inputmode="numeric" placeholder="0" value="${P0.m||""}"><u>pts</u></label>
     ${M0?`<p class="pmMk" id="pmMk">🔒 Mínimo firmado: <b>${fmt(M0)} pts</b> · puede subir, no bajar</p>`:""}<div class="pmWa"><b>Este número no puede fallar.</b> Es el que sostiene la meta de su equipo: un líder que cumple lo suyo le da a su equipo la fuerza para cumplir lo de ellos. Si logra su volumen personal de arriba, este ya queda logrado.</div></div>
-   <div class="cf7L">🎤 CÓMO LO VOY A LOGRAR</div><div id="pmPr"></div></section>
+   <div class="cf7L">🎤 CÓMO LO VOY A LOGRAR</div><div id="pmPr"></div>
+   <div class="cf7L">⏱️ MI RITMO DIARIO</div><div class="cf7C pmRit"><p class="muted small" style="margin:0 0 4px">Tiempo que le dedicaré al día</p><div class="irOp" data-rk="tiempo">${["30 min","1 h","2 h","3+ h"].map(a=>`<button type="button" data-v="${a}">${a}</button>`).join("")}</div><p class="muted small" style="margin:10px 0 4px">Personas nuevas que contactaré al día</p><div class="irOp" data-rk="cont">${["2","5","10"].map(a=>`<button type="button" data-v="${a}">${a}</button>`).join("")}</div></div></section>
   <section class="pmS" data-s="4"><p class="muted small" style="margin:0 2px 10px">Léala en voz alta antes de firmar.</p><div class="pmDe" id="pmDe"></div>
    <label class="cf7Ok"><input type="checkbox" id="clOk"><span>Me comprometo a cumplirlo de forma infalible y a pedir ayuda a tiempo si me atraso.</span></label>
    <p class="muted small" id="clFal" style="margin:0 0 8px;text-align:center"></p><button class="btn cf7Go pmHold" id="clSi" disabled><span>✍️ Mantenga presionado para firmar</span></button>
@@ -5835,7 +5838,7 @@ function pmAbrir(){const c=clCfg();if(!c||!clAbierto()){toast("El plan del mes t
         <div class="cf7H pmBig"><div class="cf7K">MI COMPROMISO DE PRESENTACIONES</div><b>${n}</b><p>personas distintas en ${mesL}</p><div class="pmB3"><span><b>${Math.ceil(n/30)}</b>por día</span><span><b>${Math.ceil(n*7/30)}</b>por semana</span><span><b>${n}</b>en el mes</span></div></div>
         <p class="cf7N">Cuentan solo personas distintas: a la misma persona no se le cuenta dos veces. Su rutina diaria le va marcando el avance.</p>`}
       const de=$("#pmDe");if(de)de.innerHTML=pmDeclTx({rg,obj:ob,p:v.p,m:v.m,pr:pr()});drG()};
-    const drS=()=>{const v=V();return JSON.stringify({p:v.p,a:v.a,m:v.m,fr:fr.map(f=>Object.assign({},f,{aa:undefined})),rg,ob,ee,ruta,conEq})};let dr0=null,drT=0;
+    const drS=()=>{const v=V();return JSON.stringify({why:String(($("#pmWhy")||{}).value||""),rit,p:v.p,a:v.a,m:v.m,fr:fr.map(f=>Object.assign({},f,{aa:undefined})),rg,ob,ee,ruta,conEq})};let dr0=null,drT=0;
     const drG=()=>{if(dr0===null)return;clearTimeout(drT);drT=setTimeout(()=>{try{const j=drS();if(j===dr0&&!DR)return;const o=JSON.parse(j);o.step=step;o.t=Date.now();LS.set(DRK,o)}catch(e){}},400)};
     const obPinta=()=>{const r=rg&&clRg(rg),nx2=nx?CLRG[CLRG.indexOf(nx)+1]:null,row=(k,ic,t,s,on,lk)=>`<button type="button" class="pmOb${on?" on":""}${lk?" lk":""}" ${lk?"disabled":`data-pmo="${k}"`}><span class="i">${ic}</span><span class="x"><b>${t}</b><small>${s}</small></span><span class="c">${lk?"🔒":"✓"}</span></button>`;
       let h=`<p class="pmH">LOS DOS DEL MES</p>`+row("s","🛡️","Acceso al Sistema de liderazgo","200 pts personales nuevos",ob.s)+row("mb","🛳️","Membresía gratuita","500 pts personales nuevos",ob.mb)+`<p class="pmH">MI RANGO</p>`;
@@ -5851,7 +5854,7 @@ function pmAbrir(){const c=clCfg();if(!c||!clAbierto()){toast("El plan del mes t
     const vaPaso=n=>{step=n;document.querySelectorAll(".pmW .pmS").forEach(s=>s.classList.toggle("on",+s.dataset.s===n));document.querySelectorAll(".pmSb i").forEach(i=>i.classList.toggle("on",+i.dataset.b<=n));
       $("#pmSn").textContent="Paso "+n+" de 4 · "+STP[n-1];try{$("#pmGuL").hidden=n!==1}catch(e){}$("#pmBk").hidden=n===1;$("#pmNx").hidden=n===4;try{$("#sheetPanel").scrollTop=0}catch(e){}chk()};
     $("#pmBk").onclick=()=>vaPaso(Math.max(1,step-1));
-    $("#pmNx").onclick=()=>{const v=V();if(step===1&&!meta()){toast("Toque al menos un objetivo");return}if(step===2&&rg&&!conEq&&!ruta){toast("Elija una ruta (o toque «Ya tengo equipo»)");return}
+    $("#pmNx").onclick=()=>{const v=V();if(step===1&&String($("#pmWhy").value||"").trim().length<3){toast("Primero escriba su por qué");try{$("#pmWhy").focus()}catch(e){}return}if(step===1&&!meta()){toast("Toque al menos un objetivo");return}if(step===2&&rg&&!conEq&&!ruta){toast("Elija una ruta (o toque «Ya tengo equipo»)");return}
       if(step===3){const pm=pmPersMin(ob);if(v.p<pm){toast("Su volumen personal debe ser al menos "+fmt(pm)+" pts");return}if(!v.m){toast("Escriba lo que no debe fallar");return}if(M0&&v.m<M0&&!isAdmin){toast("🔒 Lo que no debe fallar no puede bajar de "+fmt(M0)+" pts");$("#c2m").value=M0;chk();return}if(v.p<v.m){$("#c2p").value=v.m;chk()}}vaPaso(Math.min(4,step+1))};
     const calc=i=>{const f=fr[i],el=$("#c3c"+i),r=clRg(rg),cap=r?Math.round(r[2]*.4):Infinity,E=cl3E(f),EL=f.ap?E:cl3EL(f,fr);
       const tv=$("#c3v"+i);if(tv){tv.innerHTML=f.ap?`<b>🚀 ${fmt(+f.ac||0)}</b><small class="ap">a su pierna</small>`:`<b>${fmt(EL)}</b>${EL>cap?`<small class="w">cuentan ${fmt(cap)}</small>`:(()=>{const k=cl3FK(f),n=fr.filter(y=>y.ap===k).length;return n?`<small class="ap">🤝 ${n} apoyo${n>1?"s":""}</small>`:""})()}`}
@@ -5881,6 +5884,8 @@ function pmAbrir(){const c=clCfg();if(!c||!clAbierto()){toast("El plan del mes t
       box.querySelectorAll("[data-c3a]").forEach(b=>b.onclick=()=>{const x=C.find(y=>y.u===b.dataset.c3a);if(!x)return;const pf=dentroF(x),o={u:x.u,n:x.n,am:0,nv:cl3NvAnt(x.u),ac:0};if(pf){o.ap=cl3FK(pf);o.apN=pf.n;let j=fr.indexOf(pf);while(j+1<fr.length&&fr[j+1].ap===o.ap)j++;fr.splice(j+1,0,o);op.clear();op.add(j+1);ab.add(o.ap)}else{fr.push(o);abre()}$("#c3Q").value="";pinta();pk();chk()});
       const m=box.querySelector("[data-c3m]");if(m)m.onclick=()=>{fr.push({u:"",n:q,am:0,nv:0,ac:0});$("#c3Q").value="";abre();pinta();pk();chk()}};
     
+    $("#pmWhy").oninput=drG;$("#pmWf").onclick=e=>{const b=e.target.closest("button");if(!b)return;const ta=$("#pmWhy"),f=b.textContent,v=ta.value.trim();if(v.toLowerCase().includes(f.toLowerCase()))return;ta.value=(v?v.replace(/[.\s]+$/,"")+", "+f.charAt(0).toLowerCase()+f.slice(1):"Lo hago para "+f.charAt(0).toLowerCase()+f.slice(1)).slice(0,180);drG()};
+    const ritP=()=>document.querySelectorAll("#sheetPanel [data-rk]").forEach(g=>g.querySelectorAll("button").forEach(z=>z.classList.toggle("on",String(rit[g.dataset.rk])===z.dataset.v)));ritP();document.querySelectorAll("#sheetPanel [data-rk]").forEach(g=>g.onclick=e=>{const b=e.target.closest("button");if(!b)return;rit[g.dataset.rk]=b.dataset.v;ritP();drG()});
     $("#c3Q").oninput=pk;["#c2p","#c2a","#c2m"].forEach(i=>$(i).oninput=chk);$("#clOk").onchange=chk;
     $("#c2m").onchange=()=>{const v=V();if(M0&&v.m<M0&&!isAdmin){toast("🔒 No puede bajar de "+fmt(M0)+" pts: ya lo firmó");$("#c2m").value=M0}else if(M0&&v.m<M0&&isAdmin)toast("⚠️ Admin: está bajando un mínimo firmado");const w=V();if(w.m>w.p)$("#c2p").value=w.m;chk()};
     $("#cfRn").onclick=()=>vaPaso(1);
@@ -5890,7 +5895,10 @@ function pmAbrir(){const c=clCfg();if(!c||!clAbierto()){toast("El plan del mes t
     window._sheetNoBg=1;window._pmG=1;try{window.history.pushState({pmG:1},"")}catch(e){}
     window._c3Rf=()=>{if($("#c3Fl")){const n0=fr.filter(f=>f.ap).length;fr=cl3Ord(cl3Eff(fr));if(fr.filter(f=>f.ap).length!==n0)op.clear();if(!conEq&&cl3Cands().some(x=>x.d)&&!ruta){conEq=true;rPinta()}pinta();pk();chk()}};
     const hb=$("#clSi");let ht=0;const firma=async()=>{hb.classList.remove("hold");if(hb.disabled)return;hb.disabled=true;hb.querySelector("span").textContent="Guardando…";const v=V();clearTimeout(drT);dr0=null;
-      await clGuardar({rg,p:v.p,a:rg&&conEq?v.a:0,e:0,m:v.m,v:3,pm:1,obj:{s:ob.s?1:0,mb:ob.mb?1:0},ee:rg&&!conEq?ee:0,ruta:rg&&!conEq?ruta:"",pr:pr(),meta:meta(),fr:(rg&&conEq?fr:[]).map(f=>{const o={u:f.u||"",n:f.n,am:+f.am||0,nv:+f.nv||0,ac:+f.ac||0};if(f.sil)o.sil=1;if(f.r&&!f.u){o.r=f.r;if(f.ek)o.ek=f.ek;if(f.wk)o.wk=f.wk}if(f.ap){o.ap=f.ap;o.apN=f.apN||""}return o})});try{LS.set(DRK,null)}catch(e){}pmFirmado()};
+      await clGuardar({rg,p:v.p,a:rg&&conEq?v.a:0,e:0,m:v.m,v:3,pm:1,obj:{s:ob.s?1:0,mb:ob.mb?1:0},ee:rg&&!conEq?ee:0,ruta:rg&&!conEq?ruta:"",pr:pr(),meta:meta(),fr:(rg&&conEq?fr:[]).map(f=>{const o={u:f.u||"",n:f.n,am:+f.am||0,nv:+f.nv||0,ac:+f.ac||0};if(f.sil)o.sil=1;if(f.r&&!f.u){o.r=f.r;if(f.ek)o.ek=f.ek;if(f.wk)o.wk=f.wk}if(f.ap){o.ap=f.ap;o.apN=f.apN||""}return o})});try{LS.set(DRK,null)}catch(e){}
+      try{const w=String($("#pmWhy").value||"").trim().slice(0,180);if(w&&w!==why0){snInfo=Object.assign({},snInfo||{},{porque:w});snSaveInfo().catch(()=>{})}}catch(e){}
+      try{if(rit.tiempo||rit.cont){const mm=Object.assign({},irSt().meta||{});if(rit.tiempo)mm.tiempo=rit.tiempo;if(rit.cont)mm.cont=rit.cont;mm.pres=String(Math.max(1,Math.ceil(pr()/30)));irSave({meta:mm})}}catch(e){}
+      pmFirmado()};
     hb.addEventListener("pointerdown",e=>{if(hb.disabled)return;e.preventDefault();hb.classList.add("hold");clearTimeout(ht);ht=setTimeout(firma,1100)});
     ["pointerup","pointerleave","pointercancel"].forEach(ev=>hb.addEventListener(ev,()=>{if(hb.classList.contains("hold")){clearTimeout(ht);hb.classList.remove("hold")}}));
     hb.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();firma()}})})}
@@ -5933,13 +5941,13 @@ function pmStrip(){const el=$("#pmStrip");if(!el)return;if(!pmOn()){el.hidden=tr
 function pmPopVer(){try{if(!pmOn()||!clAbierto())return false;if(pmComp(clMio()))return false;const K="pmPop:"+store.uid;if(LS.get(K)===TODAY)return false;if(!$("#sheet").hidden)return false;LS.set(K,TODAY);
   const mesL=esc(String(clMesN()).split(" ")[0]),inc=pmHecho(clMio());
   openSheet(`<div class="pmPop"><p class="eyebrow" style="color:var(--brand)">${esc(mesL.toUpperCase())} · QUEDAN ${clDias()} DÍAS</p><h2>${inc?"Complete su plan del mes":"¿Ya planificó su mes?"}</h2><p class="muted">${inc?"Ya tiene su meta y sus líderes. Solo le falta definir sus presentaciones y firmar su declaratoria.":"Los que ganan el mes lo deciden desde el principio. En 3 minutos usted define su meta, su ruta y cuántas presentaciones necesita."}</p>
-  ${[["🎯","1 · Mis objetivos","Sistema, membresía gratuita, su rango"],["🗺️","2 · Mi ruta","Escenarios o su equipo"],["🎤","3 · Cómo lo voy a lograr","Volumen personal y presentaciones"],["✍️","4 · Mi declaratoria","Su palabra, firmada"]].map(r=>`<div class="pmOb on"><span class="i">${r[0]}</span><span class="x"><b>${r[1]}</b><small>${r[2]}</small></span></div>`).join("")}
+  ${[["🎯","1 · Mi por qué y mis objetivos","Para qué lo hace, y Sistema, membresía gratuita o su rango"],["🗺️","2 · Mi ruta","Escenarios o su equipo"],["🎤","3 · Cómo lo voy a lograr","Volumen personal, presentaciones y ritmo diario"],["✍️","4 · Mi declaratoria","Su palabra, firmada"]].map(r=>`<div class="pmOb on"><span class="i">${r[0]}</span><span class="x"><b>${r[1]}</b><small>${r[2]}</small></span></div>`).join("")}
   <button class="btn" id="pmPg" style="width:100%;margin-top:6px">📅 ${inc?"Completar mi plan":"Planificar mi mes"}</button><button class="btn ghost" data-close style="width:100%;margin-top:8px;box-shadow:none">Más tarde</button></div>`,()=>{$("#pmPg").onclick=()=>pmAbrir()});return true}catch(e){return false}}
 function pmFila(r,pub){const nm=r.u?(r.u.registro||{}).nombre:r.n,uid=r.u?r.u.uid:r.uid,NV=esc(typeof nv==="function"?nv(nm||""):nm||""),av=(()=>{try{return avV(nm,uid)}catch(e){return""}})();
   if(!r.h)return `<div class="pmF sin"><span class="av">${av}</span><span class="t"><b>${NV}</b><small>${pub?"Aún no planifica su mes":"⏳ Aún no planifica su mes"}</small></span>${!pub&&r.u&&r.u.registro&&r.u.registro.whatsapp?`<button type="button" class="pmRc" data-pmrc="${esc(uid)}">💬 Recordarle</button>`:""}</div>`;
   const pc=r.M?Math.min(100,Math.round(r.g.t/r.M*100)):0,cc=!r.S?"#94a3b8":r.S.ok?"#16A34A":r.S.c==="cr"?"#DC2626":r.S.c==="cy"?"#D97706":"#16A34A",lb=!r.S?"":r.S.ok?"🏆 Cumplió":r.S.c==="cr"?"Acelere":r.S.c==="cy"?"Un poco atrás":"Va al día",ph=pmPresN(uid),pr=+(r.x&&r.x.pr)||30;
-  if(pub&&r.I){const I=r.I,ip=Math.min(100,Math.round(I.p/I.m*100)),ic=I.S.ok?"#16A34A":I.S.c==="cr"?"#DC2626":I.S.c==="cy"?"#D97706":"#16A34A",il=I.S.ok?"✅ Cumplido":I.S.c==="cr"?"Acelere":I.S.c==="cy"?"Un poco atrás":"Va al día";
-    return `<button type="button" class="pmF" data-pmu="${esc(uid)}" data-pmn="${esc(nm||"")}" style="--cc:${ic}"><span class="av">${av}</span><span class="t"><b>${NV}</b><small>🛡️ Infalible ${fmt(I.p)} de ${fmt(I.m)} · ${esc(pmObjCorto(r.x))}</small><span class="m"><i style="width:${ip}%"></i></span></span><span class="v"><b>${ip}%</b><em>${il}</em></span></button>`}
+  if(pub&&r.I){const I=r.I,ipR=Math.round(I.p/I.m*100),ip=Math.min(100,ipR),/* 12 dic Edwin: % real (200 %) en el número; la barra sigue con tope */ic=I.S.ok?"#16A34A":I.S.c==="cr"?"#DC2626":I.S.c==="cy"?"#D97706":"#16A34A",il=I.S.ok?"✅ Cumplido":I.S.c==="cr"?"Acelere":I.S.c==="cy"?"Un poco atrás":"Va al día";
+    return `<button type="button" class="pmF" data-pmu="${esc(uid)}" data-pmn="${esc(nm||"")}" style="--cc:${ic}"><span class="av">${av}</span><span class="t"><b>${NV}</b><small>🛡️ Infalible ${fmt(I.p)} de ${fmt(I.m)} · ${esc(pmObjCorto(r.x))}</small><span class="m"><i style="width:${ip}%"></i></span></span><span class="v"><b>${ipR}%</b><em>${il}</em></span></button>`}
   return `<button type="button" class="pmF" data-pmu="${esc(uid)}" data-pmn="${esc(nm||"")}" style="--cc:${cc}"><span class="av">${av}</span><span class="t"><b>${NV}</b><small>${esc(pmObjTx(r.x))}${r.x&&r.x.pm?"":" · ✏️ por completar"}${pub?"":" · 🎤 "+ph+"/"+pr}</small><span class="m"><i style="width:${pc}%"></i></span></span><span class="v">${pub?`<b>${pc}%</b>`:`<b>${fmt(r.g.t)}</b><small>de ${fmt(r.M)}</small>`}<em>${lb}</em></span></button>`}
 function pmEquipo(f0){const Q=pmEqRes();if(!Q){toast("Todavía no tiene socios en su línea");return}let F=f0||"all";const mesU=esc(String(clMesN()).split(" ")[0].toUpperCase());
   const pinta=()=>{const L=Q.L.filter(r=>F==="all"||(F==="d"&&r.d)||(F==="sin"&&!r.h)||(F==="atr"&&r.h&&r.S&&r.S.c==="cr")),A=L.filter(r=>r.h).sort((a,b)=>(b.M?b.g.t/b.M:0)-(a.M?a.g.t/a.M:0)),B=L.filter(r=>!r.h);
@@ -12437,7 +12445,7 @@ function spAbrir(){const a=spCfg();if(!a)return;if(a.src){spAbrirF(a);return}win
   spLoadAPI().then(api=>{const el=$("#spEmb");if(!el)return;const div=document.createElement("div");el.appendChild(div);
     api.createController(div,{uri:"spotify:episode:"+a.ep,width:"100%",height:152},c=>{ctl=c;window._spCtl=c;
       let rs=max<=5000;
-      c.addListener("playback_update",ev=>{const d=ev&&ev.data;if(!d)return;const pos=d.position||0,now=Date.now();if(d.duration)dur=d.duration;if(!d.isPaused)window._spSono=1;
+      c.addListener("playback_update",ev=>{const d=ev&&ev.data;if(!d)return;const pos=d.position||0,now=Date.now();if(d.duration)dur=d.duration;if(!d.isPaused){window._spSono=1;const al=document.getElementById("spAlt");if(al&&!al.hidden)al.hidden=true}/* 12 dic: si ya suena, no hace falta «Abrirlo en Spotify» */
         if(!rs&&!d.isPaused&&!d.isBuffering){rs=true;last=now;if(pos<max-3000){try{c.seek(Math.floor(max/1000))}catch(e){}const t=$("#spTx");if(t)t.textContent="⏩ Siguiendo donde se quedó…";return}}
         if(!d.isPaused&&!d.isBuffering){if(pos>max+4000+1.5*(now-last)){try{c.seek(Math.floor(max/1000))}catch(e){}last=now;return}if(pos>max)max=pos;lis+=Math.min(3000,Math.max(0,now-last))}
         last=now;guarda();pinta(pos);
@@ -12448,7 +12456,7 @@ function spAbrir(){const a=spCfg();if(!a)return;if(a.src){spAbrirF(a);return}win
   const o=document.getElementById("sheetPanel");if(o){const mo=new MutationObserver(()=>{if(!document.getElementById("spEmb")){try{ctl&&ctl.pause&&ctl.pause();ctl&&ctl.destroy&&ctl.destroy()}catch(e){}mo.disconnect();try{renderTasks()}catch(e){}try{if(document.querySelector("#v-academia.on, #v-academia:not([hidden])"))renderAca()}catch(e){}}});mo.observe(o,{childList:true,subtree:true})}}
 // 9 dic (Edwin, opción B): si el reproductor de Spotify no carga o no le sale el ▶ en 8 s → "Abrirlo en Spotify" y, al volver (5 min después como mínimo), "✅ Ya lo escuché" marca el punto.
 // Mientras logra los archivos de los audios 1–3 (opción A). Queda a la palabra del socio.
-function spAltPinta(a,err){const el=document.getElementById("spAlt");if(!el)return;const K="spAb:"+a.k+":"+TODAY,t0=+LS.get(K)||0,MIN=5*60000;
+function spAltPinta(a,err){const el=document.getElementById("spAlt");if(!el)return;if(window._spSono&&!err){el.hidden=true;return}const K="spAb:"+a.k+":"+TODAY,t0=+LS.get(K)||0,MIN=5*60000;
   el.hidden=false;el.innerHTML=`<b style="display:block;font-size:14px">${err?"¿No le carga el audio?":"¿No le sale el botón ▶ de Spotify?"}</b><span class="small muted" style="display:block;margin:2px 0 10px">Ábralo en Spotify, escúchelo completo y vuelva aquí a marcarlo.</span>
    <div style="display:flex;gap:8px"><a class="btn" id="spAbS" style="flex:1;background:#1DB954;text-align:center" href="https://open.spotify.com/episode/${esc(a.ep)}" target="_blank" rel="noopener">🎧 Abrirlo en Spotify</a>${t0?`<button class="btn ghost" id="spYa" style="flex:1">✅ Ya lo escuché</button>`:""}</div>`;
   const ab=document.getElementById("spAbS");if(ab)ab.onclick=()=>{if(!+LS.get(K))LS.set(K,Date.now());setTimeout(()=>spAltPinta(a,err),600)};
@@ -13257,8 +13265,10 @@ function irCtx(){const st=irSt(),ini=irIni(),iniD=dkey(new Date(ini)),C=contacts
   return {st,ini,nC:C.length,cont:C.filter(x=>(x.stage||"Nuevo")!=="Nuevo").length,pc:C.filter(x=>["Por cerrar","Socio","Cliente"].includes(x.stage)).length,
    pres:Math.max(c.pres||0,prC),seg:Math.max(c.seg||0,sgC),vid,dup1,dupN:dir.length,cons:!!st.cons||irRacha()>=7||irConsMes(),lid:lid.length,l3:lid.filter(x=>x.l3&&!x.lz&&!x.lzE).length,mk,
    herrN:IR_HERR.filter(h=>mk[h[0]]||(h[2]&&irHerrAuto(h[0]))).length,herrV:IR_HERR_V.every(k=>mk[k]),porque:!!(snInfo&&String(snInfo.porque||"").trim()),meta:!!(st.meta&&st.meta.tiempo),
-   pat:sim||!!miRegistro().patrocinadorUid||!!miRegistro().patExt,ref:!!String(profile.ref||"").trim(),val:!!st.val||!!irValOk,comp:!!(miComp()&&!miComp().no),
+   pat:sim||!!miRegistro().patrocinadorUid||!!miRegistro().patExt,ref:!!String(profile.ref||"").trim(),val:!!st.val||!!irValOk,comp:!!(miComp()&&!miComp().no),plan:!!(miComp()&&!miComp().no)||(()=>{try{return pmHecho(clMio())}catch(e){return false}})(),
    act1,soc:dir.length>0,grpYa:!!((profile.welPasos||{}).whatsapp)||!!(st.ini&&st.ini<GRP_DESDE),ayu:!!mk.ayu||dir.some(x=>x.ir&&x.ir.ini)||(citas||[]).some(x=>x.lzE&&String(x.fecha||"")>=iniD),racha:irRacha(),sim}}
+// 12 dic (Edwin): con «Planificar mi mes» abierto, el Plan de Arranque pide un solo paso en vez de por qué + meta diaria + compromiso
+function irPlanOn(){try{return pmOn()&&clAbierto()}catch(e){return false}}
 function irConsMes(){try{const c=constStats();return (c.mesMejor||0)>=7||(c.rv||0)>=7}catch(e){return false}}
 function irRacha(){let r=0;try{for(let i=0;i<60;i++){const d=new Date(now);d.setDate(d.getDate()-i);const k=dkey(d),s=dayScore(k===TODAY?day:weekCache[k],k);if(i===0&&s<1)continue;if(s>=1)r++;else break}}catch(e){}return r}
 const irGoCRM=()=>{closeSheet();go("crm");try{const D=LS.get("tourOk")||{};if(0&&!D.crm&&!LS.get("tourAskCrm")){LS.set("tourAskCrm",1);setTimeout(()=>avisoTop("🧭 ¿Le enseño a usar su CRM?","Guía de 2 minutos · toque Ver",()=>tourIr("crm")),700)}}catch(e){}};
@@ -13272,9 +13282,10 @@ function irItems(n){
   const IV=w=>{const c=(typeof npCfg==="function"&&npCfg())||null;if(!c)return[];return (IR_NPW[w]||[]).filter(i=>c.videos[i-1]).map(i=>{const v=c.videos[i-1];return v.yt?{k:"v"+i,g:"Networker Pro",t:"Video "+i+" · "+v.t,s:"Se marca solo al terminarlo",a:x=>!!x.vid[i],b:["Ver",()=>{closeSheet();setTimeout(()=>npVer(i),250)}]}:{k:"v"+i,g:"Networker Pro",t:"Video "+i+(v.t?" · "+v.t:""),s:"Se libera pronto · se marca solo al terminarlo",a:x=>!!x.vid[i]}})};
   const its={
  1:[{k:"grp",g:"Conéctese con su equipo",t:"Únase al grupo del equipo",s:"Ahí compartimos los entrenamientos de la semana y los avisos importantes",a:x=>!!x.mk.grp||x.grpYa,b:["Unirme",()=>grpAbrir()]},
+    ...(irPlanOn()?[{k:"plan",g:"Defina su meta",t:"📅 Planifique su mes",s:"Su por qué, sus metas del mes y su ritmo diario",a:x=>x.plan,b:["Planificar",()=>{closeSheet();setTimeout(()=>pmAbrir(),250)}]}]:[
     {k:"porque",g:"Defina su meta",t:"Su “por qué”",s:"Lo más importante que quiere lograr con inCruises",a:x=>x.porque,b:["Escribir",()=>{closeSheet();setTimeout(snWhyIr,250)}]},
     {k:"meta",g:"Defina su meta",t:"Su meta y compromiso diario",s:"Tiempo, contactos y presentaciones al día",a:x=>x.meta,m:1,b:["Llenar",()=>irMeta()]},
-    {k:"comp",g:"Defina su meta",t:"Su compromiso del mes",a:x=>x.comp,b:["Hacerlo",()=>{closeSheet();try{compAbrir()}catch(e){}}]},
+    {k:"comp",g:"Defina su meta",t:"Su compromiso del mes",a:x=>x.comp,b:["Hacerlo",()=>{closeSheet();try{compAbrir()}catch(e){}}]}]),
     {k:"pago",g:"Prepare su negocio",t:"Configure su pago recurrente",s:"En su cuenta de inCruises: su ahorro se paga solo cada mes y su cuenta no se inactiva",a:x=>!!x.mk.pago||recYo()==="c",m:1,b:["Ya lo configuré",()=>irMk("pago")]},
     {k:"pat",g:"Prepare su negocio",t:"Conectado con su patrocinador",a:x=>x.pat},
     {k:"ref",g:"Prepare su negocio",t:"Su link de referido listo",a:x=>x.ref,b:["Agregar",()=>{closeSheet();abrirMiPagina()}]},
@@ -14515,7 +14526,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261210191425";var busy=false,pend=null;
+(function(){var V="20261212131140";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -14523,7 +14534,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;max-width:520px;margin:0 auto;background:#17161B;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px";
   d.innerHTML='<span style="flex:1">✨ Hay una versión nueva de la app</span><button style="background:#2AC1F1;color:#10222b;border:0;border-radius:999px;padding:8px 14px;font-weight:800">Actualizar</button>';
   d.querySelector("button").onclick=function(){var b=d.querySelector("button");b.disabled=true;b.textContent="Actualizando…";try{location.replace(t)}catch(e){location.reload()}};document.body.appendChild(d)}
- function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261210191425"')>=0?u:null}).catch(function(){return null})}
+ function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261212131140"')>=0?u:null}).catch(function(){return null})}
  function chk(){if(busy)return;busy=true;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
   if(!t||t===V||(t.length===V.length&&t<V))return;
   if(Date.now()-(window._updT||0)<90000)return;window._updT=Date.now();
