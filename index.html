@@ -2051,7 +2051,9 @@ body.acc3 #tasks .counter .num{font-family:'Barlow Condensed',sans-serif;font-si
 .cgR{gap:10px!important;padding:10px 14px!important}
 .cgN{width:14px!important;font-family:'Barlow Condensed',sans-serif;font-size:14px!important}
 .cgNm{display:flex;flex-direction:column;font-size:15px!important}
-.cgT{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.cgTL{display:flex;align-items:center;gap:5px;min-width:0}.cgTL .cgT{min-width:0;flex:0 1 auto}.cgK{flex:none;font:800 10.5px Figtree,sans-serif;padding:1px 7px;border-radius:99px;line-height:1.55;white-space:nowrap;border:0}.cgK.k1{background:#FFEDD5;color:#C2410C}.cgK.k2{background:#EDE9FE;color:#6D28D9}.cgK.k3{background:#E0F2FE;color:#0369A1}.cgK.k4{background:var(--surface-2);color:var(--muted)}.cgK.k5{background:#DBEAFE;color:#1D4ED8}.cgKa{background:none;border:1px dashed var(--line);color:var(--muted);cursor:pointer;padding:0 7px;font-size:12px}
+.cgT{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.cgTL{display:flex;align-items:center;gap:5px;min-width:0}.cgTL .cgT{min-width:0;flex:0 1 auto}.cgK{flex:none;font:800 10.5px Figtree,sans-serif;padding:1px 7px;border-radius:99px;line-height:1.55;white-space:nowrap;border:0}.cgK.k1{background:#FFEDD5;color:#C2410C}.cgK.k2{background:#EDE9FE;color:#6D28D9}.cgK.k3{background:#E0F2FE;color:#0369A1}.cgK.k4{background:var(--surface-2);color:var(--muted)}.cgK.k5{background:#DBEAFE;color:#1D4ED8}
+.catT .kn1,.cgK.kn1{background:#DCFCE7;color:#15803D}.catT .kn2,.cgK.kn2{background:#FEF9C3;color:#A16207}.catT .kn3,.cgK.kn3{background:#FFEDD5;color:#C2410C}
+:root:not([data-theme=light]) .catT .kn1,:root:not([data-theme=light]) .cgK.kn1{background:#14321f;color:#86EFAC}:root:not([data-theme=light]) .catT .kn2,:root:not([data-theme=light]) .cgK.kn2{background:#3a3110;color:#FDE68A}:root:not([data-theme=light]) .catT .kn3,:root:not([data-theme=light]) .cgK.kn3{background:#43210f;color:#FDBA74}.cgKa{background:none;border:1px dashed var(--line);color:var(--muted);cursor:pointer;padding:0 7px;font-size:12px}
 .cgM{font-size:12px;color:var(--muted);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cgM:empty{display:none}
 .cgLate{color:#DC2626;font-weight:700}
 .cgP{font-family:'Barlow Condensed',sans-serif;font-size:18px!important;font-weight:700!important}
@@ -9812,7 +9814,7 @@ async function enviarMem(c){if(!c)return;if(!(await salaPrep()))return;LS.set("m
 async function memCompartir(){if(!(regDoc&&regDoc.registro)){toast("Complete su registro primero");return}
   openSheet(`<h2>🛳️ Página de membresía</h2><p class="small muted" style="margin:0 0 10px">Cómo funciona la membresía, con el simulador de cruceros. Los botones le escriben a su WhatsApp.</p>
    <div class="field"><label for="mcN">¿Para quién es? (opcional)</label><input class="inp" id="mcN" placeholder="Nombre de la persona" maxlength="50"></div>
-   <label class="row" style="gap:8px;font-size:14px;font-weight:600;margin:4px 0 12px"><input type="checkbox" id="mcCrm"> ➕ Guardarlo también en mi CRM</label><div class="field" id="mcCatF" hidden><label>¿De dónde viene? <span class="muted" style="font-weight:600">(opcional · puede elegir varias)</span></label><div class="catCh" id="mcCat">${catChips([])}</div></div>
+   <label class="row" style="gap:8px;font-size:14px;font-weight:600;margin:4px 0 12px"><input type="checkbox" id="mcCrm"> ➕ Guardarlo también en mi CRM</label><div class="field" id="mcCatF" hidden><label>${catLbl()}</label><div class="catCh" id="mcCat">${catChips([])}</div></div>
    <div class="field" id="mcTelF" hidden><label for="mcTel">WhatsApp (opcional)</label><input class="inp" id="mcTel" type="tel" inputmode="tel" placeholder="Para el CRM"></div>
    <div style="display:grid;gap:8px"><button class="btn" id="mcWa" style="background:#25D366;color:#fff">📲 Enviar por WhatsApp</button><button class="btn ghost" id="mcCp">🔗 Copiar enlace</button><button class="btn ghost" id="mcVer">👀 Ver la página</button></div>
    <button class="btn ghost" data-close style="width:100%;margin-top:8px">Cerrar</button>`,()=>{
@@ -9909,7 +9911,7 @@ async function salaCompartir(){if(!(regDoc&&regDoc.registro)){toast("Complete su
    <div id="scP"><div class="field"><label for="scQ">🔎 ¿Ya está en su CRM? Búsquela</label><input class="inp" id="scQ" placeholder="Escriba su nombre" autocomplete="off" maxlength="40"><div id="scQL" style="display:grid;gap:6px;margin-top:6px"></div></div>
     <p class="small muted" style="margin:-4px 0 8px;font-weight:700">o escriba una persona nueva:</p><div class="field"><label for="scN">Nombre de la persona</label><input class="inp" id="scN" placeholder="Nombre y apellido" maxlength="50"></div>
     <div class="field"><label for="scT">WhatsApp <span class="muted">(opcional)</span></label><div class="row" style="gap:6px"><select class="inp" id="scCC" style="max-width:40%">${PAISES.map(([n,c])=>`<option value="${c}" ${c===(LS.get("lastCC")||"504")?"selected":""}>+${c} ${esc(n)}</option>`).join("")}</select><input class="inp grow" id="scT" type="tel" inputmode="tel" placeholder="Número"></div></div>
-    <label class="row" style="gap:8px;font-size:14px;font-weight:600;margin:0 0 12px"><input type="checkbox" id="scCrm" checked> ➕ Guardarla también en mi CRM</label><div class="field" id="scCatF"><label>¿De dónde viene? <span class="muted" style="font-weight:600">(opcional · puede elegir varias)</span></label><div class="catCh" id="scCat">${catChips([])}</div></div></div>
+    <label class="row" style="gap:8px;font-size:14px;font-weight:600;margin:0 0 12px"><input type="checkbox" id="scCrm" checked> ➕ Guardarla también en mi CRM</label><div class="field" id="scCatF"><label>${catLbl()}</label><div class="catCh" id="scCat">${catChips([])}</div></div></div>
    <div id="scO" hidden><div class="scAv">🔒 <b>Este link se envía en privado, uno por uno.</b> El origen solo sirve para saber de dónde viene cada persona. No lo publique en grupos.</div>
     <label class="small" style="font-weight:800;display:block;margin:10px 0 6px">¿De dónde viene la persona?</label><div class="scCh" id="scOr">${SALA_OR.map(([t,i])=>`<button type="button" data-o="${esc(t)}">${i} ${esc(t)}</button>`).join("")}</div>
     <div class="field" style="margin-top:10px"><label for="scON">Nombre <span class="muted">(opcional, ej. «Facebook noviembre»)</span></label><input class="inp" id="scON" maxlength="40" placeholder="Para distinguir esta campaña"></div>
@@ -9933,7 +9935,7 @@ async function salaCompartir(){if(!(regDoc&&regDoc.registro)){toast("Complete su
      if($("#scCrm").checked){let c=num?contacts.find(x=>x.phone&&String(waNum(x.phone,x.cc)).slice(-8)===num.slice(-8)):null;
        const ks=catSel($("#scCat"));if(!c){c={id:"v"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:n,cc,phone:t,stage:"Contactado",note:"Le envió la presentación virtual",next:TODAY,creado:Date.now(),updated:Date.now()};if(ks.length)c.cat=ks;contacts.push(c);
          store.saveContact(Object.assign({},c)).then(id=>{if(id){try{conNuevo(c)}catch(x){}try{renderCRM()}catch(x){}}});}
-       else if(ks.length){const o=Array.isArray(c.cat)?c.cat:[];const m=[...new Set(o.concat(ks))];if(m.length!==o.length){c.cat=m;c.updated=Date.now();store.saveContact(Object.assign({},c)).catch(()=>{})}}
+       else if(ks.length){const o=Array.isArray(c.cat)?c.cat:[];const m=nivOn()&&ks.some(k=>NIV_K.includes(k))?[...new Set(catNorm(o).filter(k=>!NIV_K.includes(k)).concat(ks))]:[...new Set(o.concat(ks))];if(m.length!==o.length){c.cat=m;c.updated=Date.now();store.saveContact(Object.assign({},c)).catch(()=>{})}}
        cid=c.id;try{stAvanza(c,"Contactado","le envió la presentación virtual")}catch(x){}const E=LS.get("salaEnv")||{};E[cid]=Date.now();LS.set("salaEnv",E);setTimeout(()=>{try{renderCRM()}catch(x){}},600)}
      return {n,num,u:salaUrl(n,cid)}};
    const cop=t=>copiarTx(t,"Copiado ✅ · péguelo en el chat de la persona");
@@ -11639,30 +11641,45 @@ function bindQuickFill(){const msg=$("#qfMsg"),err=t=>{msg.hidden=false;msg.styl
       renderCRM();closeSheet();toast(n+" contactos agregados")}}}
 // ---------- Categorías de contacto (15 nov): de dónde viene cada persona ----------
 const CAT_FIJ=[["camp","📣","Campaña","k5"],["cal","🔥","Lista caliente","k1"],["red","📱","Redes sociales","k2"],["fri","🧊","Contacto frío","k3"],["otro","✏️","Otro","k4"]];
+/* 13 dic (Edwin, «HAZLO»): NIVEL DE CONFIANZA. Uno solo por persona (n1–n4) + origen opcional (📱 Redes, 📣 Campaña, propias).
+   Contactos viejos se traducen al mostrarlos (sin reescribir): Lista caliente→💛 Media, Contacto frío→🧊 Recién conocido, «Otro» y categorías propias con «confianza» se quitan/pasan a 💛.
+   Primero solo admin + cuenta de prueba; para todos: NIV_TODOS=true y publicar. 0 lecturas, sin reglas. */
+const NIV_TODOS=false,nivOn=()=>NIV_TODOS||campOn();
+const NIV=[["n1","💚","Confianza total","kn1"],["n2","💛","Confianza media","kn2"],["n3","🧡","Poca confianza","kn3"],["n4","🧊","Recién conocido","k3"]];
+const NIV_K=NIV.map(x=>x[0]);
+const catConf=k=>String(k).startsWith("u:")&&/confianza/i.test(k);
+function catNorm(a){a=Array.isArray(a)?a:[];if(!nivOn())return a;let lv=a.find(k=>NIV_K.includes(k));
+  if(!lv){if(a.includes("cal")||a.some(catConf))lv="n2";else if(a.includes("fri"))lv="n4"}
+  const org=a.filter(k=>k==="red"||k==="camp"||(String(k).startsWith("u:")&&!catConf(k)));return (lv?[lv]:[]).concat([...new Set(org)])}
+const ccat=c=>catNorm(c&&c.cat);
 let catF=(()=>{try{return LS.get("catF")||"*"}catch(e){return "*"}})();
-function catMias(){return (profile&&Array.isArray(profile.catsP)?profile.catsP:[]).filter(x=>typeof x==="string"&&x.trim()).slice(0,20)}
-function catInfo(k){const f=CAT_FIJ.find(x=>x[0]===k);if(f)return {k,ic:f[1],t:f[2],cl:f[3]};if(String(k).startsWith("u:"))return {k,ic:"🏷️",t:String(k).slice(2),cl:"k4"};return null}
-function catLista(){return CAT_FIJ.map(x=>x[0]).concat(catMias().map(n=>"u:"+n))}
-function catTag(c,cer){const L=(Array.isArray(c.cat)?c.cat:[]).map(catInfo).filter(Boolean);
-  if(L.length){const hc=(c.cat||[]).includes("camp")&&(c.creado||(c.camp||{}).t)?" · "+lluFH(c.creado||c.camp.t):"";return `<div class="catT">${L.map(x=>`<span class="${x.cl}">${x.ic} ${esc(x.t)}${x.ic==="📣"?esc(hc):""}</span>`).join("")}</div>`}
+function catMias(){return (profile&&Array.isArray(profile.catsP)?profile.catsP:[]).filter(x=>typeof x==="string"&&x.trim()&&!(nivOn()&&/confianza/i.test(x))).slice(0,20)}
+function catInfo(k){const f=NIV.find(x=>x[0]===k)||CAT_FIJ.find(x=>x[0]===k);if(f)return {k,ic:f[1],t:f[2],cl:f[3]};if(String(k).startsWith("u:"))return {k,ic:"🏷️",t:String(k).slice(2),cl:"k4"};return null}
+function catLista(){return (nivOn()?NIV_K.concat(["red","camp"]):CAT_FIJ.map(x=>x[0])).concat(catMias().map(n=>"u:"+n))}
+const catLbl=()=>nivOn()?'¿Qué tanta confianza le tiene? <span class="muted" style="font-weight:600">(elija uno)</span>':'¿De dónde viene? <span class="muted" style="font-weight:600">(opcional · puede elegir varias)</span>';
+const catHint=()=>nivOn()?"":'<p class="small muted" style="margin:6px 0 0">«Lista caliente» = personas que usted conoce.</p>';
+function catTag(c,cer){const L=ccat(c).map(catInfo).filter(Boolean);
+  if(L.length){const hc=ccat(c).includes("camp")&&(c.creado||(c.camp||{}).t)?" · "+lluFH(c.creado||c.camp.t):"";return `<div class="catT">${L.map(x=>`<span class="${x.cl}">${x.ic} ${esc(x.t)}${x.ic==="📣"?esc(hc):""}</span>`).join("")}</div>`}
   return cer?"":`<div class="catT"><button type="button" data-catp="${esc(c.id)}">＋ Categoría</button></div>`}
 /* 20 nov (Edwin): etiqueta de origen a la par del nombre en la lista del CRM */
-const CAT_COR={camp:"Campaña",cal:"Caliente",red:"Redes",fri:"Frío",otro:"Otro"};
-function cgCat(c,cer){const L=(Array.isArray(c.cat)?c.cat:[]).map(catInfo).filter(Boolean);
+const CAT_COR={camp:"Campaña",cal:"Caliente",red:"Redes",fri:"Frío",otro:"Otro",n1:"Total",n2:"Media",n3:"Poca",n4:"Recién"};
+function cgCat(c,cer){const L=ccat(c).map(catInfo).filter(Boolean);
   if(!L.length)return cer?"":`<button type="button" class="cgK cgKa" data-catp="${esc(c.id)}" aria-label="Poner categoría">＋</button>`;
   const x=L[0],t=CAT_COR[x.k]||x.t;return `<span class="cgK ${x.cl}">${x.ic} ${esc(t.length>14?t.slice(0,13)+"…":t)}</span>${L.length>1?`<span class="cgK k4">+${L.length-1}</span>`:""}`}
-function catChips(sel){const S=new Set(sel||[]);return catLista().filter(k=>k!=="camp"||S.has(k)).map(k=>{const x=catInfo(k);return `<button type="button" data-ck="${esc(k)}" aria-pressed="${S.has(k)}">${x.ic} ${esc(x.t)}</button>`}).join("")+`<button type="button" class="add" data-cknew>＋ Crear categoría</button>`}
+function catChips(sel){if(nivOn()){const S=new Set(catNorm(sel));const bt=k=>{const x=catInfo(k);return `<button type="button" data-ck="${esc(k)}"${NIV_K.includes(k)?' data-niv="1"':""} aria-pressed="${S.has(k)}">${x.ic} ${esc(x.t)}</button>`};
+    return NIV_K.map(bt).join("")+`<div class="small muted" style="flex-basis:100%;margin:8px 0 2px;font-weight:600">¿De dónde viene? (opcional)</div>`+["red","camp"].concat(catMias().map(n=>"u:"+n)).filter(k=>k!=="camp"||S.has(k)).map(bt).join("")+`<button type="button" class="add" data-cknew>＋ Crear categoría</button>`}
+  const S=new Set(sel||[]);return catLista().filter(k=>k!=="camp"||S.has(k)).map(k=>{const x=catInfo(k);return `<button type="button" data-ck="${esc(k)}" aria-pressed="${S.has(k)}">${x.ic} ${esc(x.t)}</button>`}).join("")+`<button type="button" class="add" data-cknew>＋ Crear categoría</button>`}
 function catBind(box,onCh){box.onclick=e=>{const b=e.target.closest("button");if(!b)return;
   if(b.hasAttribute("data-cknew")){const nm=(prompt("Nombre de la categoría (ej.: Iglesia, Trabajo, Gimnasio)")||"").trim().replace(/\s+/g," ").slice(0,24);if(!nm)return;
     const L=catMias();if(!L.some(x=>x.toLowerCase()===nm.toLowerCase())){profile.catsP=L.concat([nm]);try{store.set("perfil",profile)}catch(x){}}
     const k="u:"+(catMias().find(x=>x.toLowerCase()===nm.toLowerCase())||nm),sel=catSel(box);if(!sel.includes(k))sel.push(k);box.innerHTML=catChips(sel);if(onCh)onCh();return}
-  b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")!=="true");if(onCh)onCh()}}
+  const on=b.getAttribute("aria-pressed")!=="true";if(on&&b.dataset.niv)box.querySelectorAll("[data-niv]").forEach(x=>x.setAttribute("aria-pressed","false"));b.setAttribute("aria-pressed",on);if(onCh)onCh()}}
 function catSel(box){return [...box.querySelectorAll("[data-ck][aria-pressed=true]")].map(b=>b.dataset.ck)}
-function catPoner(c){if(!c)return;openSheet(`<h2>¿De dónde viene ${esc((c.name||"").split(" ")[0])}?</h2><p class="small muted" style="margin:0 0 10px">Puede elegir varias. «Lista caliente» = personas que usted conoce.</p>
+function catPoner(c){if(!c)return;openSheet(`<h2>${nivOn()?"¿Qué tanta confianza le tiene a ":"¿De dónde viene "}${esc((c.name||"").split(" ")[0])}?</h2><p class="small muted" style="margin:0 0 10px">${nivOn()?"Elija un nivel. Lo puede subir cuando la confianza crezca.":"Puede elegir varias. «Lista caliente» = personas que usted conoce."}</p>
   <div class="catCh" id="cpCh">${catChips(c.cat)}</div><div class="row" style="margin-top:14px"><button class="btn grow" id="cpOk">Guardar</button><button class="btn ghost" data-close>Cancelar</button></div>`,()=>{
-  catBind($("#cpCh"));$("#cpOk").onclick=async()=>{const sel=catSel($("#cpCh"));$("#cpOk").disabled=true;const o=Object.assign({},c,{cat:sel,updated:Date.now()});const id=await store.saveContact(o);if(!id){$("#cpOk").disabled=false;return}c.cat=sel;c.updated=o.updated;closeSheet();renderCRM();toast(sel.length?"🏷️ Categoría guardada":"Categoría quitada")}})}
+  catBind($("#cpCh"));$("#cpOk").onclick=async()=>{const sel=catSel($("#cpCh"));$("#cpOk").disabled=true;const o=Object.assign({},c,{cat:sel,updated:Date.now()});const id=await store.saveContact(o);if(!id){$("#cpOk").disabled=false;return}c.cat=sel;c.updated=o.updated;closeSheet();renderCRM();toast(sel.length?(nivOn()?"✅ Guardado":"🏷️ Categoría guardada"):"Categoría quitada")}})}
 function catBar(base){const el=$("#catBar");if(!el)return;const usa=base.some(c=>Array.isArray(c.cat)&&c.cat.length),nPv=base.filter(c=>crmPv(c)).length;if(!base.length){el.hidden=true;return}el.hidden=false;
-  const n=k=>base.filter(c=>k==="-"?!(Array.isArray(c.cat)&&c.cat.length):(c.cat||[]).includes(k)).length,K=catLista().filter(k=>n(k)||k===catF);
+  const n=k=>base.filter(c=>k==="-"?!ccat(c).length:ccat(c).includes(k)).length,K=catLista().filter(k=>n(k)||k===catF);
   if(catF!=="*"&&catF!=="-"&&!K.includes(catF))K.push(catF);
   el.innerHTML=`<button type="button" data-cls aria-pressed="${crmLista}">☰ Lista<span class="n">${base.length}</span></button><button type="button" data-cf="*" aria-pressed="${catF==="*"&&!crmLista}">Todas<span class="n">${base.length}</span></button>`+(nPv||catF==="pv"?`<button type="button" data-cf="pv" aria-pressed="${catF==="pv"}">🎬 Presentación virtual<span class="n">${nPv}</span></button>`:"")+K.map(k=>{const x=catInfo(k)||{ic:"🏷️",t:k};return `<button type="button" data-cf="${esc(k)}" aria-pressed="${catF===k}">${x.ic} ${esc(x.t)}<span class="n">${n(k)}</span></button>`}).join("")+(n("-")?`<button type="button" data-cf="-" aria-pressed="${catF==="-"}">Sin categoría<span class="n">${n("-")}</span></button>`:"")}
 
@@ -11890,7 +11907,7 @@ async function lluPanel(cTras){if(!isAdmin)return;const L=await lluCargar(true);
       $("#llPas").innerHTML=F.map(({c,st})=>`<div class="llI"><span class="grow">${esc(c.name)}<small>→ ${esc(nv(c.rep.n||""))} · ${esc(memHace(c.rep.t))}</small></span><span class="llStg" style="color:${STAGE_COL[st]||"var(--ink)"}">${esc(st)}</span></div>`).join("")};
     $("#llOk").onclick=async()=>{clearTimeout(gT);const tp=Math.max(0,Math.round(+$("#llTope").value||0)),part=[...sel].map(([u,n])=>({u,n}));
       const bt=$("#llOk");bt.disabled=true;bt.textContent="Guardando…";await lluGuardar(part,tp);closeSheet();if(cTras&&part.length)setTimeout(()=>lluPasar(cTras),350);else toast("✅ Guardado")}})}
-function catOk(c){if(catF==="pv")return !!crmPv(c);return catF==="*"||(catF==="-"?!(Array.isArray(c.cat)&&c.cat.length):(c.cat||[]).includes(catF))}
+function catOk(c){if(catF==="pv")return !!crmPv(c);return catF==="*"||(catF==="-"?!ccat(c).length:ccat(c).includes(catF))}
 function editContact(c,onNew,opts){opts=opts||{};const esNuevo=!c;if(esNuevo&&ahGate())return;c=c||{name:"",phone:"",stage:"Nuevo",note:"",next:"",cc:LS.get("lastCC")||"504"};const ccSel=c.cc||(c.phone?"504":LS.get("lastCC")||"504");
   openSheet(`<h2>${c.id?"Editar contacto":opts.lista?"📝 Persona nueva a la lista":"Nuevo contacto"}</h2>${opts.lista?`<p class="small muted" style="margin:0">Solo cuentan personas que aún no están en su CRM. Se guarda en su CRM y suma en su rutina.</p>`:""}
   ${c.id?"":`<div class="qf"><p class="small muted" style="margin:0 0 8px">Llénalo rápido, sin escribir:</p><div class="qf-row">
@@ -11902,7 +11919,7 @@ function editContact(c,onNew,opts){opts=opts||{};const esNuevo=!c;if(esNuevo&&ah
   <div class="field"><label for="cName">Nombre</label><input class="inp" id="cName" autocomplete="name" value="${esc(c.name)}" placeholder="Nombre y apellido"></div>
   <div class="grid2"><div class="field"><label for="cCC">País</label><select class="inp" id="cCC">${(()=>{const ix=Math.max(0,PAISES.findIndex(([n,k])=>c.ccN?n===c.ccN:k===ccSel));return PAISES.map(([n,k],i)=>`<option value="${k}" data-n="${n}" ${i===ix?"selected":""}>${n} (+${k})</option>`).join("")})()}</select></div>
   <div class="field"><label for="cPhone">Teléfono / WhatsApp</label><input class="inp" id="cPhone" type="tel" autocomplete="tel" value="${esc(c.phone)}" placeholder="Solo el número"></div></div>
-  <div class="field"><label>¿De dónde viene? <span class="muted" style="font-weight:600">(opcional · puede elegir varias)</span></label><div class="catCh" id="cCat">${catChips(c.cat)}</div><p class="small muted" style="margin:6px 0 0">«Lista caliente» = personas que usted conoce.</p></div>
+  <div class="field"><label>${catLbl()}</label><div class="catCh" id="cCat">${catChips(c.cat)}</div>${catHint()}</div>
   <div class="grid2">
   <div class="field"><label for="cStage">Etapa</label><select class="inp" id="cStage">${STAGES.map(s=>`<option ${s===c.stage?"selected":""}>${s}</option>`).join("")}</select></div></div>
   <div class="field"><label for="cNext">Próximo seguimiento</label><input class="inp" id="cNext" type="date" value="${esc(c.next)}"></div>
