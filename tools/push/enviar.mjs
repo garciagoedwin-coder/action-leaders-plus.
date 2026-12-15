@@ -275,7 +275,7 @@ export function agendaPendientes(cal, ms = Date.now()) {
 const h12 = h => { let [a, b] = h.split(":").map(Number); const p = a >= 12 ? "p.m." : "a.m."; a = a % 12 || 12; return `${a}:${String(b).padStart(2, "0")} ${p}`; };
 const n2 = n => String(n || "").trim().split(/\s+/).slice(0, 2).join(" ");
 export function msgAgenda(e, tur) {
-  if (e.st) { const s = ((tur || {}).s || {})[e.eid] || {}, P = ["p", "e", "p3", "p4"].map(k => s[k] && s[k].n).filter(Boolean).map(n2);
+  if (e.st) { const s = ((tur || {}).s || {})[e.eid] || {}, P = ["p", "e", "p3", "p4"].map(k => s[k]).filter(v => v && v.n && !["p", "sol", "no", "nx"].includes(v.st)).map(v => n2(v.n));
     const con = P.length ? (P.length === 1 ? P[0] : P.slice(0, -1).join(", ") + " y " + P[P.length - 1]) : "";
     const tema = s.tema || (new Date(e.fecha + "T12:00:00Z").getUTCDay() === 0 ? "Llamada de poder" : "");
     if (e.st === "m") return { title: `📣 Hoy ${h12(e.hora)}: ${e.titulo}`, body: (con ? `Nos edifica${P.length > 1 ? "n" : ""} ${con}. ` : "") + (tema ? `Tema: ${tema}. ` : "") + "¡Invite a su equipo y no se lo pierda!" };
@@ -856,11 +856,11 @@ async function main() {
     const ahora = Date.now(), mes = new Date(ahora - 6 * 36e5).toISOString().slice(0, 7);
     // 29 nov: también el mes siguiente (desde el día 20 la app deja asignar turnos del próximo mes).
     const sig = (() => { let [y, m] = mes.split("-").map(Number); m++; if (m > 12) { m = 1; y++; } return y + "-" + String(m).padStart(2, "0"); })();
-    const TK = {}; let n = 0;
+    const TK = {}; let n = 0, ADM = null;
     for (const mm of [mes, sig]) {
     const ref = db.doc("turnos/" + mm), d = await ref.get();
     if (!d.exists) continue;
-    const S = d.data().s || {}, W = {};
+    const S = d.data().s || {}, W = {}, CO = d.data().co || [];
     const pushDe = async uid => { if (uid in TK) return TK[uid]; const x = (await db.doc("push/" + uid).get()).data() || {}; hist[uid] = x.h || []; return TK[uid] = x.tk || null; };
     const marca = (id, k, f) => { W[id] = W[id] || {}; W[id][k] = Object.assign(W[id][k] || {}, { [f]: ahora }); };
     const rolTx = (e, k) => /action leaders training/i.test(e.titulo || "") ? "ser ponente" : k === "p" ? "presentar" : "edificar";
@@ -868,8 +868,16 @@ async function main() {
     for (const id in S) {
       const e = EV[id]; if (!e) continue;
       const ms = Date.parse(e.fecha + "T" + (e.hora || "00:00") + ":00-06:00"); if (ms < ahora) continue;
-      for (const k of ["p", "e", "p3", "p4"]) {
-        const v = (S[id] || {})[k]; if (!v || typeof v !== "object" || !v.n || !v.a) continue;
+      for (const k of ["p", "e", "p3", "p4", "ed"]) {
+        const v0 = (S[id] || {})[k]; if (!v0 || typeof v0 !== "object" || !v0.n) continue;
+        // 15 dic (Edwin): quien se apunta solo (st "sol") espera que un admin o el coordinador lo autorice.
+        { const v = v0, esTr0 = /action leaders training/i.test(e.titulo || "") && k !== "ed", qC = esTr0 ? "ser ponente" : k === "p" ? "presentar" : "edificar", cu0 = cuando(e);
+          if (v.st === "sol" && !v.ns) { if (!ADM) ADM = (await db.collection("users").where("email", "in", ADMINS).get()).docs.map(x => x.id);
+            for (const uid of new Set([...ADM, ...CO].filter(u => u && u !== v.u))) { const tk = await pushDe(uid); if (tk) salida.push([uid, tk, { title: "🙋 " + corto(v.n) + " pide " + qC, body: e.titulo + " · " + cu0 + ". Toque para autorizarlo en Turnos." }]); }
+            marca(id, k, "ns"); n++; continue; }
+          if (v.st === "ok" && v.sa && !v.nt && v.u) { const tk = await pushDe(v.u); if (tk) salida.push([v.u, tk, { title: "✅ ¡Su turno fue autorizado, " + primer(v.n) + "!", body: "Va a " + qC + " en " + e.titulo + " · " + cu0 + ". Ya sale en la agenda." }]); marca(id, k, "nt"); n++; continue; }
+          if (v.st === "nx" && !v.nt && v.u) { const tk = await pushDe(v.u); if (tk) salida.push([v.u, tk, { title: "📅 Sobre su turno, " + primer(v.n), body: "Esta vez no se autorizó " + qC + " en " + e.titulo + ". Gracias por levantar la mano: hay más turnos en la app." }]); marca(id, k, "nt"); n++; continue; } }
+        const v = v0; if (!v.a) continue;
         const rol = rolTx(e, k), cu = cuando(e), quien = corto(v.n);
         // 2 dic (Edwin): «X le ha asignado… oportunidad para crecer y mostrarse», recordatorio diario 9 a.m. HN hasta que conteste,
         // el día del evento «hoy es su turno» y 4 h antes «último aviso»; a quien asignó «aún no confirma» a las 24 h.
@@ -917,7 +925,7 @@ async function main() {
       const ms = Date.parse(e.fecha + "T" + (e.hora || "00:00") + ":00-06:00"); if (ms < ahora || ms - ahora > 30 * 36e5) continue;
       const mes = e.fecha.slice(0, 7); if (!(mes in TD)) TD[mes] = ((await db.doc("turnos/" + mes).get()).data() || {}).s || {};
       const S = TD[mes][id] || {}, us = new Set();
-      for (const k of ["p", "e", "p3", "p4"]) { const v = S[k]; if (v && typeof v === "object" && v.u && v.st !== "p" && v.st !== "no") us.add(v.u + "|" + (v.n || "")); }
+      for (const k of ["p", "e", "p3", "p4"]) { const v = S[k]; if (v && typeof v === "object" && v.u && !["p", "no", "sol", "nx"].includes(v.st)) us.add(v.u + "|" + (v.n || "")); }
       const dia = e.fecha === hoyHN() ? "de hoy" : "de mañana", hr = h12(e.hora || "20:00"), tt = x.t || e.titulo;
       for (const un of us) {
         const [uid, nm] = un.split("|"), kl = id + ":" + uid + ":l", ka = id + ":" + uid + ":a:" + (x.act || "");
@@ -941,8 +949,8 @@ async function main() {
         const mes = e.fecha.slice(0, 7); if (!(mes in TD)) TD[mes] = ((await db.doc("turnos/" + mes).get()).data() || {}).s || {};
         const S = TD[mes][e.id] || {}, TM = S.tm || {}, dw = DIAS[new Date(e.fecha + "T12:00:00Z").getUTCDay()];
         // 24 nov (Edwin): el Ponente 1 (primer lugar aceptado) es el ANFITRIÓN: abre con bienvenida, anuncios y lo que viene. Si hay más ponentes, no se le pide tema.
-        const acc = ["p", "e", "p3", "p4"].map(k => S[k]).filter(v => v && typeof v === "object" && v.u && v.st !== "p" && v.st !== "no");
-        for (const k of ["p", "e", "p3", "p4"]) { const v = S[k]; if (!v || typeof v !== "object" || !v.u || v.st === "p" || v.st === "no") continue;
+        const acc = ["p", "e", "p3", "p4"].map(k => S[k]).filter(v => v && typeof v === "object" && v.u && !["p", "no", "sol", "nx"].includes(v.st));
+        for (const k of ["p", "e", "p3", "p4"]) { const v = S[k]; if (!v || typeof v !== "object" || !v.u || ["p", "no", "sol", "nx"].includes(v.st)) continue;
           if (acc.length > 1 && acc[0] === v) continue;
           if (TM[v.u] && TM[v.u].ts) continue; const key = e.id + ":" + v.u + ":" + kk; if (sent.has(key) || add.includes(key)) continue;
           const tk = await pushDe(v.u); add.push(key); if (!tk) continue;

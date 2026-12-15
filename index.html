@@ -7236,7 +7236,7 @@ function evMsg(e){const F={"Honduras":"🇭🇳","Miami":"🇺🇸","España":"�
   const z=zoneTimes(e);if(z){L.push("🕗 *Horarios:*");z.split(" · ").forEach(p=>{const k=p.lastIndexOf(" "),n=p.slice(0,k),h=p.slice(k+1).replace(/(am|pm)$/," $1");L.push((F[n]||"•")+" "+n+": "+h)});L.push("")}
   else if(e.hora)L.push("🕗 "+h12(e.hora)+" (hora de Honduras)","");
   if(tr&&e.tema)L.push("📚 *Tema de hoy:* "+e.tema,"");
-  if(tr&&e._tr&&e._tr.length){L.push("🎤 *"+(e._tr.length>1?"Ponentes":"Ponente")+":* "+e._tr.map(nv).join(", "),"")}else{if(e.responsable)L.push("🎤 *Presenta:* "+nv(e.responsable));if(e.edifica)L.push((edLbl(e)==="Testimonio"?"🌟 *Testimonio:* ":"⭐ *Edifica:* ")+nv(e.edifica));if(e.responsable||e.edifica)L.push("")}
+  if(tr&&e._tr&&e._tr.length){L.push("🎤 *"+(e._tr.length>1?"Ponentes":"Ponente")+":* "+e._tr.map(nv).join(", "));if(e.edifica)L.push("⭐ *Edifica:* "+nv(e.edifica));L.push("")}else{if(e.responsable)L.push("🎤 *Presenta:* "+nv(e.responsable));if(e.edifica)L.push((edLbl(e)==="Testimonio"?"🌟 *Testimonio:* ":"⭐ *Edifica:* ")+nv(e.edifica));if(e.responsable||e.edifica)L.push("")}
   if(e.lugar)L.push("📍 *Lugar:* "+e.lugar,"");
   const pil=/p[ií]ldora/i.test(e.titulo||"");const k=evLink(e);if(pil)L.push("📱 *En vivo por TikTok Live*",(T.config&&T.config.tiktok)||"Síganos en TikTok y active las notificaciones 🔔","");else if(k)L.push("💻 *Únase por Zoom:*",k,"");
   if(pil)L.push("☀️ Despierte su mejor versión cada mañana y tome decisiones que le acerquen a su libertad financiera.");
@@ -8703,7 +8703,7 @@ const TR_TEMAS=["Mentalidad","Liderazgo","Redes sociales","Habilidades","Llamada
 const esTr=e=>/action leaders? training/i.test((e&&e.titulo)||"");
 let trFont=null;function trFonts(){if(!trFont)trFont=(async()=>{try{const f=new FontFace("ALKS","url(media/fonts/KaushanScript-Regular.ttf)");document.fonts.add(await f.load())}catch(e){}})();return trFont}
 function trTema(e){const s=((typeof turD!=="undefined"&&turD)||{})[e.id]||{};if(s.tema)return s.tema;if(e._tema0)return e._tema0;return parseK(e.fecha).getDay()===0?"Llamada de poder":""}
-function trPon(e){const s=((typeof turD!=="undefined"&&turD)||{})[e.id]||{};return TUR_KT.map(([k])=>s[k]).filter(turOk)}
+function trPon(e){const s=((typeof turD!=="undefined"&&turD)||{})[e.id]||{};return TUR_KP.map(k=>s[k]).filter(turOk)}
 function trOrden(L){return L.map((x,i)=>({n:x.n,u:x.u||"",t:+x.t||i,ri:rangoActualIdx({},x.n)})).sort((a,b)=>b.ri-a.ri||a.t-b.t)}
 function trRango(p){return (p.ri>=0&&RANGOS[p.ri]?RANGOS[p.ri].n:tituloFlyer(p.n)||"").toUpperCase()}
 function trZonas(e){const[y,m,dd]=e.fecha.split("-").map(Number),[h,mi]=(e.hora||"20:00").split(":").map(Number),t=new Date(Date.UTC(y,m-1,dd,h+6,mi||0));
@@ -14073,8 +14073,8 @@ async function progDatos(off){const d0=parseK(TODAY);d0.setDate(d0.getDate()-((d
   const E=(T.eventos||[]).filter(e=>e.fecha>=ini&&e.fecha<=fin&&!/^❌|cancelad/i.test(e.titulo||"")).sort((a,b)=>(a.fecha+(a.hora||"")).localeCompare(b.fecha+(b.hora||"")));
   const M={};for(const m of [...new Set(E.map(e=>e.fecha.slice(0,7)))])M[m]=await progTurnos(m);
   const out=E.map(e=>{const s=(M[e.fecha.slice(0,7)]||{})[e.id]||{},k=progK(e),R=[];let pend=[];
-    if(!TUR_NO(e)){if(k==="tr"){const P=trOrden(TUR_KT.map(([q])=>s[q]).filter(turOc));P.forEach(x=>{const v=TUR_KT.map(([q])=>s[q]).find(y=>y&&y.n===x.n);if(v&&v.st==="p")pend.push(progNom(x.n))});R.push([P.length>1?"Ponentes":"Ponente",P.length?P.map(x=>progNom(x.n)).join(" · "):"⏳ Por asignar"]);const tm=s.tema||(parseK(e.fecha).getDay()===0?"Llamada de poder":"");if(tm)R.push(["Tema",tm])}
-      else turKs(e).forEach(([q,l])=>{const v=s[q];if(turOc(v)){R.push([l,progNom(v.n)]);if(v.st==="p")pend.push(progNom(v.n))}else R.push([l,"⏳ Por asignar"])})}
+    if(!TUR_NO(e)){if(k==="tr"){const P=trOrden(TUR_KP.map(q=>s[q]).filter(turOc));P.forEach(x=>{const v=TUR_KP.map(q=>s[q]).find(y=>y&&y.n===x.n);if(v&&(v.st==="p"||v.st==="sol"))pend.push(progNom(x.n))});R.push([P.length>1?"Ponentes":"Ponente",P.length?P.map(x=>progNom(x.n)).join(" · "):"⏳ Por asignar"]);{const v=s.ed;R.push(["Edifica",turOc(v)?progNom(v.n):"⏳ Por asignar"]);if(turOc(v)&&(v.st==="p"||v.st==="sol"))pend.push(progNom(v.n))}const tm=s.tema||(parseK(e.fecha).getDay()===0?"Llamada de poder":"");if(tm)R.push(["Tema",tm])}
+      else turKs(e).forEach(([q,l])=>{const v=s[q];if(turOc(v)){R.push([l,progNom(v.n)]);if(v.st==="p"||v.st==="sol")pend.push(progNom(v.n))}else R.push([l,"⏳ Por asignar"])})}
     else if(k==="lid")R.push(["","Sistema de liderazgo"]);
     return {e,k,R,pend}});
   return {ini,fin,L:out}}
@@ -14147,8 +14147,9 @@ const turSoloRango=e=>/action leaders training/i.test(e.titulo||"");
 const turMs=e=>Date.parse(e.fecha+"T"+(e.hora||"00:00")+":00-06:00");
 const TUR_K=[["p","Presenta"],["e","Edifica"]];
 // Action Leaders Training (8 nov): 4 ponentes, solo rangos; el de rango más alto sale como Invitado especial en el flyer
-const TUR_KT=[["p","Ponente"],["e","Ponente"],["p3","Ponente"],["p4","Ponente"]];
-const turKs=e=>turSoloRango(e)?TUR_KT:/p[ií]ldora/i.test(e.titulo||"")?TUR_K.slice(0,1):TUR_K;
+// 15 dic (Edwin): Training = Ponente 1–3 + Edifica (ed). p4 solo si ya estaba ocupado (datos viejos). El PDF/ponencia es solo para ponentes (TUR_KP).
+const TUR_KT=[["p","Ponente"],["e","Ponente"],["p3","Ponente"],["ed","Edifica"]],TUR_KP=["p","e","p3","p4"];
+const turKs=e=>turSoloRango(e)?(turOc(((turD||{})[e.id]||{}).p4)?[...TUR_KT.slice(0,3),["p4","Ponente"],TUR_KT[3]]:TUR_KT):/p[ií]ldora/i.test(e.titulo||"")?TUR_K.slice(0,1):TUR_K;
 let turD=null,turT=0,turDia=null;
 function turPuede(){try{return isAdmin||lzSoyMiembro()}catch(e){return false}}
 // 29 nov (Edwin): coordinadores del sistema (config.turCoord = nombres) manejan Turnos como el admin, sin ser admin.
@@ -14157,44 +14158,54 @@ function turAdm(){return !!isAdmin||turCoordYo()}
 function turRango(){try{return isAdmin||rangoActualIdx(miRegistro(),miNombreFull())>=2}catch(e){return false}}
 const turYo=s=>!!s&&((store.uid&&s.u===store.uid)||(!s.u&&lzMismo(s.n,miNombreFull()||miRegistro().nombre||"")));
 // 13 nov: asignación con respuesta. st "p" = por confirmar (sombra, no sale en flyer/agenda), "ok" = aceptó, "no" = rechazó (lugar libre). Sin st = se apuntó solo.
-const turOc=v=>!!(v&&v.n&&v.st!=="no"),turOk=v=>!!(v&&v.n&&v.st!=="no"&&v.st!=="p");
-const turRol=(e,k)=>turSoloRango(e)?"ser ponente":k==="p"?"presentar":"edificar";
+// 15 dic: st "sol" = se apuntó solo y espera que un admin o el coordinador lo autorice (no sale en agenda/flyer); "nx" = no autorizado (lugar libre).
+const turOc=v=>!!(v&&v.n&&v.st!=="no"&&v.st!=="nx"),turOk=v=>!!(turOc(v)&&v.st!=="p"&&v.st!=="sol");
+const turRol=(e,k)=>turSoloRango(e)&&k!=="ed"?"ser ponente":k==="p"?"presentar":"edificar";
 const turPorN=v=>String((v&&v.por)||"Edwin").trim().split(/\s+/)[0];
 let turRzD={};
 function turVeRz(u){try{if(turAdm())return true;return !!(u&&miRangoIdx()>=1&&(mios||[]).some(x=>x.uid===u))}catch(e){return false}}
 async function turCargar(force){if(!store.db||!fbUser)return;if(!force&&turD&&Date.now()-turT<6e5){turAplicar();return}turT=Date.now();
   try{const M=turMeses(),D=await Promise.all(M.map(m=>store.db.doc("turnos/"+m).get().catch(()=>null))),S={},Z={};
+    try{if(turCoordYo()&&store.uid)M.forEach((m,i)=>{const x=(D[i]&&D[i].exists&&D[i].data())||{},co=x.co||[];if(!co.includes(store.uid))store.db.doc("turnos/"+m).set({co:co.concat([store.uid])},{merge:true}).catch(()=>{})})}catch(x){}
     D.forEach(d=>{if(!d||!d.exists)return;const x=d.data()||{};Object.assign(S,x.s||{});Object.entries(x.rz||{}).forEach(([u,v])=>{Z[u]=Object.assign({},Z[u]||{},v||{})})});turD=S;turRzD=Z}catch(e){turD=turD||{}}turAplicar();turAvisos();try{turStrip()}catch(e){}}
 function turAplicar(){if(!turD)return;let c=false;(T.eventos||[]).forEach(e=>{if(e._r0===undefined){e._r0=e.responsable||"";e._e0=e.edifica||"";e._tema0=e.tema||""}const s=turD[e.id]||{};
-  if(turSoloRango(e)){const O=trOrden(trPon(e)).map(x=>x.n),tm=trTema(e),j=O.join("|");if(j!==(e._tr||[]).join("|")||tm!==e.tema){e._tr=O;e.tema=tm;e.responsable=O[0]||e._r0;e.edifica="";c=true}return}
+  if(turSoloRango(e)){const O=trOrden(trPon(e)).map(x=>x.n),tm=trTema(e),j=O.join("|"),ed=turOk(s.ed)?s.ed.n:"";if(j!==(e._tr||[]).join("|")||tm!==e.tema||ed!==(e.edifica||"")){e._tr=O;e.tema=tm;e.responsable=O[0]||e._r0;e.edifica=ed;c=true}return}
   const r=turOk(s.p)?s.p.n:e._r0,ed=turOk(s.e)?s.e.n:e._e0;if(r!==e.responsable||ed!==e.edifica){e.responsable=r;e.edifica=ed;c=true}});
   if(c){try{renderCal();renderNext()}catch(e){}}}
 // 29 nov (Edwin): desde el día 20 los turnos también muestran el mes siguiente (para no quedar con un solo día a fin de mes).
 function turMeses(){const m=TODAY.slice(0,7);if(+TODAY.slice(8,10)<20)return [m];let [y,n]=m.split("-").map(Number);n++;if(n>12){n=1;y++}return [m,y+"-"+String(n).padStart(2,"0")]}
 function turLista(){const M=turMeses();return (T.eventos||[]).filter(e=>!TUR_NO(e)&&e.fecha>=TODAY&&M.includes(e.fecha.slice(0,7))&&turMs(e)>Date.now()-36e5).sort((a,b)=>(a.fecha+(a.hora||"")).localeCompare(b.fecha+(b.hora||"")))}
-function turResumen(){const L=turLista();let mis=0,cub=0;let tot=0;L.forEach(e=>{const s=(turD||{})[e.id]||{};if(turSoloRango(e)){tot++;const K=TUR_KT.filter(([k])=>turOc(s[k]));if(K.length)cub++;if(K.some(([k])=>turYo(s[k])&&turOk(s[k])))mis++;return}turKs(e).forEach(([k])=>{tot++;if(turOc(s[k])){cub++;if(turYo(s[k])&&turOk(s[k]))mis++}})});return {L,mis,cub,por:tot-cub}}
+function turResumen(){const L=turLista();let mis=0,cub=0;let tot=0;L.forEach(e=>{const s=(turD||{})[e.id]||{};if(turSoloRango(e)){tot+=2;const K=TUR_KP.filter(k=>turOc(s[k]));if(K.length)cub++;if(K.some(k=>turYo(s[k])&&turOk(s[k])))mis++;if(turOc(s.ed)){cub++;if(turYo(s.ed)&&turOk(s.ed))mis++}return}turKs(e).forEach(([k])=>{tot++;if(turOc(s[k])){cub++;if(turYo(s[k])&&turOk(s[k]))mis++}})});return {L,mis,cub,por:tot-cub}}
 function turAvisos(){try{if(!turPuede()||!turD)return;const man=dkey(new Date(Date.now()+864e5));(T.eventos||[]).forEach(e=>{if(e.fecha!==TODAY&&e.fecha!==man)return;if(turMs(e)<Date.now())return;const s=turD[e.id]||{};
   turKs(e).forEach(([k,lb])=>{if(!turYo(s[k])||!turOk(s[k]))return;const K="turAv:"+e.id+":"+k+":"+TODAY;if(LS.get(K))return;LS.set(K,1);
     setTimeout(()=>{try{avisoTop("📣 "+(e.fecha===TODAY?"Hoy":"Mañana")+" le toca "+(turSoloRango(e)?"ser ponente":k==="p"?"presentar":"edificar"),e.titulo+" · "+h12(e.hora),()=>turAbrir(e.fecha))}catch(x){}},3500)})})}catch(e){}}
+window.__turAbrir=d=>turAbrir(d);
 async function turAbrir(dia){if(!turPuede()){toast("Los turnos son solo para el sistema de liderazgo");return}if(dia)turDia=dia;openSheet(`<p class="muted small">Cargando turnos…</p>`);await turCargar(true);turPinta()}
 function turPinta(){const R=turResumen(),L=R.L,dias=[...new Set(L.map(e=>e.fecha))];if(!turDia||!dias.includes(turDia))turDia=dias[0];const D=L.filter(e=>e.fecha===turDia);
   const dn=f=>{const d=parseK(f);return ["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"][d.getDay()]+" "+d.getDate()};
   const slot=(e,k,lb)=>{const s=((turD||{})[e.id]||{})[k],mio=turYo(s),ms=turMs(e)-Date.now();
     const ida=esc(e.id)+"|"+k;
+    if(s&&s.n&&s.st==="sol")return `<div class="tuSl tuPd tuX"><span class="r">${lb}</span><span class="who">${avHTML(s.n,mio,true)}<span class="tuPw"><b>${esc(nv(s.n))}${mio?" · usted":""}</b><small>🙋 Se apuntó · esperando autorización</small></span></span>${turAdm()?`<span class="tuBs"><button type="button" class="tuB f" data-tau="${ida}">✅ Autorizar</button><button type="button" class="tuB g" data-tnx="${ida}">✖ No esta vez</button></span>`:mio?`<button type="button" class="tuB g" data-tq="${ida}">Retirar</button>`:""}</div>`;
     if(s&&s.n&&s.st==="p"){const tarde=ms<12*36e5;return `<div class="tuSl tuPd tuX"><span class="r">${lb}</span><span class="who">${avHTML(s.n,mio,true)}<span class="tuPw"><b>${esc(nv(s.n))}${mio?" · usted":""}</b><small>⏳ Por confirmar · elegido por ${esc(turPorN(s))}${tarde&&(turAdm()||turVeRz(s.u))?" · ⚠️ sin respuesta":""}</small></span></span>${mio?`<span class="tuBs"><button type="button" class="tuB f" data-tok="${ida}">✅ Acepto</button><button type="button" class="tuB g" data-tno="${ida}">No puedo</button></span>`:turAdm()?`<span class="tuBs"><button type="button" class="tuB f" data-tcf="${ida}">✅ Confirmar yo</button><button type="button" class="tuB g" data-tas="${ida}">🔁 Reasignar</button><button type="button" class="tuB g" data-tq="${ida}">Quitar</button></span>`:""}</div>`}
     const rz=s&&s.n&&s.st==="no"&&turVeRz(s.u)?`<small class="tuRz">✖ ${esc(nv(s.n).split(" ")[0])} no puede${s.mot?" · "+esc(s.mot):""}</small>`:"";
     if(turOc(s))return `<div class="tuSl"><span class="r">${lb}</span><span class="who">${avHTML(s.n,mio,true)}<b>${esc(nv(s.n))}${mio?" · usted":""}</b></span>${mio&&(turAdm()||ms>864e5)?`<button type="button" class="tuB g" data-tq="${esc(e.id)}|${k}">Soltar</button>`:mio?`<span class="tuL">🔒 Menos de 24 h</span>`:turAdm()?`<button type="button" class="tuB g" data-tq="${esc(e.id)}|${k}">Quitar</button>`:""}</div>`;
-    const bloq=(k==="p"||TUR_KT.some(([q])=>q===k))&&turSoloRango(e)&&!turRango();
+    const bloq=TUR_KP.includes(k)&&turSoloRango(e)&&!turRango();
     return `<div class="tuSl${rz?" tuX":""}"><span class="r">${lb}</span><span class="who tuFree">${rz?`<span class="tuPw"><span>Libre</span>${rz}</span>`:"Libre"}</span>${bloq?`<span class="tuL">🔒 Marketing Director+</span>`:`<button type="button" class="tuB${k==="p"?" f":""}" data-ta="${esc(e.id)}|${k}">🙋 Apuntarme</button>`}${turAdm()?`<button type="button" class="tuB g" data-tas="${esc(e.id)}|${k}">${rz||(s&&s.st==="no")?"🔁 Reasignar":"Asignar"}</button>`:""}</div>`};
   const ic=e=>/píldora|pildora/i.test(e.titulo)?"💊":/training/i.test(e.titulo)?"🛡️":/llamada/i.test(e.titulo)?"📞":"🎤";
   openSheet(`<div class="tuTop"><div class="k">⭐ Sistema de liderazgo</div><div class="t">📅 Turnos de ${esc(turMeses().map(m=>MESES_N[+m.slice(5,7)-1]).join(" y "))}</div>
     <div class="tuSt"><div><b>${R.mis}</b>Mis turnos</div><div><b>${R.cub}</b>Cubiertos</div><div><b style="color:#FCD34D">${R.por}</b>Por cubrir</div></div></div>
    ${L.length?`<div class="tuDias">${dias.map(f=>`<button type="button" data-td="${f}" class="${f===turDia?"on":""}">${f===TODAY?"Hoy":dn(f)}</button>`).join("")}</div>
-   ${D.map(e=>`<div class="tuEv"><div class="tuEh"><div><b>${ic(e)} ${esc(e.titulo)}</b><small>${esc(niceDate(e.fecha))} · ${esc(h12(e.hora))}</small></div>${turSoloRango(e)?`<span class="tuTag">Solo rangos</span>`:""}</div>${turSoloRango(e)?trTemaHTML(e):""}${turKs(e).map(([k,lb],i)=>slot(e,k,turSoloRango(e)?"Ponente "+(i+1):lb)).join("")}</div>`).join("")}`:`<p class="muted">No hay actividades por cubrir. La agenda del mes siguiente se carga desde la hoja «Agenda».</p>`}
-   <p class="small muted" style="margin:10px 2px 0">Puede soltar su turno hasta 24 horas antes. Al apuntarse, su nombre sale en la agenda del equipo.</p>
+   ${D.map(e=>`<div class="tuEv"><div class="tuEh"><div><b>${ic(e)} ${esc(e.titulo)}</b><small>${esc(niceDate(e.fecha))} · ${esc(h12(e.hora))}</small></div>${turSoloRango(e)?`<span class="tuTag">Solo rangos</span>`:""}</div>${turSoloRango(e)?trTemaHTML(e):""}${turKs(e).map(([k,lb],i)=>slot(e,k,turSoloRango(e)&&lb==="Ponente"?"Ponente "+(i+1):lb)).join("")}</div>`).join("")}`:`<p class="muted">No hay actividades por cubrir. La agenda del mes siguiente se carga desde la hoja «Agenda».</p>`}
+   <p class="small muted" style="margin:10px 2px 0">${turAdm()?"Al apuntarse, su nombre sale en la agenda del equipo. Quien se apunta solo espera su autorización.":"Al apuntarse, un administrador o el coordinador del sistema autoriza su turno; después sale en la agenda del equipo."} Puede soltar su turno hasta 24 horas antes.</p>
    <button class="btn ghost" data-close style="width:100%;margin-top:10px">Cerrar</button>`,()=>{const sh=$("#sheet");
     sh.querySelectorAll("[data-td]").forEach(b=>b.onclick=()=>{turDia=b.dataset.td;turPinta()});
-    sh.querySelectorAll("[data-ta]").forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.ta.split("|"),e=L.find(x=>x.id===id);if(e)turSet(e,k,{u:store.uid||"",n:miNombreFull()||miRegistro().nombre||"Socio",t:Date.now()})});
+    sh.querySelectorAll("[data-ta]").forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.ta.split("|"),e=L.find(x=>x.id===id);if(!e)return;const v={u:store.uid||"",n:miNombreFull()||miRegistro().nombre||"Socio",t:Date.now()};
+      if(turAdm())turSet(e,k,v);else turSet(e,k,Object.assign(v,{st:"sol"}),"🙋 Listo. Su turno queda en espera hasta que un administrador o el coordinador lo autorice")});
+    sh.querySelectorAll("[data-tau]").forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.tau.split("|"),e=L.find(x=>x.id===id),v=((turD||{})[id]||{})[k];if(!e||!v)return;b.disabled=true;
+      turSet(e,k,Object.assign({},v,{st:"ok",sa:1,rt:Date.now(),pu:store.uid||"",por:miNombreFull()||miRegistro().nombre||"",pt:turPt()}),"✅ Autorizado. "+nv(v.n).split(" ")[0]+" ya sale en la agenda")});
+    sh.querySelectorAll("[data-tnx]").forEach(b=>b.onclick=()=>{if(!b.dataset.ok2){b.dataset.ok2=1;b.textContent="¿Seguro? Toque otra vez";setTimeout(()=>{if(b.isConnected){delete b.dataset.ok2;b.textContent="✖ No esta vez"}},3000);return}
+      const [id,k]=b.dataset.tnx.split("|"),e=L.find(x=>x.id===id),v=((turD||{})[id]||{})[k];if(!e||!v)return;b.disabled=true;
+      turSet(e,k,Object.assign({},v,{st:"nx",rt:Date.now(),pu:store.uid||"",por:miNombreFull()||miRegistro().nombre||"",pt:turPt()}),"Listo. El lugar quedó libre y le avisamos a "+nv(v.n).split(" ")[0])});
     sh.querySelectorAll("[data-tq]").forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.tq.split("|"),e=L.find(x=>x.id===id);if(e)turSet(e,k,null)});
     sh.querySelectorAll("[data-tas]").forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.tas.split("|"),e=L.find(x=>x.id===id);if(e)turAsignar(e,k)});
     sh.querySelectorAll("[data-tcf]").forEach(b=>b.onclick=()=>{const [id,k]=b.dataset.tcf.split("|"),e=L.find(x=>x.id===id),v=((turD||{})[id]||{})[k];if(!e||!v)return;b.disabled=true;
@@ -14208,7 +14219,7 @@ function trTemaHTML(e){const t=trTema(e);if(!turAdm())return `<div class="tuTm">
 async function trTemaSet(e,t){const mes=e.fecha.slice(0,7);try{await store.db.doc("turnos/"+mes).set({s:{[e.id]:{tema:t}},t:Date.now()},{merge:true});turD=turD||{};turD[e.id]=Object.assign({},turD[e.id]||{},{tema:t});turAplicar();turPinta();toast("📚 Tema: "+t)}catch(x){toast("No se pudo guardar el tema")}}
 function turSoc(){if(Array.isArray(socios)&&socios.length)return socios;const M=(mios||[]).slice();
   if(turCoordYo()){const ya=new Set(M.map(x=>x.uid));(fotosFs||[]).forEach(f=>{const n=f.invNombre||f.nombre||f.rk;if(f.id&&n&&!ya.has(f.id)&&!f.oculto)M.push({uid:f.id,registro:{nombre:n}})})}return M}
-function turCuenta(u,n){const R={ok:0,p:0,no:0};Object.values(turD||{}).forEach(S=>Object.values(S||{}).forEach(v=>{if(!v||typeof v!=="object"||!v.n)return;const es=v.u&&u?v.u===u:lzMismo(v.n,n);if(!es)return;if(v.st==="p")R.p++;else if(v.st!=="no")R.ok++}));
+function turCuenta(u,n){const R={ok:0,p:0,no:0};Object.values(turD||{}).forEach(S=>Object.values(S||{}).forEach(v=>{if(!v||typeof v!=="object"||!v.n||v.st==="nx")return;const es=v.u&&u?v.u===u:lzMismo(v.n,n);if(!es)return;if(v.st==="p"||v.st==="sol")R.p++;else if(v.st!=="no")R.ok++}));
   const z=(u&&turRzD[u])||{};R.no=Object.keys(z).filter(q=>q!=="n").length;return R}
 async function turAsignar(e,k){if(isAdmin&&socios===null){openSheet(`<p class="muted small">Cargando líderes…</p>`);try{await loadSocios()}catch(x){}}
   else if(!isAdmin&&turCoordYo()){try{if(!fotosFs||!fotosFs.length)await cargarFotos()}catch(x){}try{if(!mios)await loadMios()}catch(x){}}
@@ -14273,7 +14284,7 @@ async function turControl(){if(!turAdm()){try{if(!mios||!mios.length)await loadM
    ${A.length?A.map(x=>`<details class="tcR"><summary>${avHTML(x.n,false,true,x.u)}<span class="grow"><b>${esc(nv(x.n))}</b><small>✅ ${x.ok} · ⏳ ${x.p.length} · <i style="font-style:normal;${x.no.length?"color:var(--bad);font-weight:800":""}">✖ ${x.no.length}</i></small></span><em>›</em></summary>
      ${x.p.map(o=>`<div class="tcL">⏳ Por confirmar: ${esc(o.e.titulo||"")} · ${esc(niceDate(o.e.fecha||TODAY))}</div>`).join("")}${x.no.sort((a,b)=>b.t-a.t).map(r=>`<div class="tcL no">✖ ${esc(r.ti||"")} · ${esc(niceDate(r.f||TODAY))}${r.m?` · <b>${esc(r.m)}</b>`:""}</div>`).join("")}${!x.p.length&&!x.no.length?`<div class="tcL">Aceptó todos sus turnos 👏</div>`:""}</details>`).join(""):`<p class="small muted">Aún no hay turnos asignados este mes.</p>`}
    <button class="btn ghost" data-close style="width:100%;margin-top:10px">Cerrar</button>`)}
-async function turSet(e,k,val,okMsg){const mes=e.fecha.slice(0,7);if(val&&typeof val==="object")val=Object.assign({st:null,nt:null,rr:null,n12:null,na:null,nk:null,rt:null,mot:null,a:null,por:null,pt:null,pu:null,dir:null},val);try{
+async function turSet(e,k,val,okMsg){const mes=e.fecha.slice(0,7);if(val&&typeof val==="object")val=Object.assign({st:null,nt:null,rr:null,n12:null,na:null,nk:null,rt:null,mot:null,a:null,por:null,pt:null,pu:null,dir:null,sa:null,ns:null},val);try{
   if(val&&!turAdm()){const d=await store.db.doc("turnos/"+mes).get();const cur=((d.exists&&d.data().s)||{})[e.id]||{};if(turOc(cur[k])){turD[e.id]=cur;turAplicar();toast("Ese puesto ya lo tomó "+cur[k].n.split(" ")[0]);turPinta();return}}
   await store.db.doc("turnos/"+mes).set({s:{[e.id]:{[k]:val}},t:Date.now()},{merge:true});turD=turD||{};turD[e.id]=Object.assign({},turD[e.id]||{},{[k]:val});turAplicar();turPinta();toast(okMsg||(val?"🙋 ¡Listo! Quedó en la agenda":"Puesto liberado"))}
   catch(err){toast(errCod(err)==="permission-denied"?"Los turnos solo los toman los miembros del Sistema de liderazgo. Si usted ya es miembro, se activa en unas horas; si sigue, avise a Edwin.":"No se pudo guardar el turno ("+errCod(err)+")")}}
@@ -14543,7 +14554,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261213181938";var busy=false,pend=null;
+(function(){var V="20261215163257";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -14551,7 +14562,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;max-width:520px;margin:0 auto;background:#17161B;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px";
   d.innerHTML='<span style="flex:1">✨ Hay una versión nueva de la app</span><button style="background:#2AC1F1;color:#10222b;border:0;border-radius:999px;padding:8px 14px;font-weight:800">Actualizar</button>';
   d.querySelector("button").onclick=function(){var b=d.querySelector("button");b.disabled=true;b.textContent="Actualizando…";try{location.replace(t)}catch(e){location.reload()}};document.body.appendChild(d)}
- function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261213181938"')>=0?u:null}).catch(function(){return null})}
+ function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261215163257"')>=0?u:null}).catch(function(){return null})}
  function chk(){if(busy)return;busy=true;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
   if(!t||t===V||(t.length===V.length&&t<V))return;
   if(Date.now()-(window._updT||0)<90000)return;window._updT=Date.now();
