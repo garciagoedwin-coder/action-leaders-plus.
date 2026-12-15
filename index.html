@@ -14230,11 +14230,11 @@ function turCuenta(u,n){const R={ok:0,p:0,no:0};Object.values(turD||{}).forEach(
 async function turAsignar(e,k){if(isAdmin&&socios===null){openSheet(`<p class="muted small">Cargando líderes…</p>`);try{await loadSocios()}catch(x){}}
   else if(!isAdmin&&turCoordYo()){try{if(!fotosFs||!fotosFs.length)await cargarFotos()}catch(x){}try{if(!mios)await loadMios()}catch(x){}}
   const tr=turSoloRango(e),S0=(turD||{})[e.id]||{},yaEn=v=>Object.entries(S0).some(([q,w])=>q!==k&&w&&typeof w==="object"&&turOc(w)&&(w.u&&v.u?w.u===v.u:lzMismo(w.n,v.n)));
-  const L=leadOrdenB((T.lideres||[]).filter(l=>!tr||rangoActualIdx({},l.nombre)>=2)).map((l,i)=>{const x=liderMatch(l,turSoc()),u=x?x.uid:"",n=(x&&x.registro&&x.registro.nombre)||l.nombre;return {l,i,u,n,c:turCuenta(u,n),ic:lzPers(l),v:Number(l.volumen)||0}});let q="";
+  const edT=tr&&k==="ed",L=leadOrdenB((T.lideres||[]).filter(l=>edT?(lzPers(l)||0)>=60:!tr||rangoActualIdx({},l.nombre)>=2)).map((l,i)=>{const x=liderMatch(l,turSoc()),u=x?x.uid:"",n=(x&&x.registro&&x.registro.nombre)||l.nombre;return {l,i,u,n,c:turCuenta(u,n),ic:lzPers(l),v:Number(l.volumen)||0}});let q="";
   const cur=S0[k],rech=cur&&cur.st==="no"?cur:null;
-  openSheet(`<h2>${cur&&cur.n?"🔁 Reasignar":"Asignar"} · ${tr?"Ponente":k==="p"?"Presenta":"Edifica"}</h2><p class="small muted" style="margin:0">${esc(e.titulo)} · ${esc(niceDate(e.fecha))} · ${esc(h12(e.hora))}</p>
+  openSheet(`<h2>${cur&&cur.n?"🔁 Reasignar":"Asignar"} · ${edT?"Edifica":tr?"Ponente":k==="p"?"Presenta":"Edifica"}</h2><p class="small muted" style="margin:0">${esc(e.titulo)} · ${esc(niceDate(e.fecha))} · ${esc(h12(e.hora))}</p>
    ${rech?`<p class="small" style="margin:6px 0 0;color:var(--bad)">✖ ${esc(nv(rech.n))} no puede${rech.mot?" · "+esc(rech.mot):""}</p>`:""}
-   <p class="small muted" style="margin:6px 0 0">Ordenados por rendimiento del mes. Al elegir, le llega un aviso para aceptar.</p>
+   <p class="small muted" style="margin:6px 0 0">${edT?"Todos los del Sistema con ⚡ IC de 60 % o más. ":""}Ordenados por rendimiento del mes. Al elegir, le llega un aviso para aceptar.</p>
    <input class="inp" id="taQ" placeholder="Buscar" style="margin-top:10px"><div id="taL" class="taL"></div><button class="btn ghost" id="taBk" style="width:100%;margin-top:10px">‹ Volver</button>`,()=>{
     const dr=()=>{$("#taL").innerHTML=L.filter(o=>!q||nrmN(o.l.nombre).includes(nrmN(q))||nrmN(o.n).includes(nrmN(q))).map(o=>{const ya=yaEn(o);
       return `<button type="button" class="taR${ya?" off":""}" data-ti="${o.i}"><span class="taN">${o.i+1}</span>${avHTML(o.n,false,true,o.u)}<span class="taG"><b>${esc(nv(o.l.nombre))}</b><small>${fmt(o.v)} pts${o.ic!=null?` · <i style="font-style:normal;color:${IDX_C(o.ic)}">⚡ IC ${o.ic}%</i>`:""}${ya?" · ya está en esta actividad":!o.u?" · sin la app":""}</small></span><span class="taC"><span>📅 ${o.c.ok}</span>${o.c.p?`<span>⏳ ${o.c.p}</span>`:""}${o.c.no?`<span class="no">✖ ${o.c.no}</span>`:""}</span></button>`}).join("")||`<p class="small muted">Nadie con ese nombre.</p>`};dr();
@@ -14560,7 +14560,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261215163840";var busy=false,pend=null;
+(function(){var V="20261215164206";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -14568,7 +14568,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;max-width:520px;margin:0 auto;background:#17161B;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px";
   d.innerHTML='<span style="flex:1">✨ Hay una versión nueva de la app</span><button style="background:#2AC1F1;color:#10222b;border:0;border-radius:999px;padding:8px 14px;font-weight:800">Actualizar</button>';
   d.querySelector("button").onclick=function(){var b=d.querySelector("button");b.disabled=true;b.textContent="Actualizando…";try{location.replace(t)}catch(e){location.reload()}};document.body.appendChild(d)}
- function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261215163840"')>=0?u:null}).catch(function(){return null})}
+ function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261215164206"')>=0?u:null}).catch(function(){return null})}
  function chk(){if(busy)return;busy=true;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
   if(!t||t===V||(t.length===V.length&&t<V))return;
   if(Date.now()-(window._updT||0)<90000)return;window._updT=Date.now();
