@@ -8710,6 +8710,13 @@ function trZonas(e){const[y,m,dd]=e.fecha.split("-").map(Number),[h,mi]=(e.hora|
   const f=(tz,o)=>{try{return new Intl.DateTimeFormat("en-US",Object.assign({timeZone:tz},o)).format(t)}catch(_){return""}};const hr=tz=>f(tz,{hour:"numeric",minute:"2-digit",hour12:true}).replace(/\s/g," ");
   const dHN=f("America/Tegucigalpa",{day:"numeric"});
   return{hn:hr("America/Tegucigalpa")||h12(e.hora).toUpperCase(),Z:[["🇺🇸","Miami","America/New_York"],["🇪🇸","España","Europe/Madrid"],["🇬🇧","Reino Unido","Europe/London"]].map(([b,n,z])=>{const x=hr(z);return x?b+" "+n+" "+x+(f(z,{day:"numeric"})!==dHN?" (+1)":""):""}).filter(Boolean)}}
+async function trEdC(g,K,e,C,ph,pFin,when){try{const s=((typeof turD!=="undefined"&&turD)||{})[e.id]||{},v=s.ed;if(!v||!turOk(v)||!v.n)return;const{rr,tx,fit}=K,p={n:v.n,u:v.u||""};
+  const h=ph?92:104,R=ph?32:36,w=ph?560:600,x=C-w/2,y=Math.min(pFin+(ph?20:28),when-h-(ph?18:22));
+  rr(x,y,w,h,h/2);g.fillStyle="rgba(4,14,36,.78)";g.fill();g.lineWidth=1.5;g.strokeStyle="rgba(232,199,102,.45)";g.stroke();
+  const cx=x+h/2,cy=y+h/2;await trFoto(g,flFotoDe0(p),p.n,cx,cy,R,3);
+  const tx0=x+h+6,mw=w-h-30;tx("★ EDIFICA",tx0,y+(ph?14:16),20,"700 "+(ph?13:14)+"px ALO, Figtree, sans-serif","#E8C766","left","5px");
+  const z=fit(nv(p.n),"700 {s}px ALO, Figtree, sans-serif",ph?28:30,mw,16);tx(nv(p.n),tx0,y+(ph?34:38),z*1.3,g.font,"#fff","left");
+  tx("LÍDER DEL SISTEMA",tx0,y+h-(ph?28:30),20,"600 "+(ph?13:14)+"px ALO, Figtree, sans-serif","#8EC5FF","left","4px")}catch(x){}}
 async function trFoto(g,src,n,cx,cy,R,aro){g.save();g.shadowColor="rgba(61,139,255,.55)";g.shadowBlur=R*.35;g.beginPath();g.arc(cx,cy,R,0,Math.PI*2);const cg=g.createLinearGradient(cx-R,cy-R,cx+R,cy+R);cg.addColorStop(0,"#BFE0FF");cg.addColorStop(.5,"#3D8BFF");cg.addColorStop(1,"#1452D9");g.fillStyle=cg;g.fill();g.restore();
   g.beginPath();g.arc(cx,cy,R-aro,0,Math.PI*2);g.fillStyle="#020614";g.fill();const r=R-aro*2.2;let vacio=false;await circFoto(g,src,cx,cy,r,null,()=>{vacio=true});
   if(vacio){g.save();g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fillStyle="#0b1a36";g.fill();g.fillStyle="#8EC5FF";g.font="700 "+Math.round(r*.72)+"px ALBG, Figtree, sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(initials(n||"AL"),cx,cy+r*.04);g.restore()}}
@@ -8765,12 +8772,15 @@ async function trCanvas(e,fmt,est){fmt=fmt==="p"?"p":"h";if(est)fmt="h";if(!(typ
     nombre(p,C,ty+h+(ph?8:12),ph?32:38,860);rangoG(p,C,ty+h+(ph?50:62),ph?24:28,900);return ty+h+(ph?84:104)};
   const fila=async(Q,y,R,ns,rs,iw,gap)=>{const tot=Q.length*iw+(Q.length-1)*gap;for(let i=0;i<Q.length;i++){const p=Q[i],cx=C-tot/2+iw/2+i*(iw+gap);await trFoto(g,flFotoDe0(p),p.n,cx,y+R,R,4);
       nombre(p,cx,y+2*R+(ph?8:12),ns,iw);const r=trRango(p);if(r&&rs<20){tx(r,cx,y+2*R+(ph?8:12)+ns*1.3+2,rs*1.5,"700 "+rs+"px ALO, Figtree, sans-serif","#8EC5FF","center","3px")}else rangoG(p,cx,y+2*R+(ph?8:12)+ns*1.35,rs,iw)}};
+  let pFin=0;
   if(est&&N>=2){const Q=P.slice(0,4),n=Q.length,cf=[[150,460,30,40,26],[120,320,20,32,22],[100,240,16,26,18]][Math.min(n,4)-2];await fila(Q,top,cf[0],cf[3],cf[4],cf[1],cf[2])}
   else if(est&&N===1)await grande(P[0],top-10,130);
-  else if(N===1)await grande(P[0],top+(ph?50:90),L.uno/2);
-  else if(N===2)await fila(P,top+(ph?40:110),L.med/2,ph?34:40,ph?22:26,ph?440:460,ph?20:30);
+  else if(N===1)pFin=await grande(P[0],top+(ph?50:90),L.uno/2);
+  else if(N===2){const y0=top+(ph?40:110),R=L.med/2;await fila(P,y0,R,ph?34:40,ph?22:26,ph?440:460,ph?20:30);pFin=y0+2*R+(ph?8:12)+(ph?34:40)*1.35+(ph?22:26)*1.5}
   else if(N>=3){await grande(P[0],top,L.big/2);await fila(P.slice(1,4),L.row+dy,L.sm/2,ph?21:24,ph?11:12,ph?230:240,ph?24:36)}
   else tx("PONENTES POR CONFIRMAR",C,top+180,40,"700 22px ALO, Figtree, sans-serif","#8EC5FF","center","6px");
+  // 15 dic (Edwin): quien edifica sale en una tarjeta pequeña, con foto y «Líder del sistema» (sin rango)
+  if(!est&&pFin&&N<=2)await trEdC(g,K,e,C,ph,pFin,L.when);
   // fecha y hora
   {const d=parseK(e.fecha),Zn=trZonas(e),x=110,y=L.when,w=860,h=ph?124:130,dw=180;rr(x,y,w,h,22);g.fillStyle="rgba(4,14,36,.82)";g.fill();
    g.save();rr(x,y,w,h,22);g.clip();const gr=g.createLinearGradient(x,y,x+dw,y+h);gr.addColorStop(0,"#3D8BFF");gr.addColorStop(1,"#1452D9");g.fillStyle=gr;g.fillRect(x,y,dw,h);g.restore();
@@ -14560,7 +14570,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261215164206";var busy=false,pend=null;
+(function(){var V="20261215173128";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -14568,7 +14578,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;max-width:520px;margin:0 auto;background:#17161B;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px";
   d.innerHTML='<span style="flex:1">✨ Hay una versión nueva de la app</span><button style="background:#2AC1F1;color:#10222b;border:0;border-radius:999px;padding:8px 14px;font-weight:800">Actualizar</button>';
   d.querySelector("button").onclick=function(){var b=d.querySelector("button");b.disabled=true;b.textContent="Actualizando…";try{location.replace(t)}catch(e){location.reload()}};document.body.appendChild(d)}
- function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261215164206"')>=0?u:null}).catch(function(){return null})}
+ function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261215173128"')>=0?u:null}).catch(function(){return null})}
  function chk(){if(busy)return;busy=true;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
   if(!t||t===V||(t.length===V.length&&t<V))return;
   if(Date.now()-(window._updT||0)<90000)return;window._updT=Date.now();
