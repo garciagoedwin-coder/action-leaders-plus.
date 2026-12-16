@@ -137,7 +137,13 @@ if (process.env.CODE === "rutfix" || process.env.CODE === "rutfixd") { initializ
   const us=(await db.collection("users").get()).docs.filter(x=>qs.every(w=>nz((x.data().registro||{}).nombre).includes(w))); console.log("socio coinciden",us.length); if(us.length!==1||!/^\d{4}-\d{2}-\d{2}$/.test(dia))process.exit(0);
   const uid=us[0].id, crm=(await db.collection("users").doc(uid).collection("crm").get()).docs;
   const ref=db.doc("users/"+uid+"/datos/rutina-"+dia), cur=(await ref.get()).data()||{}; const up={};
-  for(const p of ps){const [k,hs]=p.split(":"); const H=(hs||"").split(".").filter(Boolean);
+  // "n:BASE64" = crear el contacto (sin teléfono) en etapa Presentación con fecha de ese día, presentado 1 a 1; luego se puede usar en c/p/s por sus palabras.
+  const t0=Date.parse(dia+"T20:00:00Z");
+  for(const p of ps.filter(x=>x.startsWith("n:"))){const nm=Buffer.from(p.slice(2),"base64").toString("utf8").trim().slice(0,60); if(!nm)continue;
+    const W=nz(nm).split(/\s+/); if(crm.some(d=>{const X=nz(d.data().name).split(/\s+/);return W.every(w=>X.includes(w))})){console.log("ya existía");continue}
+    const r=db.collection("users").doc(uid).collection("crm").doc(); const doc={name:nm,phone:"",cc:"",stage:"Presentación",note:"",next:"",creado:t0,updated:t0,stT:t0,presD:dia,pf:{u:dia},pres:{t:t0,como:"u"},seg:[{t:t0,k:"st",n:"Etapa: Presentación (marcado a mano)"}]};
+    if(process.env.CODE==="rutfix"){await r.set(doc);console.log("contacto creado")} crm.push({id:r.id,data:()=>doc}); }
+  for(const p of ps.filter(x=>!x.startsWith("n:"))){const [k,hs]=p.split(":"); const H=(hs||"").split(".").filter(Boolean);
     const m=crm.filter(d=>{const W=nz(d.data().name).split(/\s+/).map(hw);return H.length&&H.every(h=>W.includes(h))}); console.log("punto",k,"contactos que coinciden",m.length); if(m.length!==1)continue;
     const c=m[0], it={cid:c.id,n:String(c.data().name||"").slice(0,60)};
     if(k==="c"){const L=(cur.conL||[]).filter(x=>x.cid!==c.id).concat([it]);up.conL=L;up.contactos=Math.max(cur.contactos||0,L.length)}
