@@ -8710,6 +8710,16 @@ function trZonas(e){const[y,m,dd]=e.fecha.split("-").map(Number),[h,mi]=(e.hora|
   const f=(tz,o)=>{try{return new Intl.DateTimeFormat("en-US",Object.assign({timeZone:tz},o)).format(t)}catch(_){return""}};const hr=tz=>f(tz,{hour:"numeric",minute:"2-digit",hour12:true}).replace(/\s/g," ");
   const dHN=f("America/Tegucigalpa",{day:"numeric"});
   return{hn:hr("America/Tegucigalpa")||h12(e.hora).toUpperCase(),Z:[["🇺🇸","Miami","America/New_York"],["🇪🇸","España","Europe/Madrid"],["🇬🇧","Reino Unido","Europe/London"]].map(([b,n,z])=>{const x=hr(z);return x?b+" "+n+" "+x+(f(z,{day:"numeric"})!==dHN?" (+1)":""):""}).filter(Boolean)}}
+function trEdV(e){try{const s=((typeof turD!=="undefined"&&turD)||{})[e.id]||{},v=s.ed;return v&&turOk(v)&&v.n?{n:v.n,u:v.u||""}:null}catch(x){return null}}
+// 15 dic (Edwin): 1 ponente + edifica = los dos a la par, mismo tamaño
+async function trDuo(g,K,e,p,q,C,ph,y,R,nombre,rangoG){const{rr,tx,sp}=K,iw=ph?440:460,gap=ph?20:30,tot=2*iw+gap;
+  const L2=[[p,"PONENTE","#3D8BFF","#1452D9","#fff"],[q,"EDIFICA","#F5D27A","#B8892E","#1a1206"]];
+  for(let i=0;i<2;i++){const[x,t,c1,c2,tc]=L2[i],cx=C-tot/2+iw/2+i*(iw+gap);await trFoto(g,flFotoDe0(x),x.n,cx,y+R,R,4);
+    const f="700 "+(ph?12:14)+"px ALO, Figtree, sans-serif";g.font=f;sp("5px");const tw=g.measureText(t).width;sp("0px");const w=tw+40,h=ph?26:30,px=cx-w/2,ty=y+2*R-h*.6;
+    rr(px,ty,w,h,h/2);const gr=g.createLinearGradient(px,0,px+w,0);gr.addColorStop(0,c1);gr.addColorStop(1,c2);g.fillStyle=gr;g.fill();tx(t,cx,ty,h,f,tc,"center","5px");
+    const ny=ty+h+(ph?8:12);nombre(x,cx,ny,ph?34:40,iw);
+    if(i===0)rangoG(x,cx,ny+(ph?34:40)*1.35,ph?22:26,iw);
+    else tx("LÍDER DEL SISTEMA",cx,ny+(ph?34:40)*1.35,(ph?22:26)*1.3,"700 "+(ph?17:19)+"px ALO, Figtree, sans-serif","#8EC5FF","center","5px")}}
 async function trEdC(g,K,e,C,ph,pFin,when){try{const s=((typeof turD!=="undefined"&&turD)||{})[e.id]||{},v=s.ed;if(!v||!turOk(v)||!v.n)return;const{rr,tx,fit}=K,p={n:v.n,u:v.u||""};
   const h=ph?92:104,R=ph?32:36,w=ph?560:600,x=C-w/2,y=Math.min(pFin+(ph?20:28),when-h-(ph?18:22));
   rr(x,y,w,h,h/2);g.fillStyle="rgba(4,14,36,.78)";g.fill();g.lineWidth=1.5;g.strokeStyle="rgba(232,199,102,.45)";g.stroke();
@@ -8775,6 +8785,7 @@ async function trCanvas(e,fmt,est){fmt=fmt==="p"?"p":"h";if(est)fmt="h";if(!(typ
   let pFin=0;
   if(est&&N>=2){const Q=P.slice(0,4),n=Q.length,cf=[[150,460,30,40,26],[120,320,20,32,22],[100,240,16,26,18]][Math.min(n,4)-2];await fila(Q,top,cf[0],cf[3],cf[4],cf[1],cf[2])}
   else if(est&&N===1)await grande(P[0],top-10,130);
+  else if(N===1&&!est&&trEdV(e))await trDuo(g,K,e,P[0],trEdV(e),C,ph,top+(ph?40:110),L.med/2,nombre,rangoG);
   else if(N===1)pFin=await grande(P[0],top+(ph?50:90),L.uno/2);
   else if(N===2){const y0=top+(ph?40:110),R=L.med/2;await fila(P,y0,R,ph?34:40,ph?22:26,ph?440:460,ph?20:30);pFin=y0+2*R+(ph?8:12)+(ph?34:40)*1.35+(ph?22:26)*1.5}
   else if(N>=3){await grande(P[0],top,L.big/2);await fila(P.slice(1,4),L.row+dy,L.sm/2,ph?21:24,ph?11:12,ph?230:240,ph?24:36)}
@@ -14570,7 +14581,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261215173128";var busy=false,pend=null;
+(function(){var V="20261215180252";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -14578,7 +14589,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;max-width:520px;margin:0 auto;background:#17161B;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px";
   d.innerHTML='<span style="flex:1">✨ Hay una versión nueva de la app</span><button style="background:#2AC1F1;color:#10222b;border:0;border-radius:999px;padding:8px 14px;font-weight:800">Actualizar</button>';
   d.querySelector("button").onclick=function(){var b=d.querySelector("button");b.disabled=true;b.textContent="Actualizando…";try{location.replace(t)}catch(e){location.reload()}};document.body.appendChild(d)}
- function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261215173128"')>=0?u:null}).catch(function(){return null})}
+ function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261215180252"')>=0?u:null}).catch(function(){return null})}
  function chk(){if(busy)return;busy=true;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
   if(!t||t===V||(t.length===V.length&&t<V))return;
   if(Date.now()-(window._updT||0)<90000)return;window._updT=Date.now();
