@@ -129,6 +129,23 @@ if (process.env.CODE === "rut") { initializeApp({ credential: cert(JSON.parse(pr
     const ds=await db.collection("users").doc(d.id).collection("datos").where("__name__",">=","rutina-2026-12-01").where("__name__","<=","rutina-2026-12-31").get();
     ds.docs.forEach(x=>{const v=x.data(); console.log(x.id.slice(7),"hist",v.historia??"-","hAtr",v.hAtr??"-","hFly",v.hFly??"-","audio",v.audio??"-","cont",v.contactos??"-","conL",(v.conL||[]).length,"pres",v.presentaciones??"-","presL",(v.presL||[]).length,"seg",v.seguimientos??"-","segL",(v.segL||[]).length,"decl",v.decl??"-","upd",v.updated?new Date(v.updated).toISOString().slice(0,16):(v.t?new Date(v.t).toISOString().slice(0,16):"-"))})}
   process.exit(0) }
+if (process.env.CODE === "rutfix" || process.env.CODE === "rutfixd") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  // Marca a mano contactos/presentación/seguimiento en la rutina de UN día de UNA persona.
+  // Q = "palabras,del,socio|AAAA-MM-DD|c:h1.h2|p:h1.h2|s:h1.h2" (h = sha256 de cada palabra del prospecto, 10 hex): sin nombres en el log.
+  const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(); const hw=w=>crypto.createHash("sha256").update(w).digest("hex").slice(0,10);
+  const [uq,dia,...ps]=String(process.env.Q||"").split("|"); const qs=nz(uq).split(",").filter(Boolean);
+  const us=(await db.collection("users").get()).docs.filter(x=>qs.every(w=>nz((x.data().registro||{}).nombre).includes(w))); console.log("socio coinciden",us.length); if(us.length!==1||!/^\d{4}-\d{2}-\d{2}$/.test(dia))process.exit(0);
+  const uid=us[0].id, crm=(await db.collection("users").doc(uid).collection("crm").get()).docs;
+  const ref=db.doc("users/"+uid+"/datos/rutina-"+dia), cur=(await ref.get()).data()||{}; const up={};
+  for(const p of ps){const [k,hs]=p.split(":"); const H=(hs||"").split(".").filter(Boolean);
+    const m=crm.filter(d=>{const W=nz(d.data().name).split(/\s+/).map(hw);return H.length&&H.every(h=>W.includes(h))}); console.log("punto",k,"contactos que coinciden",m.length); if(m.length!==1)continue;
+    const c=m[0], it={cid:c.id,n:String(c.data().name||"").slice(0,60)};
+    if(k==="c"){const L=(cur.conL||[]).filter(x=>x.cid!==c.id).concat([it]);up.conL=L;up.contactos=Math.max(cur.contactos||0,L.length)}
+    if(k==="p"){const L=(cur.presL||[]).filter(x=>x.cid!==c.id).concat([{...it,f:"u"}]);up.presL=L;up.presentaciones=Math.max(cur.presentaciones||0,L.length)}
+    if(k==="s"){const L=(cur.segL||[]).filter(x=>x.cid!==c.id).concat([it]);up.segL=L;up.seguimientos=Math.max(cur.seguimientos||0,L.length)}}
+  console.log("campos a guardar",Object.keys(up).join(","));
+  if(process.env.CODE==="rutfix"&&Object.keys(up).length){await ref.set(up,{merge:true});console.log("guardado")}
+  process.exit(0)}
 if (process.env.CODE === "pwx") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) });
   // Pone una contraseña nueva a UNA cuenta (palabras en Q). La contraseña sale SOLO cifrada con PK.
   const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const qs=nz(process.env.Q).split(",").filter(Boolean);
