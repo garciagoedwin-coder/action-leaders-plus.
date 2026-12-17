@@ -2901,7 +2901,7 @@ html body.acc3 #acc3 .acc3G button>span{background:color-mix(in srgb,var(--c) 13
       <div class="incS" id="incStrip" hidden></div>
       <div class="ra" id="raStrip" hidden></div>
       <div class="irCard" id="irCard" hidden></div>
-      <div class="lzStrip" id="lzCallStrip" hidden></div>
+      <div class="lzStrip" id="lzCallStrip" hidden></div><div class="lzStrip" id="yesStrip" hidden></div>
       <div class="retoStrip" id="retoStrip" hidden></div>
       <div class="card" id="salaCard" hidden style="border:1.5px solid #C2410C"></div>
       
@@ -4775,7 +4775,7 @@ function renderAcc3(){const c=$("#acc3");if(!c)return;const on=acc3On();document
   c.querySelectorAll("[data-a3]").forEach(b=>b.onclick=()=>{const k=b.dataset.a3;if(k==="sala")salaMenu();else if(k==="hist")abrirHist();else if(k==="pres")presElegir();else if(k==="ins")insAbrir();else if(k==="dl"){const u=irPresUrl();if(!u){toast("La presentación del mes todavía no está cargada");return}const w=window.open(u,"_blank");if(w)w.opener=null}else if(k==="bien")abrirBienvenida();else if(k==="dest")destCompartir()});
   $("#acc3Mas").onclick=()=>cajaAbrir();try{avBox3()}catch(e){}}
 // 14 nov (Edwin, SOLO ADMIN): un solo carrusel «HOY»: declaración (si falta), cierre/incentivo, Inicio Rápido, etc. pasan dentro de #avTrack; avanza solo cada 5 s (no si el aviso actual es urgente o si la persona lo tocó hace poco).
-const AV3=["lzCallStrip","trHoy","declStrip","cieStrip","cmpStrip","incStrip","npBan","raStrip","pushStrip","recStrip"]; // 18 nov: #irCard fijo arriba del compromiso
+const AV3=["lzCallStrip","yesStrip","trHoy","declStrip","cieStrip","cmpStrip","incStrip","npBan","raStrip","pushStrip","recStrip"]; // 18 nov: #irCard fijo arriba del compromiso
 function avMover(){const tr=$("#avTrack");if(!tr||!tr.dataset.m3)return;let ref=tr.querySelector('.avSl[data-k="urgStrip"]');
   AV3.forEach(id=>{let sl=tr.querySelector('.avSl[data-k="'+id+'"]');if(!sl){sl=document.createElement("div");sl.className="avSl av3";sl.dataset.k=id;sl.hidden=true;if(ref)ref.after(sl);else tr.prepend(sl)}ref=sl;
     const el=document.getElementById(id);if(el&&el.parentNode!==sl){sl.append(el);avBoxQ()}})}
@@ -7337,12 +7337,16 @@ async function abrirCompartir(e){const trn=esTr(e)&&!espDe(e);if(trn){try{await 
       if(box){box.innerHTML="";box.style.aspectRatio="auto";box.style.display="block";const im=new Image();im.src=URL.createObjectURL(b);im.style.cssText="width:100%;height:auto;display:block";box.appendChild(im)}}
     catch(x){if(box)box.innerHTML='<span class="small" style="color:#fff">No se pudo crear el flyer</span>'}}}
 function esYess(e){return /yes+\s*move/i.test((e&&e.titulo)||"")}
-function abrirYess(e){openSheet(`<h2>🎓 ${esc(e.titulo)}</h2>
-  <p>El enlace de acceso <b>no se comparte por WhatsApp</b>: le llega directamente a su correo.</p>
+function abrirYess(e){if(!yesZ)yesZoom().then(()=>{try{const b=$("#yesKt");if(b&&yesZ.k)b.innerHTML="🔑 Clave: <b>"+esc(yesZ.k)+"</b>"}catch(x){}});openSheet(`<h2>🎓 ${esc(e.titulo)}</h2>
+  <p style="margin-bottom:8px">Entre al Zoom directo desde la app. Necesita su <b>ahorro al día</b>.</p>
+  <button class="btn" id="yesGo" style="width:100%;justify-content:center;background:#2D8CFF;color:#fff">🎥 Entrar al Zoom</button>
+  <p class="small" id="yesKt" style="text-align:center;margin:8px 0 14px">${yesZ&&yesZ.k?"🔑 Clave: <b>"+esc(yesZ.k)+"</b>":""}</p>
+  ${isAdmin?`<button class="btn ghost" id="yesAd" style="width:100%;margin-bottom:14px">🛠️ Cambiar enlace o clave (admin)</button>`:""}
+  <p class="small muted" style="margin:0 0 6px">También le llega el enlace a su correo:</p>
   <p>📬 <b>Revise la bandeja de entrada de su Gmail</b>, el mismo correo con el que se registró en <i>yesmovement.org</i>. Ahí encontrará el enlace. Si no lo ve, busque en <i>Spam</i> o <i>Promociones</i>.</p>
   <p style="margin-bottom:4px">✅ <b>Para recibir el enlace debe tener:</b></p>
   <ul style="margin:0 0 14px 18px;padding:0;line-height:1.6"><li>Su registro activo en yesmovement.org</li><li>Su tarjeta vigente y su pago en recurrente</li><li>Su ahorro al día</li></ul>
-  <a class="btn" style="width:100%;justify-content:center" href="https://mail.google.com/mail/" target="_blank" rel="noopener">📬 Abrir mi Gmail</a>`)}
+  <a class="btn ghost" style="width:100%;justify-content:center" href="https://mail.google.com/mail/" target="_blank" rel="noopener">📬 Abrir mi Gmail</a>`,()=>{$("#yesGo").onclick=yesEntrar;const a=$("#yesAd");if(a)a.onclick=()=>{closeSheet();setTimeout(yesAdmin,250)}})}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-share]");if(!b)return;const ev=T.eventos.find(x=>x.id===b.dataset.share);if(ev)(esYess(ev)?abrirYess:abrirCompartir)(ev)});
 
 // ---------- historia del día (vender sin vender) ----------
@@ -7740,7 +7744,7 @@ function urgStrip(){const el=$("#urgStrip");if(!el)return;const L=urgLista();if(
 
 // ---------- Avisos de hoy (7 nov): urgStrip, lzgStrip y evHoy en una tarjeta deslizable con ✕ (oculta por hoy: LS avX:id = fecha) ----------
 // 20 nov (Edwin): los avisos informativos del carrusel «HOY» salen solo en la 1.ª apertura del día; los de acción se quedan hasta hacerlos y los «en vivo» solo cuando están en vivo (o falta menos de 1 h).
-const AV_ACC=["qbiStrip","pmStrip","urgStrip","turStrip","valStrip","lluStrip","ponStrip","declStrip","lzgStrip","lzCallStrip"],AV_VIVO=["trHoy","eqzStrip","evHoy"];
+const AV_ACC=["qbiStrip","pmStrip","urgStrip","turStrip","valStrip","lluStrip","ponStrip","declStrip","lzgStrip","lzCallStrip","yesStrip"],AV_VIVO=["trHoy","eqzStrip","evHoy"];
 function av1(){if(window._av1d!==TODAY){window._av1d=TODAY;let d="";try{d=LS.get("av1d")}catch(e){}window._av1=d!==TODAY;try{LS.set("av1d",TODAY)}catch(e){}}return window._av1}
 function avOcultoDia(k,c){if(av1()||AV_ACC.includes(k))return false;if(AV_VIVO.includes(k))return !/en vivo|en curso|⏰ en \d+ min/i.test((c&&c.textContent)||"");return true}
 let avBoxR=0;function avBoxPinta(){const box=$("#avBox"),tr=$("#avTrack");if(!box||!tr)return;const vis=[];
@@ -7758,10 +7762,11 @@ function avBoxMostrar(k){LS.set("avX:"+k,"");window._av1=true;avBoxPinta();const
 // Orden: urgentes → compromiso/cierre (si va atrasado o no lo ha hecho) → lo que tiene hora (solo 1 h antes) → compromiso al día → ranking → informativos. Lo que no cabe va a la campanita.
 const H4_TODOS=true,H4_ON=()=>{try{return !!(fbUser&&store.uid&&irSimple()&&acc3On()&&(H4_TODOS||isAdmin))}catch(e){return false}};
 const H4_M={qbiStrip:["u","#DC2626","🏆","QBI · AHORROS URGENTES"],pmStrip:["u","#EA580C","📅","PLANES DE MI EQUIPO"],urgStrip:["u","#DC2626","🚨","URGENTE · AHORROS"],turStrip:["u","#DC2626","📅","TURNO POR CONFIRMAR"],valStrip:["u","#DC2626","✅","VALIDAR PRESENTACIÓN"],lluStrip:["u","#0A7DAD","🌧️","PROSPECTOS NUEVOS"],ponStrip:["u","#7C3AED","🎓","SU PONENCIA"],lzgStrip:["u","#16A34A","💬","SISTEMA DE LIDERAZGO"],declStrip:["u","#EA580C","🗣️","DECLARACIÓN"],
- lzCallStrip:["h","#0A7DAD","📞","LLAMADA DE LIDERAZGO"],trHoy:["h","#0A7DAD","🎓","ACTION LEADERS TRAINING"],eqzStrip:["h","#0A7DAD","📞","REUNIÓN DE EQUIPO"],evHoy:["h","#0A7DAD","🤝","JUNTA DE HOY"],
+ lzCallStrip:["h","#0A7DAD","📞","LLAMADA DE LIDERAZGO"],yesStrip:["h","#0A7DAD","🎓","YESSMOVEMENT"],trHoy:["h","#0A7DAD","🎓","ACTION LEADERS TRAINING"],eqzStrip:["h","#0A7DAD","📞","REUNIÓN DE EQUIPO"],evHoy:["h","#0A7DAD","🤝","JUNTA DE HOY"],
  anuStrip:["i","#B45309","🎟️","EVENTO"],rc3Strip:["i","#EA580C","🔥","MI RACHA"],olvStrip:["i","#0A7DAD","🔁","SEGUIMIENTOS"],audStrip:["i","#B45309","🎧","MENSAJE DE AUDIO"],viaStrip:["i","#0A7DAD","✈️","TESTIMONIOS"],tuStrip:["i","#0A7DAD","📚","TUTORIALES"],cieStrip:["i","#0A7DAD","⏳","CIERRE SEMANAL"],cmpStrip:["i","#EA580C","🏁","COMPETENCIA"],incStrip:["i","#DC2626","⏱","INCENTIVO"],npBan:["i","#0A7DAD","🎓","NETWORKER PRO"],raStrip:["i","#16A34A","🚀","DESPEGUE"],pushStrip:["i","#64748B","🔔","AVISOS"],recStrip:["i","#DC2626","🔁","PAGO RECURRENTE"]};
 function h4Ini(k){try{const n=new Date();
   if(k==="lzCallStrip"){const L=llamLz();if(!L)return null;const[h,m]=String(L.hora||"21:15").split(":").map(Number);return new Date(n.getFullYear(),n.getMonth(),n.getDate(),h,m).getTime()}
+  if(k==="yesStrip"){const e=yesHoy();return e?turMs(e):null}
   if(k==="trHoy"){const e=(T.eventos||[]).filter(x=>x.fecha===TODAY&&esTr(x)&&!espDe(x)&&turMs(x)+90*6e4>Date.now()).sort((a,b)=>(a.hora||"").localeCompare(b.hora||""))[0];return e?turMs(e):null}
   if(k==="eqzStrip"){const up=eqzArriba(),H=(EVQ||[]).filter(e=>(up.includes(e.cre)||e.cre===store.uid)&&e.act!==false).map(e=>eqzProx(e)).filter(x=>x&&x.f===TODAY).sort((a,b)=>a.t-b.t);return H[0]?H[0].t:null}
   if(k==="evHoy"){const H=(EVA||[]).filter(e=>e.fecha===TODAY&&!e.cancel&&!evaFin(e)&&!evaPend(e)).sort((a,b)=>evaIni(a)-evaIni(b));return H[0]?evaIni(H[0]):null}}catch(e){}return null}
@@ -10175,10 +10180,29 @@ async function trZoomLink(){if(trZoomL!==null)return trZoomL;try{const d=await s
 async function trZoomIr(vivo){if(isAdmin&&!(await trZoomLink())){trZoomAdmin();return}const w=window.open("","_blank");const L=await trZoomLink();
   if(!L){if(w)w.close();toast("El enlace de Zoom aún no está en la app. Pídaselo a su patrocinador.");return}
   if(!vivo)toast("El training empieza a las 8:00 p.m. (hora de Honduras)");if(w){w.opener=null;w.location.href=L}else location.href=L}
+// 17 dic (Edwin): Zoom de YessMovement dentro de la app. privAp/zoom {yess, yessK} (solo cuentas aprobadas; lo pone el admin en Perfil › Admin).
+// Requisito: ahorro al día (ahGate). Franja #yesStrip en «HOY» los días de YessMovement hasta 90 min después; el botón de la agenda también entra.
+let yesZ=null;async function yesZoom(f){if(yesZ&&!f)return yesZ;try{const d=await store.db.doc("privAp/zoom").get();const x=d.exists?d.data():{};yesZ={l:x.yess||"",k:x.yessK||""}}catch(e){yesZ=yesZ||{l:"",k:""}}return yesZ}
+function yesHoy(){try{return (T.eventos||[]).filter(e=>e.fecha===TODAY&&esYess(e)&&!e.cancel&&turMs(e)+90*6e4>Date.now()).sort((a,b)=>(a.hora||"").localeCompare(b.hora||""))[0]||null}catch(e){return null}}
+function yesCopia(k){if(!k)return;try{navigator.clipboard.writeText(k).catch(()=>{})}catch(e){}}
+function yesEntrar(){if(ahGate())return;const Z=yesZ;
+  if(Z&&Z.l){yesCopia(Z.k);window.open(Z.l,"_blank");if(Z.k)toast("🔑 Clave copiada: "+Z.k);return}
+  if(isAdmin){yesAdmin();return}const w=window.open("","_blank");yesZoom(true).then(Z=>{if(Z.l){yesCopia(Z.k);if(w)w.location.href=Z.l;else window.open(Z.l,"_blank");if(Z.k)toast("🔑 Clave: "+Z.k)}else{try{w&&w.close()}catch(e){}toast("El enlace de hoy todavía no está listo. Intente en unos minutos.")}})}
+function renderYes(){const el=$("#yesStrip");if(!el)return;try{const e=yesHoy();if(!e){el.hidden=true;return}if(!yesZ)yesZoom().then(()=>{try{renderYes()}catch(x){}});
+  const ini=turMs(e),vivo=Date.now()>=ini-10*6e4,Z=yesZ||{};
+  el.className="lzHoy";el.innerHTML=`<div class="lzcI">🎓</div><div class="lzcT"><small>${vivo?"🔴 EN VIVO AHORA":"HOY · "+esc(h12(e.hora)).toUpperCase()+" HONDURAS"}</small><b>YessMovement Training</b><span>Conéctese por Zoom desde aquí${Z.k?` · Clave: <b>${esc(Z.k)}</b>`:""}</span></div><button type="button" class="lzcB" data-yesgo>${vivo?"Entrar ahora":"Entrar"}</button>`;
+  el.querySelector("[data-yesgo]").onclick=yesEntrar;el.hidden=false}catch(x){el.hidden=true}}
+window.__yes={yesHoy:()=>yesHoy(),abrir:()=>{const e=(T.eventos||[]).find(x=>esYess(x)&&x.fecha>=TODAY);if(e)abrirYess(e)}};
+async function yesAdmin(){const Z=await yesZoom(true);openSheet(`<p class="eyebrow">ADMIN</p><h3 style="margin:4px 0 6px">🎓 Zoom de YessMovement</h3><p class="small muted" style="margin:0 0 12px">Los socios con su ahorro al día entran desde la franja «HOY» de Inicio y desde la Agenda. Solo lo ven las cuentas aprobadas.</p>
+  <label class="small muted">Enlace de Zoom</label><input id="yzL" value="${esc(Z.l)}" placeholder="https://zoom.us/j/…" style="width:100%;margin:4px 0 10px">
+  <label class="small muted">Clave (opcional)</label><input id="yzK" value="${esc(Z.k)}" placeholder="Clave del Zoom" autocomplete="off" style="width:100%;margin:4px 0 12px">
+  <button class="btn" id="yzS" style="width:100%">Guardar</button><button class="btn ghost" data-close style="width:100%;margin-top:8px">Cerrar</button>`,()=>{
+  $("#yzS").onclick=async()=>{const v=$("#yzL").value.trim(),k=$("#yzK").value.trim().slice(0,40);if(!/^https:\/\/([a-z0-9-]+\.)*zoom\.us\//i.test(v)){toast("Pegue un enlace de Zoom (https://…zoom.us/…)");return}
+    try{await store.db.doc("privAp/zoom").set({yess:v,yessK:k,ty:Date.now()},{merge:true});yesZ={l:v,k};closeSheet();toast("✅ Zoom de YessMovement guardado");try{renderYes()}catch(e){}}catch(e){toast("No se pudo guardar ("+errCod(e)+")")}}})}
 async function trZoomAdmin(){const L=await trZoomLink();openSheet(`<p class="eyebrow">ADMIN</p><h3 style="margin:4px 0 6px">🎥 Zoom del Action Leaders Training</h3><p class="small muted" style="margin:0 0 12px">Lo abren los socios desde la tarjeta del training en Inicio. Solo lo ven las cuentas aprobadas.</p>
   <input id="tzL" value="${esc(L)}" placeholder="https://zoom.us/j/…" style="width:100%;margin-bottom:12px"><button class="btn" id="tzS" style="width:100%">Guardar</button><button class="btn ghost" data-close style="width:100%;margin-top:8px">Cerrar</button>`,()=>{
   $("#tzS").onclick=async()=>{const v=$("#tzL").value.trim();if(!/^https:\/\/([a-z0-9-]+\.)*zoom\.us\//i.test(v)){toast("Pegue un enlace de Zoom (https://…zoom.us/…)");return}
-    try{await store.db.doc("privAp/zoom").set({tr:v,t:Date.now()});trZoomL=v;closeSheet();toast("✅ Enlace de Zoom guardado")}catch(e){toast("No se pudo guardar ("+errCod(e)+")")}}})}
+    try{await store.db.doc("privAp/zoom").set({tr:v,t:Date.now()},{merge:true});trZoomL=v;closeSheet();toast("✅ Enlace de Zoom guardado")}catch(e){toast("No se pudo guardar ("+errCod(e)+")")}}})}
 async function trHoy(){const el=$("#trHoy");if(!el)return;try{
   const e=(T.eventos||[]).filter(x=>x.fecha===TODAY&&esTr(x)&&!espDe(x)&&turMs(x)+90*6e4>Date.now()).sort((a,b)=>(a.hora||"").localeCompare(b.hora||""))[0];
   if(!e||!store.db){el.hidden=true;return}
@@ -13171,7 +13195,7 @@ function renderMeBtn(){const b=$("#meBtn");if(!b)return;b.hidden=!fbUser;if(!fbU
   b.style.backgroundImage=f?`url('${f}')`:"";b.textContent=f?"":initials(miNombreFull()||"Yo");try{hi7Pinta()}catch(e){}}
 function verBienvenidaOtraVez(){closeSheet();try{localStorage.removeItem("alp:welDone")}catch(e){}welState=Object.assign({},profile.welPasos||{},welState,{video:true});if(regDoc&&regDoc.registro)welState.registro=true;profile.welPasos=Object.assign({},welState);profile.bienvenida=false;welOpenedAt=0;renderWel()}
 // 20 nov (Edwin «Si hazlo»): Perfil agrupado y plegable (pf7): tarjeta como el encabezado de Inicio, 3 accesos rápidos y grupos <details> (uno abierto a la vez, LS pf7G). Mueve los mismos botones (ids y handlers intactos).
-const PF7_G=[["cta","👤","Mi cuenta","Datos, WhatsApp, enlace de invitación, respaldo",["pfNombre","pfPw","pfInv","pfBk"]],["log","🏅","Mis logros","Reconocimiento, diploma, declaración",["pfTl","pfCert","pfDecl"]],["com","📣","Compartir","Membresía, flyer de nueva etapa, mi viaje",["pfMem","pfMemV","pfLzs","pfVia","pfSala"]],["ayu","❓","Ayuda","Ver bienvenida, instalar la app",["pfWel","pfInst","pfFront"]],["adm","🛠️","Admin","Solo administradores",["pfCie","pfRep","pfLlu","pfTz","pfGrp","pfSim","pfAdm","pfRh","pfRd","pfPrev"]]];
+const PF7_G=[["cta","👤","Mi cuenta","Datos, WhatsApp, enlace de invitación, respaldo",["pfNombre","pfPw","pfInv","pfBk"]],["log","🏅","Mis logros","Reconocimiento, diploma, declaración",["pfTl","pfCert","pfDecl"]],["com","📣","Compartir","Membresía, flyer de nueva etapa, mi viaje",["pfMem","pfMemV","pfLzs","pfVia","pfSala"]],["ayu","❓","Ayuda","Ver bienvenida, instalar la app",["pfWel","pfInst","pfFront"]],["adm","🛠️","Admin","Solo administradores",["pfCie","pfRep","pfLlu","pfTz","pfYz","pfGrp","pfSim","pfAdm","pfRh","pfRd","pfPrev"]]];
 function abrirPerfil(){abrirPerfil0();try{pf7()}catch(e){}}
 function pf7(){const P=$("#sheetPanel"),L=P&&P.querySelector(".pf-list"),H=P&&P.querySelector(".pf-head");if(!L||!H)return;P.classList.add("pf7");
   const R=miRegistro(),full=miNombreFull()||"",f=miFotoUrl();let g=false;try{g=!!(irModo()&&irEstado().grad)}catch(x){}let idx=-1;try{idx=miRangoIdx()}catch(x){}let rg,c;
@@ -13204,12 +13228,12 @@ function abrirPerfil0(){const R=miRegistro(),nm=miNombreFull(),f=miFotoUrl();
     <button class="pf-it" id="pfInst"><span class="ic">📲</span>Instalar la app en mi celular</button>
     <button class="pf-it" id="pfFront"><span class="ic">🏠</span>Ver la portada de la app</button>
     <button class="pf-it" id="pfBk"><span class="ic">💾</span>Respaldo de mis contactos</button>
-    ${isAdmin&&irSimple()?`<div class="pf-h">Admin</div><button class="pf-it" id="pfCie"><span class="ic">💰</span>Cierre de mes</button>`:""}${isAdmin?`<button class="pf-it" id="pfRep"><span class="ic">📤</span>Cargar reportes de inCruises</button>`:""}${isAdmin?`<button class="pf-it" id="pfLlu"><span class="ic">🌧️</span>Lluvia de prospectos (campaña)</button>`:""}${isAdmin?`<button class="pf-it" id="pfTz"><span class="ic">🎥</span>Zoom del Action Leaders Training</button>`:""}${isAdmin?`<button class="pf-it" id="pfGrp"><span class="ic">👥</span>Grupo de WhatsApp del equipo</button>`:""}${isAdmin?`<button class="pf-it" id="pfSim"><span class="ic">🧪</span>Ver como socio nuevo (prueba)${irSimM()?` <b style="margin-left:auto;font-size:11px;background:#7C3AED;color:#fff;border-radius:99px;padding:3px 8px">ENCENDIDO</b>`:""}</button>`:""}${isAdmin?`<button class="pf-it" id="pfAdm"><span class="ic">🛠️</span>Admin del equipo</button>`:""}${isAdmin?`<button class="pf-it" id="pfRh"><span class="ic">🔥</span>Ver celebración de racha (admin)</button><button class="pf-it" id="pfRd"><span class="ic">🏅</span>Ver Día de reconocimientos (admin)</button>`:""}${isAdmin?`<button class="pf-it" id="pfPrev"><span class="ic">👁️</span>Vista previa sin cuenta</button>`:""}
+    ${isAdmin&&irSimple()?`<div class="pf-h">Admin</div><button class="pf-it" id="pfCie"><span class="ic">💰</span>Cierre de mes</button>`:""}${isAdmin?`<button class="pf-it" id="pfRep"><span class="ic">📤</span>Cargar reportes de inCruises</button>`:""}${isAdmin?`<button class="pf-it" id="pfLlu"><span class="ic">🌧️</span>Lluvia de prospectos (campaña)</button>`:""}${isAdmin?`<button class="pf-it" id="pfTz"><span class="ic">🎥</span>Zoom del Action Leaders Training</button>`:""}${isAdmin?`<button class="pf-it" id="pfYz"><span class="ic">🎓</span>Zoom de YessMovement</button>`:""}${isAdmin?`<button class="pf-it" id="pfGrp"><span class="ic">👥</span>Grupo de WhatsApp del equipo</button>`:""}${isAdmin?`<button class="pf-it" id="pfSim"><span class="ic">🧪</span>Ver como socio nuevo (prueba)${irSimM()?` <b style="margin-left:auto;font-size:11px;background:#7C3AED;color:#fff;border-radius:99px;padding:3px 8px">ENCENDIDO</b>`:""}</button>`:""}${isAdmin?`<button class="pf-it" id="pfAdm"><span class="ic">🛠️</span>Admin del equipo</button>`:""}${isAdmin?`<button class="pf-it" id="pfRh"><span class="ic">🔥</span>Ver celebración de racha (admin)</button><button class="pf-it" id="pfRd"><span class="ic">🏅</span>Ver Día de reconocimientos (admin)</button>`:""}${isAdmin?`<button class="pf-it" id="pfPrev"><span class="ic">👁️</span>Vista previa sin cuenta</button>`:""}
     <button class="pf-it out" id="pfOut"><span class="ic">🚪</span>Cerrar sesión</button>
    </div><button class="btn ghost" data-close style="margin-top:12px;width:100%">Cerrar</button>`,()=>{
     $("#pfFoto").onclick=()=>{const n=miNombreFull();if(!n){toast("Primero completa tu registro");return}if(!profile.miNombre){profile.miNombre=n;store.set("perfil",profile)}closeSheet();pedirFoto(profile.miNombre)};
     {const bk=$("#pfBk");if(bk)bk.onclick=()=>{closeSheet();setTimeout(()=>openSheet(`<h2 style="margin:0">💾 Respaldo de sus contactos</h2><p class="small muted" style="margin:6px 0 12px">Sus contactos ya se guardan solos en su cuenta. Si quiere, puede guardar además una copia en un archivo.</p><button class="btn" id="pfBkS" style="width:100%">Descargar mi respaldo</button><button class="btn ghost" id="pfBkL" style="width:100%">Cargar un respaldo</button><button class="btn ghost" data-close style="width:100%">Cerrar</button>`,()=>{$("#pfBkS").onclick=()=>{closeSheet();$("#bkSave").click()};$("#pfBkL").onclick=()=>{closeSheet();$("#bkLoad").click()}}),250)}}
-    $("#pfNombre").onclick=abrirMisDatos;{const pw=$("#pfPw");if(pw)pw.onclick=()=>{closeSheet();setTimeout(pwAbrir,250)}}$("#pfAvisos").onclick=()=>{closeSheet();setTimeout(misAvisos,250)};{const gp=$("#pfGrp");if(gp)gp.onclick=()=>{closeSheet();setTimeout(grpAdmin,250)}}{const rp=$("#pfRep");if(rp)rp.onclick=()=>{closeSheet();setTimeout(repAdmin,250)}}{const ll=$("#pfLlu");if(ll)ll.onclick=()=>{closeSheet();setTimeout(lluPanel,250)}}{const tz=$("#pfTz");if(tz)tz.onclick=()=>{closeSheet();setTimeout(trZoomAdmin,250)}}{const sm=$("#pfSim");if(sm)sm.onclick=()=>{closeSheet();setTimeout(simAbrir,250)}}{const cz=$("#pfCie");if(cz)cz.onclick=()=>{closeSheet();eqTab="cierre";go("equipo");renderEquipo()}}{const ps=$("#pfSala");if(ps)ps.onclick=()=>{closeSheet();abrirSala()}}
+    $("#pfNombre").onclick=abrirMisDatos;{const pw=$("#pfPw");if(pw)pw.onclick=()=>{closeSheet();setTimeout(pwAbrir,250)}}$("#pfAvisos").onclick=()=>{closeSheet();setTimeout(misAvisos,250)};{const gp=$("#pfGrp");if(gp)gp.onclick=()=>{closeSheet();setTimeout(grpAdmin,250)}}{const rp=$("#pfRep");if(rp)rp.onclick=()=>{closeSheet();setTimeout(repAdmin,250)}}{const ll=$("#pfLlu");if(ll)ll.onclick=()=>{closeSheet();setTimeout(lluPanel,250)}}{const tz=$("#pfTz");if(tz)tz.onclick=()=>{closeSheet();setTimeout(trZoomAdmin,250)};{const yz=$("#pfYz");if(yz)yz.onclick=()=>{closeSheet();setTimeout(yesAdmin,250)}}}{const sm=$("#pfSim");if(sm)sm.onclick=()=>{closeSheet();setTimeout(simAbrir,250)}}{const cz=$("#pfCie");if(cz)cz.onclick=()=>{closeSheet();eqTab="cierre";go("equipo");renderEquipo()}}{const ps=$("#pfSala");if(ps)ps.onclick=()=>{closeSheet();abrirSala()}}
     $("#pfWel").onclick=verBienvenidaOtraVez;$("#pfPag").onclick=abrirMiPagina;$("#pfVia").onclick=()=>window.open(VIA_FORM,"_blank","noopener");{const b=$("#pfDecl");if(b)b.onclick=()=>{closeSheet();setTimeout(declAbrir,250)}}{const b=$("#pfCert");if(b)b.onclick=()=>{closeSheet();setTimeout(recoLista,250)}}{const b=$("#pfTl");if(b)b.onclick=()=>{closeSheet();setTimeout(()=>{miReco()?recoMio():tlInfo()},250)}}$("#pfMem").onclick=()=>memCompartir();$("#pfLzs").onclick=()=>{closeSheet();setTimeout(abrirLanzSocio,250)};$("#pfMemV").onclick=()=>memVisitas();
     $("#pfInv").onclick=()=>{closeSheet();setTimeout(invPlanHoja,250)};
     $("#pfInst").onclick=()=>openSheet(`<h2>Instala la app</h2>
@@ -14149,7 +14173,7 @@ function lzZoomBtn(){const L0=lzEf((T.config||{}).llamadaLz);if(!L0||!L0.zoom)re
 function llamLzCard(){const L=llamLz();if(!L)return"";const hoy=new Date().getDay()===(L.dia||0);
   return `<div class="card lzCall"><div class="k">📞 Reunión del sistema de liderazgo</div><div style="font-weight:800;font-size:16px;margin-top:2px">Todos los domingos · ${esc(h12(L.hora||"21:15"))} (hora de Honduras)</div>${hoy?`<div class="small" style="margin-top:2px;color:#7DD3FC;font-weight:700">¡Hoy es la reunión!</div>`:""}${lzRojo()!=null?`<p class="small" style="margin:10px 0 0;color:#cbd5e1">🔒 ${esc(lzRojoTx(lzRojo()))}</p>`:`<a class="btn sm" href="${esc(L.zoom)}" target="_blank" rel="noopener" style="margin-top:10px;background:#2AC1F1;color:#06384F;width:100%;justify-content:center">🎥 Entrar al Zoom</a>`}</div>`}
 // 15 nov, 17:55 (Edwin): la llamada de liderazgo se anuncia en el carrusel HOY (primer lugar) los domingos para miembros del sistema y admins.
-function renderLzCall(){const el=$("#lzCallStrip");if(!el)return;if(acc3On()){try{const L=llamLz(),d=new Date();if(!L||!(isAdmin||lzSoyMiembro())||d.getDay()!==(L.dia||0)){el.hidden=true;return}if(!isAdmin&&!liderRes&&!window._lzRC){window._lzRC=1;liderResCargar().then(()=>{try{renderLzCall()}catch(e){}})}
+function renderLzCall(){try{renderYes()}catch(e){}const el=$("#lzCallStrip");if(!el)return;if(acc3On()){try{const L=llamLz(),d=new Date();if(!L||!(isAdmin||lzSoyMiembro())||d.getDay()!==(L.dia||0)){el.hidden=true;return}if(!isAdmin&&!liderRes&&!window._lzRC){window._lzRC=1;liderResCargar().then(()=>{try{renderLzCall()}catch(e){}})}
     const [hh,mm]=String(L.hora||"21:15").split(":").map(Number),ini=hh*60+mm,ahora=d.getHours()*60+d.getMinutes();if(ahora>ini+75){el.hidden=true;return}const vivo=ahora>=ini-10;
     el.className="lzHoy";el.innerHTML=`<div class="lzcI">📞</div><div class="lzcT"><small>${vivo?"🔴 EN VIVO AHORA":"HOY · "+esc(h12(L.hora)).toUpperCase()+" HONDURAS"}</small><b>Llamada de liderazgo</b><span>Sistema de liderazgo · por Zoom. ¡Lo esperamos!${TODAY<LZ_CAND_DESDE?"<br><small style=\"opacity:.75\">Desde el lunes 7 de diciembre se entra con su Índice de Constancia en 40 % o más.</small>":""}</span></div>${lzRojo()!=null?`<button type="button" class="lzcB lk" data-lzlk>🔒 Entrar</button>`:`<a class="lzcB" href="${esc(L.zoom)}" target="_blank" rel="noopener">${vivo?"Entrar ahora":"Entrar"}</a>`}`;{const k=el.querySelector("[data-lzlk]");if(k)k.onclick=()=>lzCandado("Zoom de liderazgo",lzRojo())}el.hidden=false}catch(e){el.hidden=true}return}
   try{const L=llamLz(),d=new Date();if(!L||!irSimple()||!(isAdmin||lzSoyMiembro())||d.getDay()!==(L.dia||0)){el.hidden=true;return}
@@ -14581,7 +14605,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261215180252";var busy=false,pend=null;
+(function(){var V="20261217090046";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -14589,7 +14613,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;max-width:520px;margin:0 auto;background:#17161B;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px";
   d.innerHTML='<span style="flex:1">✨ Hay una versión nueva de la app</span><button style="background:#2AC1F1;color:#10222b;border:0;border-radius:999px;padding:8px 14px;font-weight:800">Actualizar</button>';
   d.querySelector("button").onclick=function(){var b=d.querySelector("button");b.disabled=true;b.textContent="Actualizando…";try{location.replace(t)}catch(e){location.reload()}};document.body.appendChild(d)}
- function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261215180252"')>=0?u:null}).catch(function(){return null})}
+ function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261217090046"')>=0?u:null}).catch(function(){return null})}
  function chk(){if(busy)return;busy=true;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
   if(!t||t===V||(t.length===V.length&&t<V))return;
   if(Date.now()-(window._updT||0)<90000)return;window._updT=Date.now();
