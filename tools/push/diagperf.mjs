@@ -173,6 +173,17 @@ if (process.env.CODE === "nrc") { initializeApp({ credential: cert(JSON.parse(pr
   const lst=await getAuth().listUsers(1000), d3=Date.parse("2026-12-03T16:46:00Z"); let n=0,n3=0,ent=0;
   for(const u of lst.users){const c=u.customClaims||{}; if(!(c.ap===false&&c.nr))continue; n++; if(Date.parse(u.metadata.lastSignInTime||0)>d3){n3++;}}
   console.log("sin registro bloqueadas (nr)",n,"entraron despues del 3 dic",n3); process.exit(0)}
+if (process.env.CODE === "ahc") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  // ¿Esta persona sale como ahorro pendiente en la app? Solo banderas, sin datos personales.
+  const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const qs=nz(process.env.Q).split(",").filter(Boolean);
+  const {ahKe,ahKw}=await import("./aprobar.mjs"); const T=JSON.parse((await import("fs")).readFileSync("../../data/team.json","utf8")); const A=(T.config||{}).ahorro||{}, K=A.k||{};
+  console.log("lista ahorro actualizada",A.v||"-","cuantos",Object.keys(K).length);
+  const lst=await getAuth().listUsers(1000);
+  for(const u of lst.users){const d=(await db.doc("users/"+u.uid).get()).data()||{}; const r=d.registro||{};
+    if(![u.email,u.displayName,r.nombre].some(x=>qs.every(w=>nz(x).includes(w))))continue;
+    const ks={cuenta:ahKe(u.email),regCorreo:ahKe(r.correo),wa:ahKw(r.whatsapp)};
+    console.log("persona",JSON.stringify(Object.fromEntries(Object.entries(ks).map(([k,v])=>[k,v?(K[v]!==undefined?("PENDIENTE "+JSON.stringify(K[v]).slice(0,40)):"no esta"):"sin dato"]))));}
+  process.exit(0)}
 if (process.env.CODE === "acc") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const qs=nz(process.env.Q).split(",").filter(Boolean);
   const {ahKe,ahKw}=await import("./aprobar.mjs"); const T=JSON.parse((await import("fs")).readFileSync("../../data/team.json","utf8")); const C=T.config||{};
