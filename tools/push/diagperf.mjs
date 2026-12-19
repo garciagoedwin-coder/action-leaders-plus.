@@ -121,6 +121,18 @@ if (process.env.CODE === "ic") { initializeApp({ credential: cert(JSON.parse(pro
     let tot=0,full=0,line=[]; for(let i=1;i<=20;i++){const k=String(i).padStart(2,"0"),s=M[k]||"00000",n=[...s].reduce((a,b)=>a+ +b,0); if(i<20){tot+=n; if(n===5)full++} line.push(k+":"+s)}
     console.log(L,"const mesPts",c.mesPts,"mesComp",c.mesComp,"mesDias",c.mesDias,"rv",c.rv,"vr",c.vr,"hoy",c.hoy,"fecha",c.fecha,"| días 1-19: pts",tot,"de 95 =",Math.round(tot*100/95)+"%","completos",full);
     console.log(L,line.join(" ")); L=String.fromCharCode(L.charCodeAt(0)+1)} process.exit(0) }
+// AUP (19 dic): audio del día de UNA persona (solo índices, fechas y banderas)
+if (process.env.CODE === "aup") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  const T = JSON.parse(fs.readFileSync("../../data/team.json", "utf8")), L = (T.config.audioDia||{}).l||[], K=x=>x.k||x.ep||x.src, ix=k=>L.findIndex(x=>K(x)===k)+1;
+  const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const qs=nz(process.env.Q).split(",").filter(Boolean);
+  const us=(await db.collection("users").get()).docs.filter(x=>qs.every(w=>nz((x.data().registro||{}).nombre).includes(w))); console.log("coinciden",us.length);
+  for(const d of us){ const pf=(await db.doc("users/"+d.id+"/datos/perfil").get()).data()||{}; const au=pf.au||{};
+    console.log("au audioHoy#",ix(au.k),"d",au.d,"m5",!!au.m5,"f",!!au.f,"i",au.i??"-","escuchados#",(au.oy||[]).map(ix).join(" "));
+    const c=(await db.doc("constancia/"+d.id).get()).data()||{}; const ap=c.aup||{};
+    console.log("constancia aup#",ix(ap.k),"p",ap.p,"d",ap.d,"auo#",Object.keys(c.auo||{}).map(ix).join(" "));
+    for(const dia of ["2026-12-16","2026-12-17","2026-12-18"]){const r=(await db.doc("users/"+d.id+"/datos/rutina-"+dia).get()).data()||{}; console.log("rut",dia,"audio",r.audio??"-","t",r.t?new Date(r.t).toISOString().slice(0,16):"-","upd",r.updated?new Date(r.updated).toISOString().slice(0,16):"-")}
+    const pu=pf.updated||pf.t; console.log("perfil upd",pu?new Date(pu).toISOString().slice(0,16):"-") }
+  process.exit(0) }
 // RUT (8 dic): rutina de una persona por día (solo números y banderas)
 if (process.env.CODE === "rut") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const qs=nz(process.env.Q).split(",").filter(Boolean);
