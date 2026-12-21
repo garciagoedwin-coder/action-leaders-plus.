@@ -991,6 +991,33 @@ header.top #hello,header.top .pv{display:none!important}
 .me-btn{width:38px;height:38px;box-shadow:0 0 0 2px var(--bg),0 0 0 4px rgba(42,193,241,.55)}
 .bell-btn{border-color:var(--line);background:var(--surface)}
 .hiBox{display:flex;flex-direction:column;gap:2px}.hiBox .eyebrow{margin:0}
+/* 21 dic (Edwin, opción B): tema de Navidad (21–24 dic) y Año Nuevo (25–31 dic). body.fiNav / body.fiNy (fiPinta). */
+body.fiOn .hiBox{position:relative;overflow:hidden;background:radial-gradient(120% 95% at 50% 0%,#174a70,#0b1e33 72%);border-radius:22px;padding:14px 16px 22px;color:#fff;margin-bottom:6px;box-shadow:0 10px 26px rgba(10,40,70,.22)}
+body.fiNy .hiBox{background:radial-gradient(120% 95% at 50% 0%,#1a3f63,#070f1c 74%)}
+body.fiOn .hiBox>*{position:relative;z-index:2}
+body.fiOn .hiBox .eyebrow{color:#9fc6e0}
+body.fiOn .hi7N{color:#fff;font-size:22px;letter-spacing:-.3px}
+body.fiOn .hi7S{display:block;font-size:12.5px;color:#a9c7dd;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hi7S{display:none}
+body.fiOn .hi7Rg{color:#cdefff!important;background:rgba(42,193,241,.16);box-shadow:none}
+body.fiOn .hi7Pl{color:#fff;background:rgba(255,255,255,.13);box-shadow:none}
+body.fiOn .hi7Av i{box-shadow:0 0 0 3px #0e2740,0 0 0 5px #2AC1F1}
+.fiHat{position:absolute;pointer-events:none;z-index:3}
+.hi7Av .fiHat{right:-12px;top:-18px;width:44px;height:33px;transform:rotate(18deg)}
+.top-t b .fiHt{display:inline-block;width:0;height:1em;position:relative;font-style:normal}.top-t b .fiHt .fiHat{left:-1.02em;top:-.42em;width:.95em;height:.7em;transform:rotate(-8deg)}
+body.fiOn .fiSn{position:absolute!important;inset:0;z-index:1!important;pointer-events:none;overflow:hidden}
+.fiSn i{position:absolute;top:var(--y);border-radius:50%;background:#fff;opacity:var(--o);width:var(--s);height:var(--s);animation:fiCae var(--d) cubic-bezier(.25,.6,.4,1) both}
+.fiSn i.st{background:none;width:auto;height:auto;color:#e6f6ff;font-style:normal;font-size:var(--s);border-radius:0;animation:fiBri 1.6s ease-in-out 3 both;animation-delay:var(--dl)}
+@keyframes fiCae{0%{transform:translateY(calc(-1 * var(--y) - 12px))}100%{transform:none}}
+@keyframes fiBri{0%,100%{opacity:var(--o)}50%{opacity:.15}}
+.fiLuz{position:absolute!important;left:0;right:0;bottom:2px;height:16px;display:flex;justify-content:space-around;align-items:flex-start;z-index:1!important;pointer-events:none}
+.fiLuz:before{content:"";position:absolute;left:-10px;right:-10px;top:0;height:9px;border-bottom:1.5px solid rgba(255,255,255,.35);border-radius:0 0 50% 50%/0 0 100% 100%}
+.fiLuz b{width:7px;height:10px;border-radius:50%;margin-top:6px;background:currentColor;box-shadow:0 0 8px currentColor;animation:fiBri 1.8s ease-in-out 3 both}
+.fiLuz b:nth-child(odd){animation-delay:.9s}
+body.fiOn nav.tabs button[aria-selected="true"]::after{content:"⭐";position:absolute;top:2px;left:calc(50% + 8px);font-size:11px;line-height:1;pointer-events:none}
+body.fiNy nav.tabs button[aria-selected="true"]::after{content:"✨"}
+.confeti i.fk{background:none!important;width:auto;height:auto;font-style:normal;font-size:var(--s);line-height:1;border-radius:0}
+@media (prefers-reduced-motion:reduce){.fiSn i,.fiLuz b{animation:none!important}}
 .hiH{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-family:var(--f-display);font-size:30px;line-height:1.05;letter-spacing:-.8px;margin:2px 0 8px}
 body.hi7on .hiH{display:none!important}
 body.hi7on.vIni #meBtn{display:none!important}
@@ -2864,7 +2891,7 @@ html body.acc3 #acc3 .acc3G button>span{background:color-mix(in srgb,var(--c) 13
     <section class="view" id="v-inicio">
       <div id="zvBar" hidden></div><div id="pmCard" hidden></div>
       <div class="hiBox">
-        <p class="eyebrow" id="todayLbl">Hoy</p><div class="hi7" id="hi7" hidden><button type="button" class="hi7Av" id="hi7Av" aria-label="Mi perfil"><i></i></button><div class="hi7T"><h1 class="hi7N" id="hi7N"></h1><div class="hi7R" id="hi7R"></div></div></div><h1 class="hiH">Hola, <span id="hiNm">líder</span> <span id="hiEs">👋</span></h1><p class="hiSpar" hidden>¡Vamos, líder! 🛡️</p><h1 class="motto" hidden><span id="motto">Haz que suceda.</span></h1>
+        <p class="eyebrow" id="todayLbl">Hoy</p><div class="hi7" id="hi7" hidden><button type="button" class="hi7Av" id="hi7Av" aria-label="Mi perfil"><i></i></button><div class="hi7T"><h1 class="hi7N" id="hi7N"></h1><span class="hi7S" id="hi7S"></span><div class="hi7R" id="hi7R"></div></div></div><h1 class="hiH">Hola, <span id="hiNm">líder</span> <span id="hiEs">👋</span></h1><p class="hiSpar" hidden>¡Vamos, líder! 🛡️</p><h1 class="motto" hidden><span id="motto">Haz que suceda.</span></h1>
         <div class="hiPills"><span class="hiPill" id="pillAh" hidden><i class="dot"></i>Ahorro al día</span><span class="hiPill" id="streak" hidden>Racha 0 días</span><span class="hiPill" id="pillRg" hidden></span><button type="button" class="hiPill" id="pillP" hidden></button><button type="button" class="hiPill" id="pillE" hidden></button></div>
       </div>
       <div id="trHoy" hidden></div>
@@ -4906,12 +4933,27 @@ function hi7Pinta(){try{const bx=$("#hi7");if(!bx)return;if(!fbUser){bx.hidden=t
   let idx=-1;try{idx=miRangoIdx()}catch(x){}const R=miRegistro();let rg,c;
   if(esSoloAdminYo()){rg="ADMIN";c="#2B2A2D"}else if(idx>=1&&RANGOS[idx]){rg=RANGOS[idx].n.toUpperCase();c=RANGOS[idx].c}
   else{const pl=String(R.plan||"").trim();rg=pl?"SOCIO "+pl.toUpperCase():"SOCIO";c="var(--brand)"}
-  const nm=hi7Nom(full)||"Líder",k=[nm,f,g,hi7Chips(idx,R,full)].join("|");document.body.classList.add("hi7on");try{document.body.classList.toggle("vIni",!$("#v-inicio").hidden)}catch(x){}bx.hidden=false;if(bx.dataset.k===k)return;bx.dataset.k=k;
+  const fi=fiesta(),nm0=hi7Nom(full)||"Líder",nm=fi?fiTit(fi,nm0):nm0,k=[nm,f,g,fi,hi7Chips(idx,R,full)].join("|");try{fiPinta(fi)}catch(x){}document.body.classList.add("hi7on");try{document.body.classList.toggle("vIni",!$("#v-inicio").hidden)}catch(x){}bx.hidden=false;if(bx.dataset.k===k)return;bx.dataset.k=k;
   const av=$("#hi7Av");av.classList.toggle("es",g);const i=av.querySelector("i");i.style.backgroundImage=f?`url('${f}')`:"";i.textContent=f?"":initials(full||"Yo");
   av.querySelector("img")?.remove();if(g)av.insertAdjacentHTML("beforeend",'<img src="media/insignias/v3-espartano-e.webp?v=3" alt="">');
-  const N=$("#hi7N");N.textContent=nm;N.classList.toggle("lg",nm.length>15);
+  const N=$("#hi7N");N.textContent=nm;N.classList.toggle("lg",nm.length>15);N.style.fontSize=fi?(nm.length>26?"18px":nm.length>22?"20px":""):"";try{const S=$("#hi7S");if(S)S.textContent=fi?FI_SUB[fi]:"";av.querySelector(".fiHat")?.remove();if(fi==="nav")av.insertAdjacentHTML("beforeend",fiHatSvg("fiHat"))}catch(x){}
   $("#hi7R").innerHTML=hi7Chips(idx,R,full);
   av.onclick=()=>{try{abrirPerfil()}catch(x){}}}catch(e){}}
+// 21 dic (Edwin, opción B): tema de Navidad (21–24 dic) y Año Nuevo (25–31 dic), hora de Honduras. Se quita solo el 1 de enero.
+// Primero solo admin + cuenta de prueba; para todos: FI_TODOS=true y publicar. 0 lecturas.
+const FI_TODOS=false;
+function fiesta(){try{if(!(FI_TODOS||isAdmin||yoPrueba()))return null}catch(e){return null}const md=TODAY.slice(5);return md>="12-21"&&md<="12-24"?"nav":md>="12-25"&&md<="12-31"?"ny":null}
+window.__fi={confeti:(e,n)=>confeti(e,n),fiesta:()=>fiesta()};
+const FI_SUB={nav:"Bendiciones para usted y su familia",ny:"Vamos con todo por el año nuevo"};
+function fiTit(fi,nm){const p=String(nm||"").split(/\s+/)[0]||"líder";return fi==="nav"?`¡Feliz Navidad, ${p}! 🎄`:`¡Feliz Año Nuevo, ${p}! 🥂`}
+function fiHatSvg(c){return `<svg class="${c}" viewBox="0 0 40 30" aria-hidden="true"><path d="M4 24 C8 8 22 0 34 8 L29 13 C23 10 15 14 13 24Z" fill="#D92D3A"/><path d="M9 20 C13 10 21 5 30 8" stroke="#ff6b76" stroke-width="1.4" fill="none" opacity=".55"/><rect x="2" y="21" width="20" height="6.5" rx="3.2" fill="#fff"/><circle cx="34" cy="8" r="4.2" fill="#fff"/></svg>`}
+function fiPinta(fi){const B=document.body;if(B.dataset.fi===(fi||""))return;B.dataset.fi=fi||"";B.classList.toggle("fiOn",!!fi);B.classList.toggle("fiNav",fi==="nav");B.classList.toggle("fiNy",fi==="ny");
+  const hb=document.querySelector("#v-inicio .hiBox");if(hb){hb.querySelectorAll(".fiSn,.fiLuz").forEach(x=>x.remove());
+    if(fi){let o="";const n=fi==="nav"?38:24;for(let i=0;i<n;i++){const y=(Math.random()*190|0),op=(.35+Math.random()*.55).toFixed(2);
+        o+=fi==="nav"?`<i style="left:${(Math.random()*100).toFixed(1)}%;--y:${y}px;--s:${(2+Math.random()*3.2).toFixed(1)}px;--o:${op};--d:${(2.5+Math.random()*3.5).toFixed(1)}s"></i>`:`<i class="st" style="left:${(Math.random()*100).toFixed(1)}%;--y:${y}px;--s:${(7+Math.random()*9)|0}px;--o:${op};--dl:${(Math.random()*1.5).toFixed(2)}s">✦</i>`}
+      hb.insertAdjacentHTML("afterbegin",`<div class="fiSn" aria-hidden="true">${o}</div>`);
+      if(fi==="nav"){const C=["#D92D3A","#fff","#2AC1F1"];hb.insertAdjacentHTML("beforeend",`<div class="fiLuz" aria-hidden="true">${Array.from({length:13},(_,i)=>`<b style="color:${C[i%3]}"></b>`).join("")}</div>`)}}}
+  document.querySelectorAll(".top-t b .fiHt").forEach(x=>x.remove());if(fi==="nav"){const a=document.querySelector(".top-t b .alC");if(a)a.insertAdjacentHTML("afterend",`<i class="fiHt" aria-hidden="true">${fiHatSvg("fiHat")}</i>`)}}
 /* (21 nov, opción C) etiquetas suaves: rango + membresía; el sello Espartano va solo en la foto */
 function hi7Chips(idx,R,full){let rg,c;if(esSoloAdminYo()){rg="Admin";c=""}else if(idx>=1&&RANGOS[idx]){rg=RANGOS[idx].n;c=RANGOS[idx].c}else{rg="Socio";c="var(--brand)"}
   if(/gradient/.test(c))c="#EA8A00";const tx=(!c||c==="#111111")?"var(--ink)":c,bc=c||"#64748B";
@@ -6788,8 +6830,8 @@ const hoyTxt=x=>{const p=hoyPts(x);return `<span style="font-weight:700;color:${
 const constSub=x=>constVista==="sem"?`${rachaTxt(x.racha)} · 🎯 ${x.sinPres?"—":x.semPres} pres.`:`${rachaTxt(x.mesMejor,1)} · 🎯 ${x.sinPres?"—":x.mesPres} pres.`;
 // ---------- Reto del mes (config.premios): Roatán por volumen y libros por registros ----------
 let premConf=0;
-function confeti(el,n){if(!el)return;let c=el.querySelector(".confeti");if(c)c.remove();c=document.createElement("div");c.className="confeti";const col=["#FDE047","#F472B6","#34D399","#FFFFFF","#FB923C","#A78BFA"];
-  for(let i=0;i<(n||36);i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.background=col[i%col.length];s.style.animationDelay=(Math.random()*1.4).toFixed(2)+"s";s.style.transform="rotate("+(Math.random()*180|0)+"deg)";if(i%3===0){s.style.width="6px";s.style.height="6px";s.style.borderRadius="50%"}c.appendChild(s)}
+function confeti(el,n){if(!el)return;let c=el.querySelector(".confeti");if(c)c.remove();c=document.createElement("div");c.className="confeti";let fi=null;try{fi=fiesta()}catch(x){}const col=fi?["#2AC1F1","#7FE0FF","#D92D3A","#0A7DAD","#b9e9fb"]:["#FDE047","#F472B6","#34D399","#FFFFFF","#FB923C","#A78BFA"];
+  for(let i=0;i<(n||36);i++){const s=document.createElement("i");s.style.left=Math.random()*100+"%";s.style.background=col[i%col.length];s.style.animationDelay=(Math.random()*1.4).toFixed(2)+"s";s.style.transform="rotate("+(Math.random()*180|0)+"deg)";if(fi){s.className="fk";s.textContent=(fi==="nav"?(i%3?"❄":"✦"):(i%2?"✦":"✨"));s.style.color=col[i%col.length];s.style.setProperty("--s",(12+Math.random()*12|0)+"px")}else if(i%3===0){s.style.width="6px";s.style.height="6px";s.style.borderRadius="50%"}c.appendChild(s)}
   el.appendChild(c);setTimeout(()=>{try{c.remove()}catch(e){}},5200)}
 function premDatos(){const P=(T.config||{}).premios;if(!P||!P.vol)return null;
   const fin=Date.parse(P.fin),ahora=Date.now();if(ahora>fin+5*864e5&&!P.res)return null;
@@ -14618,7 +14660,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261217211650";var busy=false,pend=null;
+(function(){var V="20261221154913";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -14626,7 +14668,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;max-width:520px;margin:0 auto;background:#17161B;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px";
   d.innerHTML='<span style="flex:1">✨ Hay una versión nueva de la app</span><button style="background:#2AC1F1;color:#10222b;border:0;border-radius:999px;padding:8px 14px;font-weight:800">Actualizar</button>';
   d.querySelector("button").onclick=function(){var b=d.querySelector("button");b.disabled=true;b.textContent="Actualizando…";try{location.replace(t)}catch(e){location.reload()}};document.body.appendChild(d)}
- function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261217211650"')>=0?u:null}).catch(function(){return null})}
+ function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261221154913"')>=0?u:null}).catch(function(){return null})}
  function chk(){if(busy)return;busy=true;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
   if(!t||t===V||(t.length===V.length&&t<V))return;
   if(Date.now()-(window._updT||0)<90000)return;window._updT=Date.now();
