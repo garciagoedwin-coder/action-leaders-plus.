@@ -12580,6 +12580,13 @@ function spAltPinta(a,err){const el=document.getElementById("spAlt");if(!el)retu
   const ya=document.getElementById("spYa");if(ya)ya.onclick=()=>{const t=+LS.get(K)||0;if(Date.now()-t<MIN){toast("🎧 Escúchelo completo en Spotify y vuelva a marcarlo");return}
     spMarca("m5");if(spPct())spMarca("f");if(!day.audio){day.audio=1;try{saveDay()}catch(e){}}try{renderTasks()}catch(e){}try{confeti(document.getElementById("sheetPanel"),40)}catch(e){}
     toast("🎉 ¡Listo! Auto desarrollo marcado ✓");el.innerHTML=`<b style="color:#15803D">✅ ¡Acción completada! Mañana le toca el siguiente audio.</b>`}}
+// 21 dic (Edwin): los ADMINS escuchan los audios antes de ponerlos → en el audio de hoy siempre tienen «✅ Ya lo escuché» (marca el audio y el punto de la rutina).
+function spAdm(){try{if(!isAdmin)return;const bx=document.getElementById("aucBox");if(!bx||document.getElementById("spAdmY"))return;
+  const ok=!!day.audio&&spFin();bx.insertAdjacentHTML("beforebegin",`<div id="spAdmY" style="margin:6px 0 12px">${ok?`<b style="color:#15803D;font-size:14px">✅ Su audio de hoy ya está marcado</b>`:`<button class="btn" id="spAdmB" style="width:100%;background:#16A34A">✅ Ya lo escuché · marcar mi audio</button><span class="small muted" style="display:block;text-align:center;margin-top:4px">Solo admins · usted lo escucha antes de ponerlo</span>`}</div>`);
+  const b=document.getElementById("spAdmB");if(b)b.onclick=()=>{try{spMarca("m5");spMarca("f")}catch(e){}if(!day.audio){day.audio=1;try{saveDay()}catch(e){}}try{renderTasks()}catch(e){}try{confeti(document.getElementById("sheetPanel"),40)}catch(e){}
+    toast("🎉 ¡Listo! Auto desarrollo marcado ✓");const y=document.getElementById("spAdmY");if(y)y.innerHTML=`<b style="color:#15803D;font-size:14px">✅ ¡Acción completada! Mañana le toca el siguiente audio.</b>`}}catch(e){}}
+spAbrir=(f=>function(){const r=f.apply(this,arguments);setTimeout(spAdm,60);return r})(spAbrir);
+spAbrirF=(f=>function(){const r=f.apply(this,arguments);setTimeout(spAdm,60);return r})(spAbrirF);
 function npRutHTML(){const E=npEstado();if(!E)return "";
   if(E.fin&&!npSalaOk()&&!day.audio)return `<br><button type="button" class="npRut" data-np9="1">✈️ Paso 9 · <b>Viva su presentación virtual</b> (como su prospecto) ▶</button>`;
   if(E.hoyN)return `<br><span class="chip c-good" style="display:inline-flex;margin-top:6px">🎓 Video ${E.hoyN} de Networker Pro visto ✓</span>`;
@@ -14660,7 +14667,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261221154913";var busy=false,pend=null;
+(function(){var V="20261221224604";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -14668,7 +14675,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;max-width:520px;margin:0 auto;background:#17161B;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px";
   d.innerHTML='<span style="flex:1">✨ Hay una versión nueva de la app</span><button style="background:#2AC1F1;color:#10222b;border:0;border-radius:999px;padding:8px 14px;font-weight:800">Actualizar</button>';
   d.querySelector("button").onclick=function(){var b=d.querySelector("button");b.disabled=true;b.textContent="Actualizando…";try{location.replace(t)}catch(e){location.reload()}};document.body.appendChild(d)}
- function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261221154913"')>=0?u:null}).catch(function(){return null})}
+ function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261221224604"')>=0?u:null}).catch(function(){return null})}
  function chk(){if(busy)return;busy=true;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
   if(!t||t===V||(t.length===V.length&&t<V))return;
   if(Date.now()-(window._updT||0)<90000)return;window._updT=Date.now();
