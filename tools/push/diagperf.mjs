@@ -156,11 +156,11 @@ if (process.env.CODE === "rutfix" || process.env.CODE === "rutfixd") { initializ
     const r=db.collection("users").doc(uid).collection("crm").doc(); const doc={name:nm,phone:"",cc:"",stage:"Presentación",note:"",next:"",creado:t0,updated:t0,stT:t0,presD:dia,pf:{u:dia},pres:{t:t0,como:"u"},seg:[{t:t0,k:"st",n:"Etapa: Presentación (marcado a mano)"}]};
     if(process.env.CODE==="rutfix"){await r.set(doc);console.log("contacto creado")} crm.push({id:r.id,data:()=>doc}); }
   // "a:1" = marcar el audio del día (rutina + perfil.au del audio que tenía ese día).
-  if(ps.includes("a:1")){up.audio=1; const pr=db.doc("users/"+uid+"/datos/perfil"), pf=(await pr.get()).data()||{}, au={...(pf.au||{})};
+  const aK=(ps.find(x=>x.startsWith("a:"))||"").slice(2); if(aK){up.audio=1; const pr=db.doc("users/"+uid+"/datos/perfil"), pf=(await pr.get()).data()||{}, au={...(pf.au||{})};
     console.log("audio del día", au.d===dia?"sí":"no", "terminado", !!au.f);
-    if(au.d===dia&&au.k){au.m5=true;au.f=true;au.oy=Array.isArray(au.oy)?au.oy:[];if(!au.oy.includes(au.k))au.oy.push(au.k);
+    if(aK!=="1"){au.k=aK;au.d=dia} if(au.d===dia&&au.k){au.m5=true;au.f=true;au.oy=Array.isArray(au.oy)?au.oy:[];if(!au.oy.includes(au.k))au.oy.push(au.k);
       if(process.env.CODE==="rutfix"){await pr.set({au},{merge:true});console.log("perfil audio guardado")}}}
-  for(const p of ps.filter(x=>!x.startsWith("n:")&&x!=="a:1")){const [k,hs]=p.split(":"); const H=(hs||"").split(".").filter(Boolean);
+  for(const p of ps.filter(x=>!x.startsWith("n:")&&!x.startsWith("a:"))){const [k,hs]=p.split(":"); const H=(hs||"").split(".").filter(Boolean);
     const m=crm.filter(d=>{const W=nz(d.data().name).split(/\s+/).map(hw);return H.length&&H.every(h=>W.includes(h))}); console.log("punto",k,"contactos que coinciden",m.length); if(m.length!==1)continue;
     const c=m[0], it={cid:c.id,n:String(c.data().name||"").slice(0,60)};
     if(k==="c"){const L=(cur.conL||[]).filter(x=>x.cid!==c.id).concat([it]);up.conL=L;up.contactos=Math.max(cur.contactos||0,L.length)}
