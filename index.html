@@ -5536,7 +5536,7 @@ function clStrip(){try{cl3Avisos()}catch(e){}const el=$("#clStrip");if(!el)retur
     ${MT}<div class="clBs">${clAud()&&!clAudOk()?`<button type="button" data-cl="a">🎧 Escuchar el audio</button>`:""}<button type="button" class="g" data-cl="v">Ver el balance ›</button>${ab?`<button type="button" class="g" data-cl="e">✏️ Cambiar</button>`:""}</div><button type="button" class="vm6 clMn" data-cl="c">Ver menos ⌃</button></div>`}
   el.querySelectorAll("[data-cl]").forEach(b=>b.onclick=()=>b.dataset.cl==="c"?(LS.set("clOpen",0),clStrip()):b.dataset.cl==="a"?clAudAbrir():b.dataset.cl==="u"?clAbrir():b.dataset.cl==="e"?clAbrir(1):clVer())}
 // 1 dic (Edwin): COMPROMISO DE LÍDERES POR RANGO (config.cierreLz.rg): rango meta + personal + ahorros + grupal = meta del rango; abajo, el personal mínimo que no debe fallar.
-const CLRG=[["md","Marketing Director",3000,"#15803D"],["smd","Senior Marketing Director",10000,"#1D4ED8"],["rd","Regional Director",25000,"#EA580C"],["nd","National Director",50000,"#DC2626"],["id","International Director",100000,"#7C3AED"]];
+const CLRG=[["md","Marketing Director",3000,"#15803D"],["smd","Senior Marketing Director",10000,"#1D4ED8"],["rd","Regional Director",25000,"#EA580C"],["nd","National Director",50000,"#DC2626"],["id","International Director",100000,"#7C3AED"],["ed","Executive Director",250000,"#475569"],["bod","Board of Director",500000,"#D97706"]];
 function clRg(k){return CLRG.find(r=>r[0]===k)||null}
 // 2 dic (Edwin): COMPROMISO DE LÍDERES v3 (por frontales). Cada líder del Sistema: rango + personal fijo + ahorro global
 // + lo que espera de cada líder frontal (ahorro esperado = ahorro del mes anterior + nuevos × 100 × 80 % · activaciones).
@@ -5729,7 +5729,7 @@ function clAbrir2(ed){if(pmOn()){const y0=clMio();if(y0&&pmComp(y0)&&!ed){cl3Tab
   const peds=cl3Pedidos();const rf=()=>{try{window._c3Rf&&window._c3Rf()}catch(e){}};if(mios===null&&store.db){loadMios().then(rf).catch(()=>{})}if(!Array.isArray(redL)&&store.db){redCargar().then(rf).catch(()=>{if(!redL)redL=[]})}
   if(window._c3Add){const a=window._c3Add;window._c3Add=null;const d=cl3RedDoc(a.r);if(d&&!fr.some(f=>f.r===d.id))fr.push({u:"",r:d.id,n:d.n,ek:d.ek||"",wk:d.wk||"",am:0,nv:cl3NvAntR(d.id),ac:0})}
   fr=cl3Ord(cl3Eff(fr));const op=new Set(fr.length?[]:[0]),ab=new Set();const NV=n=>esc(typeof nv==="function"?nv(n||""):n||"");const kk=n=>n>=1000?(Math.round(n/100)/10+"").replace(/\.0$/,"")+"K":String(n);
-  const AB={md:"MD",smd:"SMD",rd:"RD",nd:"ND",id:"ID"};
+  const AB={md:"MD",smd:"SMD",rd:"RD",nd:"ND",id:"ID",ed:"ED",bod:"BOD"};
   openSheet(`<div class="cf7">
   <div class="cf7H" id="c2T"><div class="cf7K">⚔️ MI COMPROMISO DE LÍDERES · ${esc(clMesN().toUpperCase())}</div>
    <div class="cf7Hr"><div class="cf7Ri" id="cfRi"><b><span id="cfPc">0%</span><small>de su rango</small></b></div>
@@ -14834,7 +14834,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261227162331";var busy=false,pend=null;
+(function(){var V="20261227172719";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -14842,7 +14842,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;max-width:520px;margin:0 auto;background:#17161B;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px";
   d.innerHTML='<span style="flex:1">✨ Hay una versión nueva de la app</span><button style="background:#2AC1F1;color:#10222b;border:0;border-radius:999px;padding:8px 14px;font-weight:800">Actualizar</button>';
   d.querySelector("button").onclick=function(){var b=d.querySelector("button");b.disabled=true;b.textContent="Actualizando…";try{location.replace(t)}catch(e){location.reload()}};document.body.appendChild(d)}
- function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261227162331"')>=0?u:null}).catch(function(){return null})}
+ function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261227172719"')>=0?u:null}).catch(function(){return null})}
  function chk(){if(busy)return;busy=true;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
   if(!t||t===V||(t.length===V.length&&t<V))return;
   if(Date.now()-(window._updT||0)<90000)return;window._updT=Date.now();
