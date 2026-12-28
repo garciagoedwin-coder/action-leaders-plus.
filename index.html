@@ -6078,7 +6078,7 @@ async function y27Abrir(desdePlan){await y27Cargar();const Y=Object.assign({},y2
     const hb=$("#y7Si");let ht=0;const firma=async()=>{hb.classList.remove("hold");if(hb.disabled)return;hb.disabled=true;hb.querySelector("span").textContent="Guardando…";const v=V();
       const o={red:v.red,cr:v.cr,ing:v.ing,id:v.id,rg,q,deja,emp,f:Y.f||Date.now(),t:Date.now()};await crGuardar({y27:o});
       // hábitos que empieza → Mis hábitos (sin repetir)
-      try{const h=habSt();let n=0;emp.forEach((t,i)=>{t=String(t).trim().slice(0,40);if(!t||h.l.some(x=>String(x.t).toLowerCase()===t.toLowerCase()))return;const em=[...t][0]||"",nx={id:"h"+(Date.now()+i).toString(36),t};const aa=(typeof HAB_ARS!=="undefined"&&HAB_ARS[em])||"";if(aa)nx.a=aa;h.l.push(nx);n++});if(n){habGuardar();try{renderHab()}catch(e){}}}catch(e){}
+      try{const h=habSt();let n=0;emp.forEach((t,i)=>{t=String(t).trim().slice(0,40);if(!t||h.l.some(x=>String(x.t).toLowerCase()===t.toLowerCase()))return;const em=[...t][0]||"",nx={id:"h"+(Date.now()+i).toString(36),t,y27:1};const aa=(typeof HAB_ARS!=="undefined"&&HAB_ARS[em])||"";if(aa)nx.a=aa;h.l.push(nx);n++});if(n){habGuardar();try{renderHab()}catch(e){}}}catch(e){}
       try{y27Pinta()}catch(e){}y27Firmado(desdePlan)};
     hb.addEventListener("pointerdown",e=>{if(hb.disabled)return;e.preventDefault();hb.classList.add("hold");clearTimeout(ht);ht=setTimeout(firma,1100)});
     ["pointerup","pointerleave","pointercancel"].forEach(ev=>hb.addEventListener(ev,()=>{if(hb.classList.contains("hold")){clearTimeout(ht);hb.classList.remove("hold")}}));
@@ -6092,14 +6092,18 @@ function y27Firmado(){const y=y27Get()||{},r=clRg(y.rg),real=pm4Real();try{confe
 function y27CardHTML(){if(!y27On())return"";const y=y27Get();if(!y||!y.f)return `<div class="pmC no y27C"><div class="r1"><span class="ic">🚀</span><span class="t"><small>EMPIECE AQUÍ · ANTES DEL 1 DE ENERO</small><b>Planifique su año 2027</b><em>Visión, hábitos y ruta en 5 minutos</em></span></div><button type="button" class="btn pmGo" data-y7ab="1">🚀 Planificar mi 2027</button>${isAdmin||yoPrueba()?`<button type="button" class="pmGuL" data-y7pm="1">🧪 Probar el plan de enero ›</button>`:""}</div>`;
   const r=clRg(y.rg),mq=Math.min(3,Math.floor(new Date().getMonth()/3)),qk=(y.q||[])[new Date().getFullYear()>=2027?mq:0];
   return `<div class="pmC y27C"><button type="button" class="y7Hd" data-y7ab="1"><span class="pmRing" style="--p:100"><span>${y27Pin(y.rg)}</span></span><span class="t"><small>MI AÑO 2027</small><b>${esc(r?r[1]:"Mi visión")}</b><em>👥 ${fmt(y.red||0)} en mi red · 🛳️ ${fmt(y.cr||0)} cruceros${qk?" · ahora: "+esc(y27RgTx(qk)):""}</em></span><i>›</i></button>
-   <p class="y7Id">💭 «${esc(y.id||"")}»</p><div class="y7B"><button type="button" class="pmGuL" data-y7pm="1">📅 ${pm4Real()?"Planificar mi mes":"Probar el plan de enero"} ›</button></div></div>`}
-function y27Bind(el){if(!el)return;el.querySelectorAll("[data-y7ab]").forEach(b=>b.onclick=()=>y27Abrir());el.querySelectorAll("[data-y7pm]").forEach(b=>b.onclick=()=>{if(pm4Real())pmAbrir();else pm4Abrir(1)})}
+   <p class="y7Id">💭 «${esc(y.id||"")}»</p><div class="y7B"><button type="button" class="pmGuL" data-y7pm="1">📅 ${pm4Real()?"Planificar mi mes":"Probar el plan de enero"} ›</button>${isAdmin?`<button type="button" class="pmGuL" data-y7rs="1" style="color:#B42335">🧪 Reiniciar mi año (para mostrar)</button>`:""}</div></div>`}
+function y27Bind(el){if(!el)return;el.querySelectorAll("[data-y7rs]").forEach(b=>b.onclick=()=>{if(b.dataset.c!=="1"){b.dataset.c="1";b.textContent="¿Seguro? Toque otra vez para reiniciar";setTimeout(()=>{if(b.isConnected){b.dataset.c="";b.textContent="🧪 Reiniciar mi año (para mostrar)"}},3000);return}y27Reset()});el.querySelectorAll("[data-y7ab]").forEach(b=>b.onclick=()=>y27Abrir());el.querySelectorAll("[data-y7pm]").forEach(b=>b.onclick=()=>{if(pm4Real())pmAbrir();else pm4Abrir(1)})}
+async function y27Reset(){if(!isAdmin)return;const y=y27Get()||{},em=(y.emp||[]).map(t=>String(t).trim().slice(0,40).toLowerCase());
+  try{const h=habSt(),n0=h.l.length;h.l=h.l.filter(x=>!(x.y27||em.includes(String(x.t).toLowerCase())));if(h.l.length!==n0){const ids=new Set(h.l.map(x=>x.id));for(const k in h.d)h.d[k]=(h.d[k]||[]).filter(i=>ids.has(i));habGuardar();try{renderHab()}catch(e){}}}catch(e){}
+  try{localStorage.removeItem("alp:pm4Prev:"+store.uid)}catch(e){}
+  await crGuardar({y27:null});const el=$("#y27Box");if(el)el._h="";y27Pinta();toast("🧪 Listo: su año 2027 quedó en blanco para mostrarlo en vivo")}
 function y27Pinta(){const el=$("#y27Box");if(el){const h=y27CardHTML();if(el._h!==h){el._h=h;el.innerHTML=h;y27Bind(el)}el.hidden=!h}y27Strip()}
 function y27Strip(){const el=$("#y27Strip");if(!el)return;if(!y27On()||y27Hecho()){el.hidden=true;return}
   el.innerHTML=`<div class="lzgI">🚀</div><div class="lzgT"><b>Planifique su año 2027</b><span>Su visión, en quién se va a convertir, sus hábitos y su ruta · 5 minutos.</span><div class="lzgB"><button type="button" class="vf" data-y7s="1">🚀 Empezar ›</button></div></div>`;el.hidden=false;
   const b=el.querySelector("[data-y7s]");if(b)b.onclick=()=>y27Abrir()}
 // ===== Plan v4 =====
-try{window.__y27={y27Abrir:(...a)=>y27Abrir(...a),pm4Abrir:(...a)=>pm4Abrir(...a),crPinta:()=>crPinta(),closeSheet:()=>closeSheet(),hab:()=>habSt().l.map(x=>x.t),decl:()=>declAbrir()}}catch(e){}
+try{window.__y27={y27Abrir:(...a)=>y27Abrir(...a),pm4Abrir:(...a)=>pm4Abrir(...a),crPinta:()=>crPinta(),closeSheet:()=>closeSheet(),hab:()=>habSt().l.map(x=>x.t),decl:()=>declAbrir(),reset:()=>y27Reset(),get:()=>y27Get()}}catch(e){}
 function pm4Dir(){return (mios||[]).filter(x=>x.uid&&x.registro&&x.registro.nombre&&x.registro.patrocinadorUid===store.uid&&!x.soloAdm&&!(typeof esSoloAdmin==="function"&&esSoloAdmin(x)))}
 function pm4PlanVol(x){if(!pmHecho(x))return 0;if(x.v===4)return +x.tt||(+x.p||0);return cl3Tot(x)||(+x.p||0)}
 // match 40/40/20: de las 2 piernas más grandes cuenta máximo el 40 % del rango cada una; el resto (con su volumen personal) cuenta completo
@@ -14838,7 +14842,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261227173103";var busy=false,pend=null;
+(function(){var V="20261227193938";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -14846,7 +14850,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;max-width:520px;margin:0 auto;background:#17161B;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px";
   d.innerHTML='<span style="flex:1">✨ Hay una versión nueva de la app</span><button style="background:#2AC1F1;color:#10222b;border:0;border-radius:999px;padding:8px 14px;font-weight:800">Actualizar</button>';
   d.querySelector("button").onclick=function(){var b=d.querySelector("button");b.disabled=true;b.textContent="Actualizando…";try{location.replace(t)}catch(e){location.reload()}};document.body.appendChild(d)}
- function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261227173103"')>=0?u:null}).catch(function(){return null})}
+ function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261227193938"')>=0?u:null}).catch(function(){return null})}
  function chk(){if(busy)return;busy=true;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
   if(!t||t===V||(t.length===V.length&&t<V))return;
   if(Date.now()-(window._updT||0)<90000)return;window._updT=Date.now();
