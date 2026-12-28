@@ -279,7 +279,9 @@ if (process.env.CODE === "lzc") { initializeApp({ credential: cert(JSON.parse(pr
 if (process.env.CODE === "analisis") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const U = (await db.collection("users").get()).docs.map(d => { const x = d.data() || {}, r = x.registro || {}, a = x.actividad || {}, ir = x.ir || {};
     return { u: d.id, n: r.nombre || "", pl: r.plan || "", f: r.fecha || "", rg: r.rango || "", ap: x.apE || "", a: { hoy: a.hoy, racha: a.racha, dias7: a.dias7, semana: a.semana, t: a.t, emb: a.emb ? a.emb.c : null, crm: a.crm }, ir: ir.p || null, sa: x.soloAdm || 0 } });
-  const cr = ((await db.doc("team/constres").get()).data() || {}).m || {};
+  const crD = (await db.doc("team/constres").get()).data() || {}; let cr = crD.m || {};
+  // 27 dic: si el resumen tiene más de 6 h (constres con error), lee la colección completa.
+  if (!(+crD.b > Date.now() - 6 * 36e5)) { cr = {}; (await db.collection("constancia").get()).docs.forEach(d => cr[d.id] = d.data()); console.log("constancia directa (resumen viejo)"); }
   const mA = new Date(Date.now() - 6 * 36e5).toISOString().slice(0, 7), mB = new Date(Date.now() + 9 * 864e5 - 6 * 36e5).toISOString().slice(0, 7), tu = { s: {} };
   for (const m of [...new Set([mA, mB])]) Object.assign(tu.s, ((await db.doc("turnos/" + m).get()).data() || {}).s || {});
   const out = JSON.stringify({ U, cr, tu: { s: tu.s || {} }, t: Date.now() });
