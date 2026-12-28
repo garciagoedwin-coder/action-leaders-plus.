@@ -5412,9 +5412,9 @@ function lzgStrip(){const el=$("#lzgStrip");if(!el)return;if(!lzgDebe()){el.hidd
   el.querySelectorAll("[data-lzg]").forEach(b=>b.onclick=()=>b.dataset.lzg==="e"?lzgEntrar():lzgPresentar())}
 // 23 nov (Edwin): ⚔️ Compromiso de líderes · cierre del mes. Personal (él es el patrocinador) y Equipo (su línea de abajo; lo de un líder de abajo que también se comprometió cuenta para ese líder). Datos: constancia/{uid}.cl {id,p,e,no,t} (viaja en team/constres).
 // 27 dic (Edwin): COMPROMISO DE CIERRE de la reunión de liderazgo. config.cierreReu {id,t,desde,hasta,c:[{n,p,e}]}. Cuenta solo activaciones dentro de desde–hasta: patrocinador = líder comprometido → su personal; si no, sube por la línea (cl3LinA) al primer líder comprometido → su equipo. 0 lecturas.
-var CDR_TODOS=false;window.__cdr={calc:()=>cdrCalc(),ver:()=>cdrVer(),btn:()=>cdrBtnHTML()};
+var CDR_TODOS=true;window.__cdr={calc:()=>cdrCalc(),ver:()=>cdrVer(),btn:()=>cdrBtnHTML()};
 function cdrCfg(){const c=T.config&&T.config.cierreReu;if(!c||!c.id||!Array.isArray(c.c))return null;const n=Date.now();if(n>Date.parse(c.hasta)+4*864e5)return null;return c}
-function cdrOn(){return !!cdrCfg()&&(CDR_TODOS||isAdmin||(typeof yoPrueba==="function"&&yoPrueba()))}
+function cdrOn(){if(!cdrCfg())return false;if(isAdmin||(typeof yoPrueba==="function"&&yoPrueba()))return true;if(!CDR_TODOS)return false;try{return !!lzSoyMiembro()}catch(e){return false}}
 let _cdrK="",_cdrR=null;
 function cdrCalc(){const c=cdrCfg();if(!c)return null;const A0=T.activaciones||[],F=(typeof fotosFs!=="undefined"&&fotosFs)||[];
  const k=c.id+"|"+A0.length+"|"+F.length+"|"+(T.config.activacionesCorte||"");if(k===_cdrK&&_cdrR)return _cdrR;
@@ -14902,7 +14902,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261227215954";var busy=false,pend=null;
+(function(){var V="20261227222318";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -14910,7 +14910,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;max-width:520px;margin:0 auto;background:#17161B;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px";
   d.innerHTML='<span style="flex:1">✨ Hay una versión nueva de la app</span><button style="background:#2AC1F1;color:#10222b;border:0;border-radius:999px;padding:8px 14px;font-weight:800">Actualizar</button>';
   d.querySelector("button").onclick=function(){var b=d.querySelector("button");b.disabled=true;b.textContent="Actualizando…";try{location.replace(t)}catch(e){location.reload()}};document.body.appendChild(d)}
- function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261227215954"')>=0?u:null}).catch(function(){return null})}
+ function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261227222318"')>=0?u:null}).catch(function(){return null})}
  function chk(){if(busy)return;busy=true;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
   if(!t||t===V||(t.length===V.length&&t<V))return;
   if(Date.now()-(window._updT||0)<90000)return;window._updT=Date.now();
