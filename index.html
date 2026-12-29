@@ -12632,7 +12632,8 @@ function spLista(){const a=(T.config||{}).audioDia;if(!a)return[];const l=Array.
 function spPrev(){const a=(T.config||{}).audioDia||{};return Array.isArray(a.prev)?a.prev:spLista().map(spK)}
 function spOy(){const s=(profile&&profile.au)||{};if(Array.isArray(s.oy))return s.oy;if(s.i==null)return[];const P=spPrev(),o=P.slice(0,s.i);if(s.m5&&P[s.i])o.push(P[s.i]);return o}
 function spHoyK(){const s=profile&&profile.au;if(!s||s.d!==TODAY)return null;if(s.k)return s.k;if(s.i!=null)return spPrev()[s.i]||null;return null}
-function spIdx(){const L=spLista(),hk=spHoyK();if(hk){const j=L.findIndex(x=>spK(x)===hk);if(j>=0)return j}const oy=spOy(),j=L.findIndex(x=>!oy.includes(spK(x)));return j<0?L.length:j}
+// 29 dic (Edwin): con el plan v4, al terminar el audio de hoy se abre el siguiente (puede escuchar varios el mismo día; la rutina cuenta 1 al día)
+function spIdx(){const L=spLista(),hk=spHoyK(),oy=spOy();if(hk){const j=L.findIndex(x=>spK(x)===hk);if(j>=0&&!(ir4On()&&oy.includes(hk)&&profile&&profile.au&&profile.au.f))return j}const j=L.findIndex(x=>!oy.includes(spK(x)));return j<0?L.length:j}
 function spCfg(){const i=spIdx(),x=spLista()[i];if(!x)return null;const a=(T.config||{}).audioDia||{};return Object.assign({},x,{k:spK(x),t:x.t||"",n:i+1,min:a.min,tot:spLista().length})}
 function spHoy(){const s=profile&&profile.au,x=spLista()[spIdx()];return s&&x&&s.d===TODAY&&spHoyK()===spK(x)?s:null}
 function spM5(){const s=spHoy();return !!(s&&s.m5)}
@@ -13070,7 +13071,7 @@ function aca4(b){const hd=$("#v-academia > .row.between");if(hd){const e=hd.quer
   {const g=$("#goIR");if(g)g.classList.add("ac5ir")}
   const S=acadEstado(),TU=acadTut(),op=LS.get("acaCat")||{},tot=S.C.length;
   let h=atHTML();
-  {const I=npIns(),NM={1:"Despegue",2:"Presentador",3:"Cerrador",4:"Duplicador",c:"Constancia",g:"Espartano"};
+  {const I=npIns(),NM={1:"Despegue",2:"Presentador",3:ir4On()?"Constructor":"Cerrador",4:ir4On()?"Cerrador":"Duplicador",c:"Constancia",g:"Espartano"};
    h+=`<button type="button" class="ac5C ac4I" id="ac4I"><span class="ac4Ih"><b>Mis insignias</b><em>${I.filter(x=>x.ok).length} de ${I.length} ›</em></span><span class="ac4Ig">${I.map(x=>`<span class="${x.ok?"":"g"}"><img src="${insSrc(x.n)}" alt="" decoding="async">${NM[x.n]||""}</span>`).join("")}</span></button>`}
   try{if(irModo()&&irEstado().grad)h+=`<div class="ac5C" id="ac4Grad" style="display:flex;gap:12px;align-items:center;padding:12px 14px"><img src="media/insignias/v3-espartano-e.webp?v=3" alt="" style="width:46px;height:auto;flex:none"><span style="flex:1;min-width:0"><small class="muted" style="font-weight:800;letter-spacing:.08em;font-size:11px">MI GRADUACIÓN</small><b style="display:block">🛡️ Espartano · Networker Pro</b><span style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn sm" id="ac4GD" style="background:#E8C766;color:#3b2a00">🎓 Mi diploma</button><button type="button" class="btn sm ghost" id="ac4GF">📣 Compartir mi logro</button></span></span></div>`}catch(e){}
   h+=ac5Hero(S);
@@ -13585,7 +13586,11 @@ const IR_W=[
 // 10 nov (Edwin): insignias espartanas dibujadas (bronce, plata, oro, celeste, graduado) en media/insignias/*.webp
 // 16 nov (Edwin): escudos v3 (bronce, plata, oro/acero, celeste, fuego) + sello Espartano. Cerrador: Premium = espadas · Classic = escudo (Líder).
 function irPaq(){try{const yo=nrmN(miNombreFull()||miRegistro().nombre||"");if(!yo)return "";const A=(T.activaciones||[]).filter(a=>nrmN(a.patrocinador||"")===yo);return A.some(a=>a.paquete==="Premium")?"Premium":A.length?"Classic":""}catch(e){return ""}}
-const INS_F=["","despegue","presentador","cerrador","duplicador"],insSrc=n=>"media/insignias/v3-"+(n==="g"?"espartano":n==="c"?"constancia":n===3&&irPaq()==="Classic"?"cerrador-l":INS_F[n]||"despegue")+".webp?v=3",insImg=(n,c)=>`<img src="${insSrc(n)}" alt="" class="${c||"insI"}" decoding="async">`;
+// 29 dic (Edwin «HAZLO»): Plan de Arranque v4 — PRIMERO solo admin + cuenta de prueba (IR4_TODOS=false; para todos: true y publicar).
+var IR4_TODOS=false;function ir4On(){try{return !!(IR4_TODOS||isAdmin||yoPrueba())}catch(e){return false}}
+function ir4Nom(){try{const v=ir4On();IR_W[2].k=v?"Constructor":"Cerrador";IR_W[2].ic=v?"🧱":"⚔️";IR_W[3].k=v?"Cerrador":"Duplicador";IR_W[3].ic=v?"🔥":"🤝";
+  IR_POR[3]=v?"presenté mi negocio yo solo y le di seguimiento a mis prospectos":"di seguimiento y cerré mis primeros socios";IR_POR[4]=v?"cerré mi primer socio y califiqué como Team Leader del mes":"ayudé a mi primer socio a despegar"}catch(e){}}
+const INS_F=["","despegue","presentador","cerrador","duplicador"],insSrc=n=>"media/insignias/v3-"+(n==="g"?"espartano":n==="c"?"constancia":n===(ir4On()?4:3)&&irPaq()==="Classic"?"cerrador-l":ir4On()&&n===3?"duplicador":ir4On()&&n===4?"cerrador":INS_F[n]||"despegue")+".webp?v=3",insImg=(n,c)=>`<img src="${insSrc(n)}" alt="" class="${c||"insI"}" decoding="async">`;
 const IR_HERR_V=["pago","app","arr","work","yess","caja"]; // lista vieja (6): quien la completó se respeta
 const IR_HERR=[["alp","Instalé la app Action Leaders",1],["avisos","Activé mis avisos",1],["yess","Me registré en YessMovement"],["pres","Descargué la presentación"]];
 function irHerrAuto(k){try{if(k==="alp")return pushStandalone();if(k==="avisos")return typeof Notification!=="undefined"&&Notification.permission==="granted"&&!!LS.get("pushTk")}catch(e){}return false}
@@ -13626,6 +13631,13 @@ function irCtx(){const st=irSt(),ini=irIni(),iniD=dkey(new Date(ini)),C=contacts
    herrN:IR_HERR.filter(h=>mk[h[0]]||(h[2]&&irHerrAuto(h[0]))).length,herrV:IR_HERR_V.every(k=>mk[k]),porque:!!(snInfo&&String(snInfo.porque||"").trim()),meta:!!(st.meta&&st.meta.tiempo),
    pat:sim||!!miRegistro().patrocinadorUid||!!miRegistro().patExt,ref:!!String(profile.ref||"").trim(),val:!!st.val||!!irValOk,comp:!!(miComp()&&!miComp().no),plan:!!(miComp()&&!miComp().no)||(()=>{try{return pmHecho(clMio())}catch(e){return false}})(),
    act1,soc:dir.length>0,grpYa:!!((profile.welPasos||{}).whatsapp)||!!(st.ini&&st.ini<GRP_DESDE),ayu:!!mk.ayu||dir.some(x=>x.ir&&x.ir.ini)||(citas||[]).some(x=>x.lzE&&String(x.fecha||"")>=iniD),racha:irRacha(),sim}}
+// 29 dic: datos extra del plan v4 (audios escuchados, avisos, volumen del mes, Mi Año firmado, videos de Networker Pro)
+irCtx=(f=>function(){const x=f();if(!ir4On())return x;try{x.aud=spOy().length}catch(e){x.aud=0}
+  try{x.avi=irHerrAuto("avisos")||!!x.mk.avisos}catch(e){x.avi=!!x.mk.avisos}
+  try{x.vol=+(rankDe(miNombreFull()||miRegistro().nombre||"")||{}).V||0}catch(e){x.vol=0}
+  try{x.y27=!y27On()||!!((y27Get()||{}).f)}catch(e){x.y27=true}
+  try{const c=npCfg(),V=(c&&c.videos)||[];let t=0,k=0;V.forEach((v,i)=>{if(v&&v.yt){t++;if(x.vid[i+1])k++}});x.npT=t;x.npN=k}catch(e){x.npT=0;x.npN=0}
+  return x})(irCtx);
 // 12 dic (Edwin): con «Planificar mi mes» abierto, el Plan de Arranque pide un solo paso en vez de por qué + meta diaria + compromiso
 function irPlanOn(){try{return pmOn()&&clAbierto()}catch(e){return false}}
 function irConsMes(){try{const c=constStats();return (c.mesMejor||0)>=7||(c.rv||0)>=7}catch(e){return false}}
@@ -13634,7 +13646,7 @@ const irGoCRM=()=>{closeSheet();go("crm");try{const D=LS.get("tourOk")||{};if(0&
 // 16 nov (Edwin, «Hazlo»): un solo plan para todos. Cada semana termina en lo que dice su insignia; videos de Networker Pro dentro;
 // presentaciones/seguimientos cuentan TODO lo registrado en la app; Duplicador = un socio directo terminó su Semana 1; Constancia (7 días) aparte y obligatoria.
 const IR_NPW={1:[1,2,3,4],2:[5],3:[6],4:[7,8]};
-function irItems(n){
+function irItems(n){if(ir4On())return ir4Items(n);
   const IL=(n,g,sub)=>({k:"l"+n,g,t:(n===20?n+" contactos en su lista":"Lista de "+n+" contactos"),s:sub,a:x=>x.nC>=n,p:x=>Math.min(x.nC,n)+" de "+n,b:["Agregar",irGoCRM]});
   const IP=(n,g,t)=>({k:"p"+n,g,t,a:x=>x.pres>=n,p:x=>Math.min(x.pres,n)+" de "+n,b:["Presentar",()=>{closeSheet();abrirPres();window._irV=1}]});
   const IS=(n,g,t,sub)=>({k:"s"+n,g,t,s:sub,a:x=>x.seg>=n,p:x=>Math.min(x.seg,n)+" de "+n,b:["Registrar",()=>{closeSheet();abrirSeg();window._irV=1}]});
@@ -13671,13 +13683,45 @@ function irItems(n){
     {k:"soc",g:"Duplique",t:"Su socio nuevo entra a la app",s:"Compártale su enlace de invitación",a:x=>x.soc,b:["Invitar",()=>irInvitar()]},
     {k:"dup1",g:"Duplique",t:"Su socio termina su Semana 1",s:"Acompáñelo: cuando él gane su insignia Despegue, se marca solo",a:x=>x.dup1,p:x=>x.dup1?"":(x.dupN?x.dupN+" "+(x.dupN===1?"socio":"socios")+" en la app":"")},
     ...IV(4)]};return its[n]}
+// 29 dic (Edwin «HAZLO»): Plan de Arranque v4. S1 prepararse · S2 presentar · S3 presentar solo · S4 cerrar y Team Leader del mes. Contactos y presentaciones = total en la app.
+function ir4Items(n){
+  const IL4=(m,t)=>({k:"l"+m,g:"Su lista",t,s:m===30?"No seleccione quién cree que dirá que sí: primero escriba nombres":"",a:x=>x.nC>=m,p:x=>Math.min(x.nC,m)+" de "+m,b:["Agregar",irGoCRM]});
+  const IP4=(m,t)=>({k:"p"+m,g:"Presente su negocio",t,a:x=>x.pres>=m,p:x=>Math.min(x.pres,m)+" de "+m,b:["Presentar",()=>{closeSheet();abrirPres();window._irV=1}]});
+  const IS4=(m,t)=>({k:"s"+m,g:"Siga y cierre",t,s:"Cada seguimiento termina con una decisión o un siguiente paso con fecha",a:x=>x.seg>=m,p:x=>Math.min(x.seg,m)+" de "+m,b:["Registrar",()=>{closeSheet();abrirSeg();window._irV=1}]});
+  const IA4=m=>({k:"a"+m,g:"Auto desarrollo",t:m===5?"5 audios de la Audioteca":m+" audios en total (5 nuevos)",s:"Puede escuchar varios el mismo día",a:x=>x.aud>=m,p:x=>Math.min(x.aud,m)+" de "+m,b:["Escuchar",()=>{closeSheet();setTimeout(()=>{try{if(spOn()&&spCfg()&&!spFin())spAbrir();else ac7Aud()}catch(e){}},250)}]});
+  const its={
+ 1:[{k:"grp",g:"Conéctese con su equipo",t:"Únase al grupo del equipo",s:"Ahí compartimos los entrenamientos de la semana y los avisos importantes",a:x=>!!x.mk.grp||x.grpYa,b:["Unirme",()=>grpAbrir()]},
+    {k:"pago",g:"Prepare su negocio",t:"Configure su pago recurrente",s:"En su cuenta de inCruises: su ahorro se paga solo cada mes y su cuenta no se inactiva",a:x=>!!x.mk.pago||recYo()==="c",m:1,b:["Ya lo configuré",()=>irMk("pago")]},
+    {k:"plan",g:"Defina su meta",t:"📅 Planifique su año y su mes",s:"Mi Año 2027 y su plan del mes",a:x=>x.plan&&x.y27,b:["Planificar",()=>{closeSheet();setTimeout(()=>{try{const y=y27Get();if(y27On()&&!(y&&y.f))y27Abrir(1);else pmAbrir()}catch(e){}},250)}]},
+    {k:"ref",g:"Prepare su negocio",t:"Pegue su link de inCruises en la app",s:"Es el link con el que sus prospectos se registran con usted",a:x=>x.ref,b:["Pegar mi link",()=>{closeSheet();abrirMiPagina()}]},
+    {k:"avisos",g:"Prepare su negocio",t:"Active sus avisos",s:"Para que la app le avise de sus citas, prospectos y su equipo",a:x=>x.avi,m:1,b:["Activar",()=>irHerr()]},
+    IL4(30,"30 contactos en su lista"),
+    {k:"npall",g:"Networker Pro",t:"Curso completo de Networker Pro",s:"Los 8 videos · puede verlos el mismo día",a:x=>x.npT>0&&x.npN>=x.npT,p:x=>x.npN+" de "+x.npT,b:["Ver curso",()=>{closeSheet();setTimeout(npCurso,250)}]}],
+ 2:[{k:"lzs",g:"Presente su negocio",t:"Lance su negocio en redes sociales",s:"Comparta su flyer de nueva etapa en sus historias",a:x=>!!x.mk.lzs,m:1,b:["Compartir",()=>{closeSheet();abrirLanzSocio()}],b2:["Ya lo publiqué",()=>irMk("lzs")]},
+    IP4(10,"10 presentaciones"),
+    IL4(50,"50 contactos en su lista (20 nuevos)"),
+    {k:"l3a",g:"Presente acompañado",t:"1 llamada de 3 con su líder",a:x=>x.l3>=1,p:x=>Math.min(x.l3,1)+" de 1",b:["Pedir",()=>{closeSheet();pedirL3(null)}],f:1},
+    IA4(5)],
+ 3:[IP4(20,"20 presentaciones en total (10 nuevas)"),
+    IL4(60,"60 contactos en su lista (10 nuevos)"),
+    {k:"val",g:"Presente solo",t:"Dar 1 presentación usted solo",s:"Su patrocinador confirma que ya puede presentar",a:x=>x.val,b:["Pedir validación",()=>irPedirVal()],f:1},
+    IS4(10,"10 seguimientos"),
+    IA4(10)],
+ 4:[IP4(30,"30 presentaciones en total (10 nuevas)"),
+    IL4(70,"70 contactos en su lista (10 nuevos)"),
+    IS4(20,"20 seguimientos en total (10 nuevos)"),
+    {k:"act",g:"Siga y cierre",t:"1 cierre nuevo: socio Classic o Premium",a:x=>x.act1},
+    {k:"tl5",g:"Siga y cierre",t:"Califique como Team Leader del mes",s:"500 pts personales en el mes = su membresía gratuita",a:x=>x.vol>=500,p:x=>Math.min(x.vol,500).toLocaleString("en-US")+" de 500 pts"},
+    {k:"soc",g:"Duplique",t:"Su socio nuevo entra a la app",s:"Compártale su enlace de invitación",a:x=>x.soc,b:["Invitar",()=>irInvitar()]},
+    IA4(15)]};return its[n]}
+window.__ir4=()=>{try{const E=irEstado();return E.W.map(w=>w.n+" "+w.k+" "+w.n2+"/"+w.L.length+": "+w.L.map(i=>(i.ok?"✓":"·")+i.t+(i.pt?" ["+i.pt+"]":"")).join("; ")).join(" || ")}catch(e){return "ERR "+e.message}};
 // Respeto a lo ya hecho: una insignia ganada ANTES del 16 nov marca como hechas las tareas que estaban en esa semana del plan viejo.
 const IR_V3=Date.parse("2026-11-16T12:00:00Z");
 const IR_OLDW={grp:[1],porque:[1],meta:[1],pago:[1],pat:[1],ref:[1],herr:[1],lzs:[1],act1:[1],l20:[1],c10:[1],p5:[1],s5:[1,2],ent:[1,2],p10:[2],l3:[2],l50:[2,3],s15:[3],pc3:[3],val:[3],comp:[3],act:[4],soc:[4],dup1:[4]};
 function irOldOk(k,md){return (IR_OLDW[k]||[]).some(w=>md[w]&&md[w]<IR_V3)}
 // 16 nov (Edwin): sin patrocinador dentro de la app (cabeza de red) → lo que depende del patrocinador/líder no lo frena.
-const IR_SINPAT=["act1","l3","val"];function irSinPat(){try{const r=miRegistro()||{};return !!isAdmin&&!r.patrocinadorUid}catch(e){return false}}
-function irEstado(){const x=irCtx(),md=(x.st&&x.st.med)||{},sp=irSinPat(),W=IR_W.map(w=>{const L=irItems(w.n).map(i=>Object.assign({},i,{ok:/^v\d/.test(i.k)?!!i.a(x):!!i.a(x)||(md[w.n]>=IR_V3)||irOldOk(i.k,md)||(sp&&IR_SINPAT.includes(i.k)),pt:i.p&&(i.a(x)||!((md[w.n]>=IR_V3)||irOldOk(i.k,md)))?i.p(x):""}));return Object.assign({},w,{L,n2:L.filter(i=>i.ok).length})});
+const IR_SINPAT=["act1","l3","l3a","val"];function irSinPat(){try{const r=miRegistro()||{};return !!isAdmin&&!r.patrocinadorUid}catch(e){return false}}
+function irEstado(){ir4Nom();const x=irCtx(),md=(x.st&&x.st.med)||{},sp=irSinPat(),W=IR_W.map(w=>{const L=irItems(w.n).map(i=>Object.assign({},i,{ok:/^v\d/.test(i.k)?!!i.a(x):!!i.a(x)||(md[w.n]>=IR_V3)||irOldOk(i.k,md)||(sp&&IR_SINPAT.includes(i.k)),pt:i.p&&(i.a(x)||!((md[w.n]>=IR_V3)||irOldOk(i.k,md)))?i.p(x):""}));return Object.assign({},w,{L,n2:L.filter(i=>i.ok).length})});
   let cur=W.find(w=>w.n2<w.L.length);const sem=!cur;if(!cur)cur=W[3];const cons=!!x.cons;return {x,W,cur,grad:sem&&cons,sem,cons,dia:irDia()}}
 function irAct1(){openSheet(`<h2>📅 Su primera actividad</h2><p class="small muted" style="margin:0">Agéndela con su patrocinador o con un líder de su línea.</p>
    <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px"><button class="btn" id="a1L3">📞 Pedir llamada de 3 a mi líder</button><button class="btn" id="a1Lz" style="background:linear-gradient(135deg,#B07D00,#F5B700);color:#fff">🚀 Planear mi lanzamiento con mi líder</button><button class="btn ghost" id="a1Ok">✅ Ya la agendé por WhatsApp o en persona</button></div>
@@ -13834,7 +13878,7 @@ function irPremiar(E){const st=irSt(),med=Object.assign({},st.med||{});let nueva
   if(E.cons&&!st.cons&&!nueva){irSave({cons:Date.now()});setTimeout(()=>irCelebrar("c"),900);return}
   if(nueva){irSave({med});if(nueva.n===1){try{regDoc.ir=Object.assign({},regDoc.ir||{},{med})}catch(e){}}setTimeout(()=>{const E=nueva.n===1&&raYo();if(E&&E.gano)raCelebrar();else irCelebrar(nueva)},900)}}
 function irCelebrar(w){if(!$("#sheet").hidden){setTimeout(()=>irCelebrar(w),4000);return}const g=!w,c=w==="c",nm=(miRegistro().nombre||profile.nombrePila||"").split(" ")[0];
-  const sig={1:"Ahora va por Presentador: presente acompañado hasta presentar solo.",2:"Ahora va por Cerrador: siga y cierre con sus prospectos.",3:"Ahora va por Duplicador: ayude a su socio a arrancar.",4:"Le falta poco para su sello Espartano."};
+  const sig=ir4On()?{1:"Ahora va por Presentador: presente su negocio y crezca su lista.",2:"Ahora va por Constructor: presente usted solo y dé seguimiento.",3:"Ahora va por Cerrador: cierre su primer socio y califique como Team Leader del mes.",4:"Le falta poco para su sello Espartano."}:{1:"Ahora va por Presentador: presente acompañado hasta presentar solo.",2:"Ahora va por Cerrador: siga y cierre con sus prospectos.",3:"Ahora va por Duplicador: ayude a su socio a arrancar.",4:"Le falta poco para su sello Espartano."};
   const ic=insImg(g?"g":c?"c":w.n),k=g?"¡SE GRADUÓ! · NETWORKER PRO":c?"¡7 DÍAS SEGUIDOS!":"SEMANA "+w.n+" COMPLETADA",h=g?"¡Ya es Espartano!":c?"¡Ganó Constancia! 🔥":"¡Ya es "+esc(w.k)+"!";
   const tx=g?`¡Felicidades${nm?", "+esc(nm):""}! Completó las 4 semanas, los módulos de Networker Pro, arrancó a su socio y tiene su Constancia.`:c?`Hizo su rutina 7 días seguidos. Ya tiene su insignia de Constancia para su sello Espartano.`:`¡Muy bien${nm?", "+esc(nm):""}! Ganó su insignia ${esc(w.k)}. ${sig[w.n]||""}`;
   openSheet(`<div class="irCel${g?" g":""}" id="irCel"><div class="irCelIc">${ic}</div><div class="k">${k}</div><h2>${h}</h2><p>${tx}</p></div>
@@ -13858,7 +13902,7 @@ async function irFlyer(w){try{await flFonts()}catch(e){}const cc=w==="c";if(cc)w
 // 18 nov (Edwin): texto al compartir la insignia / la graduación (corto, en renglones, con el porqué de cada insignia).
 window.__irFlyer=irFlyer;window.__irCel=irCelebrar;
 const IR_POR={1:"arranqué mi negocio con mi por qué, mi meta y mis primeras presentaciones",2:"presenté mi negocio a mis primeros prospectos",3:"di seguimiento y cerré mis primeros socios",4:"ayudé a mi primer socio a despegar"};
-function irFlyTx(w){if(!w)return "🛡️ ¡Terminé y me gradué de Networker Pro!\n\nCompleté mi Plan de Inicio Rápido con Action Leaders y gané mis 6 insignias:\n\n🚀 Despegue · arranqué mi negocio\n🎤 Presentador · presenté mi negocio a mis primeros prospectos\n⚔️ Cerrador · cerré mis primeros socios\n🤝 Duplicador · ayudé a mi primer socio a despegar\n🎓 Networker Pro · terminé los 8 videos del curso\n🔥 Constancia · hice mi rutina 7 días seguidos\n\nAhora soy Espartano. ¡Vamos por más! 💪\n\n#HASTAQUEFUNCIONE";
+function irFlyTx(w){if(!w)return "🛡️ ¡Terminé y me gradué de Networker Pro!\n\nCompleté mi Plan de Inicio Rápido con Action Leaders y gané mis 6 insignias:\n\n🚀 Despegue · arranqué mi negocio\n🎤 Presentador · presenté mi negocio a mis primeros prospectos"+(ir4On()?"\n🧱 Constructor · presenté mi negocio yo solo\n🔥 Cerrador · cerré mi primer socio y califiqué como Team Leader\n":"\n⚔️ Cerrador · cerré mis primeros socios\n🤝 Duplicador · ayudé a mi primer socio a despegar\n")+"🎓 Networker Pro · terminé los 8 videos del curso\n🔥 Constancia · hice mi rutina 7 días seguidos\n\nAhora soy Espartano. ¡Vamos por más! 💪\n\n#HASTAQUEFUNCIONE";
   if(w.n==="c")return "🔥 ¡7 días seguidos haciendo mi rutina!\n\nGané mi insignia de Constancia en mi Plan de Inicio Rápido con Action Leaders.\n\nPaso a paso, todos los días. 💪\n\n#HASTAQUEFUNCIONE";
   return "🏅 ¡Gané mi insignia "+w.k+"!\n\nCompleté la semana "+w.n+" de mi Plan de Inicio Rápido con Action Leaders: "+(IR_POR[w.n]||"seguí mi plan")+".\n\n¡Vamos por la siguiente! 💪\n\n#HASTAQUEFUNCIONE"}
 // 18 nov (Edwin): banner FIJO arriba del compromiso (no en el carrusel) con color según cómo va + ventana una vez al día.
@@ -13944,7 +13988,7 @@ async function dipCanvas(P){await dipFonts();const E=P?null:irEstado(),st=P?(P.i
   const S=[[String(dias),dias===1?" día":" días","PARA GRADUARSE"],[String(x.pres),"","PRESENTACIONES"],[String(nps.vistos),"/"+nps.tot,"MÓDULOS"],[String(Math.max(1,dirOk)),"",dirOk>1?"SOCIOS ARRANCADOS":"SOCIO ARRANCADO"]];
   const bw=(MW-48)/4;S.forEach((z,i)=>{const bx=X+i*(bw+16);g.fillStyle="rgba(255,255,255,.05)";evaRR(g,bx,562,bw,102,18);g.fill();g.strokeStyle="rgba(255,255,255,.1)";g.lineWidth=1;g.stroke();g.font="700 50px CTN";g.fillStyle="#fff";g.fillText(z[0],bx+20,616);const w0=g.measureText(z[0]).width;g.fillStyle="#2AC1F1";g.fillText(z[1],bx+20+w0,616);g.fillStyle="rgba(255,255,255,.6)";g.font="700 13px CTF";sp(z[2],bx+20,646,3,"left")});
   g.fillStyle="#2AC1F1";g.font="800 15px CTF";sp("INSIGNIAS",X,722,6,"left");
-  const cl=P?/classic/i.test(RG.plan||""):irPaq()==="Classic",I=[[1,"Despegue","Semana 1"],[2,"Presentador","Validado"],[3,"Cerrador",cl?"Firmó un Classic":"Firmó un Premium"],[4,"Duplicador","Su socio arrancó"],["n","Networker Pro","Terminó el curso"],["c","Constancia","Racha de 7+ días"]];const cw=(MW-5*14)/6;
+  const cl=P?/classic/i.test(RG.plan||""):irPaq()==="Classic",I=[...(ir4On()?[[1,"Despegue","Semana 1"],[2,"Presentador","Presentó su negocio"],[3,"Constructor","Presentó solo"],[4,"Cerrador",cl?"Firmó un Classic":"Firmó un Premium"]]:[[1,"Despegue","Semana 1"],[2,"Presentador","Validado"],[3,"Cerrador",cl?"Firmó un Classic":"Firmó un Premium"],[4,"Duplicador","Su socio arrancó"]]),["n","Networker Pro","Terminó el curso"],["c","Constancia","Racha de 7+ días"]];const cw=(MW-5*14)/6;
   for(let i=0;i<I.length;i++){const [k,t,s2]=I[i],bx=X+i*(cw+14);g.fillStyle="rgba(255,255,255,.045)";evaRR(g,bx,740,cw,210,18);g.fill();g.strokeStyle="rgba(255,255,255,.1)";g.stroke();const im=await ld(k==="n"?"media/insignias/v3-curso.webp?v=3":insSrc(k));if(im){const iw=100,ih=iw*im.height/im.width;g.drawImage(im,bx+cw/2-iw/2,756,iw,ih)}g.textAlign="center";g.fillStyle="#fff";g.font="800 18px CTF";g.fillText(t,bx+cw/2,904);g.fillStyle="rgba(255,255,255,.6)";g.font="500 13px CTF";g.fillText(s2,bx+cw/2,926);g.textAlign="left"}
   const pt=String(RG.patrocinador||"").trim(),F=[["Edwin García Go","NATIONAL DIRECTOR"]];if(pt&&!certEsEdwin(pt))F.push([nv(pt),"SU PATROCINADOR"]);
   F.forEach((f,i)=>{const fx=X+i*320;g.fillStyle="rgba(255,255,255,.3)";g.fillRect(fx,1146,260,1.5);g.fillStyle="#fff";g.font="800 22px CTF";g.fillText(f[0],fx,1180);g.fillStyle="#2AC1F1";g.font="700 13px CTF";sp(f[1],fx,1204,4,"left")});
@@ -14038,7 +14082,7 @@ function crHitos(S){const out=[];if(!S)return out;
   const RN=["Team Leader","Marketing Director","SM Director","Regional Director","National Director","International Director","Executive Director","Board of Director"];
   Object.keys(CR.h||{}).forEach(k=>{const f=CR.h[k];if(/^r\d$/.test(k)){const i=+k.slice(1)-1;add(k,f,i?"🏅":"⚡",RN[i]||"Nuevo rango",i?"Nuevo rango en inCruises":"Nivel en inCruises",true)}
     else if(/^lz:/.test(k)){const p=k.split(":");add(k,f,p[2]==="esp"?"⚔️":"🛡️",p[2]==="esp"?"Líder Espartano":"Líder del sistema","Sistema de liderazgo · "+(mesNom(p[1])||""),true)}});
-  try{const ir=(regDoc&&regDoc.ir)||{},IW=["Despegue","Presentador","Cerrador","Duplicador"];Object.keys(ir.med||{}).forEach(n=>{const t=+ir.med[n];if(t>1e12&&IW[n-1])add("m"+n,dkey(new Date(t)),"🏅","Insignia "+IW[n-1],"Plan de Arranque",false)});
+  try{const ir=(regDoc&&regDoc.ir)||{},IW=ir4On()?["Despegue","Presentador","Constructor","Cerrador"]:["Despegue","Presentador","Cerrador","Duplicador"];Object.keys(ir.med||{}).forEach(n=>{const t=+ir.med[n];if(t>1e12&&IW[n-1])add("m"+n,dkey(new Date(t)),"🏅","Insignia "+IW[n-1],"Plan de Arranque",false)});
     if(+ir.esp>1e12)add("esp",dkey(new Date(+ir.esp)),"🛡️","Graduado Espartano","Networker Pro",true)}catch(e){}
   try{const np=profile.np||{},V=Object.values(np.v||{}).map(Number).filter(x=>x>1e12),tot=((typeof npCfg==="function"&&npCfg())||{videos:[]}).videos.length||8;if(V.length>=tot)add("np",dkey(new Date(Math.max(...V))),"🎓","Terminó Networker Pro",tot+" videos",false)}catch(e){}
   let run=0;const RS=[7,14,21,30,60,90,180,365],ya={};S.C.forEach((ch,i)=>{if(ch>=5){run++;if(RS.includes(run)&&!ya[run]){ya[run]=1;out.push({k:"rr"+run,f:S.K[i],ic:"🔥",t:"Racha de "+run+" días",s:"Rutina completa, días seguidos",x:S.A[i+1],i,may:run>=14})}}else if(S.K[i]!==TODAY)run=0});
@@ -14902,7 +14946,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261227222318";var busy=false,pend=null;
+(function(){var V="20261229131254";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -14910,7 +14954,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;max-width:520px;margin:0 auto;background:#17161B;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px";
   d.innerHTML='<span style="flex:1">✨ Hay una versión nueva de la app</span><button style="background:#2AC1F1;color:#10222b;border:0;border-radius:999px;padding:8px 14px;font-weight:800">Actualizar</button>';
   d.querySelector("button").onclick=function(){var b=d.querySelector("button");b.disabled=true;b.textContent="Actualizando…";try{location.replace(t)}catch(e){location.reload()}};document.body.appendChild(d)}
- function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261227222318"')>=0?u:null}).catch(function(){return null})}
+ function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261229131254"')>=0?u:null}).catch(function(){return null})}
  function chk(){if(busy)return;busy=true;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
   if(!t||t===V||(t.length===V.length&&t<V))return;
   if(Date.now()-(window._updT||0)<90000)return;window._updT=Date.now();
