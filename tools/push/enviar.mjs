@@ -23,6 +23,8 @@ const words = t => nrm(t).split(" ").filter(w => w.length > 1 && !["de", "del", 
 export const mismoNombre = (a, b) => { const A = words(a), B = words(b); if (A.length < 2 || B.length < 2) return false;
   const [S, L] = A.length <= B.length ? [A, B] : [B, A]; return S.every(w => L.some(v => wsim(w, v))); };
 const pick = (arr, seed) => { let h = 2166136261; for (const ch of String(seed)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return arr[(h >>> 0) % arr.length]; };
+// 29 dic: config.cierreLzSig (plan del mes siguiente) reemplaza a cierreLz desde su «desde», igual que en la app (clSigFix).
+export const clSig = C => { try { const g = C && C.cierreLzSig; if (g && g.id && Date.now() >= Date.parse(g.desde) && (!C.cierreLz || C.cierreLz.id !== g.id)) C.cierreLz = g; } catch (e) {} return C; };
 const primer = n => { const w = String(n || "").trim().split(/\s+/)[0] || ""; return w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : ""; };
 
 // Estado de la rutina de hoy a partir de constancia/{uid}.
@@ -76,7 +78,7 @@ export function compCumplidos(viejo, nuevo, C, users, ms = Date.now()) {
 // quien no estaba (o entró con esa activación) → equipo del primer miembro del Sistema de su línea de arriba; nadie arriba → solo meta (k "g").
 const apHu = uid => { let h = 0x811c9dc5; for (const b of new TextEncoder().encode("alp|cu:" + uid)) { h = (h ^ b) >>> 0; h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, "0").slice(0, 6); };
 export function clSrv(team, C, users, ms = Date.now()) {
-  const c = (team.config || {}).cierreLz; if (!c || !c.id) return null;
+  const c = clSig(team.config || {}).cierreLz; if (!c || !c.id) return null;
   const d = Date.parse(c.desde), h = Date.parse(c.hasta); if (!(ms >= d && ms <= h + 18 * 36e5)) return null;
   const al = (team.config || {}).alias || {}, ig = (a, b) => !!(a && b) && (mismoNombre(a, b) || mismoNombre(al[a] || a, b) || mismoNombre(a, al[b] || b) || nrm(a) === nrm(b));
   const PKV = { Starter: 50, Classic: 200, Premium: 500 }, P = {}, E = {}, act = {}, lim = +(((team.config || {}).calificacion || {}).lider) || 200;
@@ -617,7 +619,7 @@ async function main() {
     if (!N.length && !LZ.length && !subio && !tlCambio && !rgCambio) { console.log("Sin activaciones nuevas ni calificados nuevos."); return; }
     const users = (await db.collection("users").get()).docs.map(d => ({ uid: d.id, ...d.data() }));
     let CL = null, CLN = [];
-    if (N.length && (NJ.config || {}).cierreLz) { // 23 nov (Edwin): aviso a los líderes comprometidos cada vez que un comprometido suma volumen
+    if (N.length && clSig(NJ.config || {}).cierreLz) { // 23 nov (Edwin): aviso a los líderes comprometidos cada vez que un comprometido suma volumen
       const C = {}; (await db.collection("constancia").where("cl.id", "==", NJ.config.cierreLz.id).get()).docs.forEach(d => C[d.id] = d.data());
       CL = clSrv(NJ, C, users); if (CL) { const ids = new Set(N.map(a => String(a.id || a.socio))); CLN = Object.entries(CL.act).filter(([id]) => ids.has(id)).map(([id, x]) => ({ ...x, id })); }
       console.log("Compromiso de líderes:", CL ? CL.L.length + " comprometidos · " + CLN.length + " activaciones para avisar" : "fuera de plazo");
@@ -770,7 +772,7 @@ async function main() {
     // 2 dic (Edwin): compromiso de líderes v3 → aviso al líder frontal cuando alguien de arriba le pone lo que espera de él (constancia.cl.fr, sin «sil»).
     // Una sola vez por pedido y número (push_meta/clped.s = "id:de:para:N").
     vista = "cl";
-    let cfg = null; try { cfg = (JSON.parse(fs.readFileSync("../../data/team.json", "utf8")).config || {}).cierreLz; } catch {}
+    let cfg = null; try { cfg = clSig(JSON.parse(fs.readFileSync("../../data/team.json", "utf8")).config || {}).cierreLz; } catch {}
     if (!cfg || !cfg.id || !cfg.rg) { console.log("Sin compromiso de líderes v3."); return; }
     const MR = db.doc("push_meta/clped"), M = (await MR.get()).data() || {}, YA = new Set(M.s || []), nuevos = [];
     const L = (await db.collection("constancia").where("cl.id", "==", cfg.id).get()).docs;
@@ -953,12 +955,11 @@ async function main() {
         // 24 nov (Edwin): el Ponente 1 (primer lugar aceptado) es el ANFITRIÓN: abre con bienvenida, anuncios y lo que viene. Si hay más ponentes, no se le pide tema.
         const acc = ["p", "e", "p3", "p4"].map(k => S[k]).filter(v => v && typeof v === "object" && v.u && !["p", "no", "sol", "nx"].includes(v.st));
         for (const k of ["p", "e", "p3", "p4"]) { const v = S[k]; if (!v || typeof v !== "object" || !v.u || ["p", "no", "sol", "nx"].includes(v.st)) continue;
-          if (acc.length > 1 && acc[0] === v) continue;
           if (TM[v.u] && TM[v.u].ts) continue; const key = e.id + ":" + v.u + ":" + kk; if (sent.has(key) || add.includes(key)) continue;
           const tk = await pushDe(v.u); add.push(key); if (!tk) continue;
           salida.push([v.u, tk, kk === "t2"
-            ? { title: "🎓 " + primer(v.n) + ", ¿qué tema va a dar el " + dw + "?", body: "Le toca su Action Leaders Training del " + dw + ". Tiene hasta el " + dw + " a las 6:00 p.m. para mandar su tema. Elija uno sugerido o escriba el suyo: su presentación y su guion se arman solos.", v: "tema" }
-            : { title: "⏰ " + primer(v.n) + ", ¿qué tema va a dar hoy?", body: "Su Action Leaders Training es hoy a las " + h12(e.hora || "20:00") + ". Tiene hasta las 6:00 p.m. para mandar su tema. Si no lo manda, usamos el tema sugerido.", v: "tema" }]);
+            ? { title: "🎓 " + primer(v.n) + ", le toca su Training del " + dw, body: "Elija el título de su Action Leaders Training y descargue su plantilla, su portada y el prompt para prepararlo con la IA.", v: "tema" }
+            : { title: "⏰ " + primer(v.n) + ", su Training es hoy a las " + h12(e.hora || "20:00"), body: "Elija su título y descargue su plantilla en la app: portada, ranking del equipo y el prompt para la IA.", v: "tema" }]);
         }
       }
     }
@@ -1218,7 +1219,7 @@ async function main() {
   } else { console.log("Modo desconocido:", modo); process.exit(1); }
 
   console.log(`${salida.length} avisos para enviar${DRY ? " (prueba, no se envían)" : ""}.`);
-  if (DRY || !salida.length) { if (modo !== "sinapp") { const P2 = new Map(); salida.forEach(([, , m]) => { const k = m.title.replace(/,\s*[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+/, ", [nombre]"); P2.set(k, (P2.get(k) || 0) + 1); }); [...P2].slice(0, 15).forEach(([t, c]) => console.log("·", c, "×", t)); } return; } // logs públicos: sin nombres ni textos personales
+  if (DRY || !salida.length) { if (modo !== "sinapp" && modo !== "cons") { const P2 = new Map(); salida.forEach(([, , m]) => { const k = m.title.replace(/,\s*[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+/, ", [nombre]"); P2.set(k, (P2.get(k) || 0) + 1); }); [...P2].slice(0, 15).forEach(([t, c]) => console.log("·", c, "×", t)); } return; } // logs públicos: sin nombres ni textos personales
   for (let i = 0; i < salida.length; i += 400) {
     const lote = salida.slice(i, i + 400);
     const r = await fcm.sendEach(lote.map(([, tk, m]) => ({ token: tk,
