@@ -249,7 +249,7 @@ export function lzCambios(viejo, nuevo) {
 }
 export function msgLz(c) {
   const n = primer(c.nombre), esp = c.nivel === 2;
-  if (c.nuevo) return { title: `🎉 ¡Bienvenido/a al Sistema de liderazgo, ${n}!`, body: `${esp ? "Es Team Leader de este mes y ganó su membresía gratuita para viajar en cruceros" : "Calificó como Líder"}. Abra la app para ver sus beneficios: reunión de los domingos, turnos y flyer del día.` };
+  if (c.nuevo) return { title: `🎉 ¡Bienvenido/a al Sistema de liderazgo, ${n}!`, body: `${esp ? "Es Team Leader de este mes y ganó su membresía gratuita para viajar en cruceros" : "Calificó como Líder"}. Abra la app para ver sus beneficios: reunión de liderazgo de los martes, turnos y flyer del día.` };
   return esp
     ? { title: `⭐ ¡Felicidades, ${n}! Ya es Team Leader`, body: "Ganó su membresía gratuita para viajar en cruceros y sigue en el Sistema de liderazgo el próximo mes. ¡Siga así! 💪" }
     : { title: `🏅 ¡Felicidades, ${n}!`, body: "Ya calificó para seguir en el Sistema de liderazgo el próximo mes. Su constancia sostiene al equipo. ¡Siga así! 💪" };
@@ -1025,7 +1025,7 @@ async function main() {
     // rc3 (cada 15 min tras el resumen): «⚔️ X lo acaba de pasar» (solo al superado, 1 al día), vida ganada (al socio + su línea de arriba) y vida usada.
     // rc3top (9:30 p.m.): «Así quedó el top 3 de hoy». Mientras RC3_TODOS sea false, SOLO a los admins (la pantalla nueva es solo admin).
     const RC3_TODOS = true, hoy = hoyHN(), mes = hoy.slice(0, 7);
-    const S = ((await db.doc("team/constres").get()).data() || {}).m || {};
+    const S = (d0 => d0.j ? JSON.parse(d0.j) : (d0.m || {}))((await db.doc("team/constres").get()).data() || {});
     let TJ3 = {}; try { TJ3 = JSON.parse(fs.readFileSync("../../data/team.json", "utf8")); } catch (e) {}
     const L = Object.entries(S).map(([uid, x]) => ({ uid, ...x })).filter(x => x.nombre && x.mes === mes && +x.mesComp > 0)
       .map(x => { let v = 0; try { v = compVol(TJ3, x.nombre); } catch (e) {} return Object.assign(x, { _vol: v }); })

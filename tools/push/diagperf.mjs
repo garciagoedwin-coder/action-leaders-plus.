@@ -75,7 +75,7 @@ if (process.env.CODE === "peso") { initializeApp({ credential: cert(JSON.parse(p
   const B = x => Buffer.byteLength(JSON.stringify(x || {})), K = x => Math.round(x / 1024), st = a => { a = a.slice().sort((x, y) => x - y); const q = f => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * f))] : 0; return `n ${a.length} · prom ${K(a.reduce((s, x) => s + x, 0) / (a.length || 1))} KB · p90 ${K(q(.9))} KB · máx ${K(a[a.length - 1] || 0)} KB · total ${K(a.reduce((s, x) => s + x, 0))} KB` };
   const campos = (docs, t) => { const S = {}; docs.forEach(d => Object.entries(d || {}).forEach(([k, v]) => S[k] = (S[k] || 0) + B(v))); console.log(t, Object.entries(S).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k, v]) => k + " " + K(v) + "KB").join(" · ")) };
   for (const d of ["team/constres", "team/liderazgo", "team/prem", "team/redMeta", "team/evCancel", "team/reco", "team/lluvia", "team/dreamteam", "team/sisU", "snvd/d", "push_meta/reloj"]) { const x = (await db.doc(d).get()).data(); console.log(d, x ? K(B(x)) + " KB" : "-") }
-  const cr = ((await db.doc("team/constres").get()).data() || {}).m || {}; const cd = Object.values(cr); console.log("constres docs", st(cd.map(B))); campos(cd, "constres campos:");
+  const cr = (d0 => d0.j ? JSON.parse(d0.j) : (d0.m || {}))((await db.doc("team/constres").get()).data() || {}); const cd = Object.values(cr); console.log("constres docs", st(cd.map(B))); campos(cd, "constres campos:");
   const now = new Date(Date.now() - 6 * 36e5), mes = now.toISOString().slice(0, 7); for (const m of [mes]) { const x = (await db.doc("turnos/" + m).get()).data(); console.log("turnos/" + m, x ? K(B(x)) + " KB" : "-") }
   const F = (await db.collection("fotos").get()).docs.map(d => d.data()); console.log("fotos", st(F.map(B)), "· con t", F.filter(x => x.t).length);
   const U = (await db.collection("users").get()).docs; console.log("users", st(U.map(d => B(d.data())))); campos(U.map(d => d.data()), "users campos:");
@@ -267,7 +267,7 @@ if (process.env.CODE === "tema") { initializeApp({ credential: cert(JSON.parse(p
 if (process.env.CODE === "lzc") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const U = (await db.collection("users").get()).docs.map(d => { const x = d.data() || {}, r = x.registro || {}, a = x.actividad || {};
     return { u: d.id, n: r.nombre || "", pl: r.plan || "", pp: r.planPor || "", f: r.fecha || "", rg: r.rango || "", li: r.linea || [], pu: r.patrocinadorUid || "", ap: x.apE || "", at: a.t || 0, sa: x.soloAdm || 0, ir: (x.ir || {}).p || null, irm: (x.ir || {}).med || null } });
-  const cr = ((await db.doc("team/constres").get()).data() || {}).m || {};
+  const cr = (d0 => d0.j ? JSON.parse(d0.j) : (d0.m || {}))((await db.doc("team/constres").get()).data() || {});
   const lid = (await db.doc("team/liderazgo").get()).data() || {};
   const red = (await db.collection("red").get()).docs.map(d => { const x = d.data() || {}; return { k: d.id, n: x.n, t: x.t, pl: x.pl, lv: x.lv, sp: x.sp, u: x.u || "", ek: x.ek || "", wk: x.wk || "", an: x.an || [], au: x.au || [], dp: x.dp || "", in: x.in || "" } });
   const out = JSON.stringify({ U, cr, lid: { L: lid.L || {}, asis: lid.asis || null }, red, t: Date.now() });
@@ -279,7 +279,7 @@ if (process.env.CODE === "lzc") { initializeApp({ credential: cert(JSON.parse(pr
 if (process.env.CODE === "analisis") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const U = (await db.collection("users").get()).docs.map(d => { const x = d.data() || {}, r = x.registro || {}, a = x.actividad || {}, ir = x.ir || {};
     return { u: d.id, n: r.nombre || "", pl: r.plan || "", f: r.fecha || "", rg: r.rango || "", ap: x.apE || "", a: { hoy: a.hoy, racha: a.racha, dias7: a.dias7, semana: a.semana, t: a.t, emb: a.emb ? a.emb.c : null, crm: a.crm }, ir: ir.p || null, sa: x.soloAdm || 0 } });
-  const crD = (await db.doc("team/constres").get()).data() || {}; let cr = crD.m || {};
+  const crD = (await db.doc("team/constres").get()).data() || {}; crD.b = crD.bt || crD.b; let cr = crD.j ? JSON.parse(crD.j) : (crD.m || {});
   // 27 dic: si el resumen tiene más de 6 h (constres con error), lee la colección completa.
   if (!(+crD.b > Date.now() - 6 * 36e5)) { cr = {}; (await db.collection("constancia").get()).docs.forEach(d => cr[d.id] = d.data()); console.log("constancia directa (resumen viejo)"); }
   const mA = new Date(Date.now() - 6 * 36e5).toISOString().slice(0, 7), mB = new Date(Date.now() + 9 * 864e5 - 6 * 36e5).toISOString().slice(0, 7), tu = { s: {} };
@@ -323,7 +323,7 @@ if (process.env.CODE === "rep") { initializeApp({ credential: cert(JSON.parse(pr
     for (const x of rec.slice(0, 15)) { let ex = "-", st = ""; if (x.rep.u) { const t = await db.doc(`users/${x.rep.u}/crm/${x.id}`).get(); ex = t.exists ? "si" : "NO"; st = t.exists ? (t.data().stage || "") : ""; }
       console.log(" hace", Math.round((now - x.rep.t) / 60000), "min · st", x.rep.st, "· repP", x.repP, "· upd hace", Math.round((now - (x.updated || 0)) / 60000), "min · copia", ex, st); } }
   process.exit(0); }
-if (process.env.CODE === "reloj") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore(); const m = (await db.doc("push_meta/reloj").get()).data() || {}, c = (await db.doc("team/constres").get()).data() || {}; console.log("reloj hace", m.u ? Math.round((Date.now() - m.u) / 60000) + " min" : "-", "· estados", JSON.stringify(m.e || {}), "· diarios", JSON.stringify(m.d || {}), "· constres hace", c.b ? Math.round((Date.now() - c.b) / 60000) + " min" : "-"); process.exit(0); }
+if (process.env.CODE === "reloj") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore(); const m = (await db.doc("push_meta/reloj").get()).data() || {}, c = (await db.doc("team/constres").get()).data() || {}; console.log("reloj hace", m.u ? Math.round((Date.now() - m.u) / 60000) + " min" : "-", "· estados", JSON.stringify(m.e || {}), "· diarios", JSON.stringify(m.d || {}), "· constres hace", (c.bt||c.b) ? Math.round((Date.now() - (c.bt||c.b)) / 60000) + " min" : "-"); process.exit(0); }
 if (process.env.CODE === "lluvia") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const m = (await getFirestore().doc("push_meta/lluvia").get()).data() || {}; console.log("lluvia fx:", JSON.stringify(m.fx || null), "· hace", m.fx ? Math.round((Date.now() - m.fx.t) / 60000) + " min" : "-"); process.exit(0); }
 const sa = JSON.parse(process.env.FIREBASE_SA), tk = (await cert(sa).getAccessToken()).access_token, H = { Authorization: "Bearer " + tk };
 const B = "https://firebaserules.googleapis.com/v1/";
