@@ -453,6 +453,8 @@ export function avDestino(modo, m) {
   if (/^lzg/.test(modo)) return /compromiso/i.test(t) ? "comp" : "lzg";
   if (modo === "viaje") return "via";
   if (modo === "tut") return "tut";
+  if (modo === "cons") return "cons";
+  if (modo === "y27") return "y27";
   if (modo === "crec") return "crec";
   if (modo === "lluvia") return "camp";
   if (modo === "sinapp") return "snv";
@@ -1173,6 +1175,46 @@ async function main() {
         salida.push([d.id, x.tk, { title: "📚 " + primer(c.nombre) + ", tiene " + (f === 1 ? "1 tutorial pendiente" : f + " tutoriales pendientes"), body: "Son cortos y le ayudan a usar la app y la plataforma. Véalos en Academia › Tutoriales.", v: "tut" }]); }
       console.log("Con tutoriales pendientes:", n0);
     }
+  } else if (modo === "cons") {
+    // 29 dic (Edwin): lunes 8 a.m. HN · al patrocinador, sus directos que van en 0 días la semana pasada o que bajaron mucho.
+    // No salen: nuevos de menos de 7 días, clientes (sin abrir la app en 14 días), ahorro pendiente. Guarda push/{pat}.cons {t, l} (privado).
+    const hn = new Date(Date.now() - 6 * 36e5); hn.setUTCHours(0, 0, 0, 0);
+    const lun = new Date(hn.getTime() - ((hn.getUTCDay() + 6) % 7) * 864e5), wk0 = lun.toISOString().slice(0, 10), wk1 = new Date(lun.getTime() - 7 * 864e5).toISOString().slice(0, 10);
+    const C = {}; (await db.collection("constancia").get()).docs.forEach(d => { C[d.id] = d.data(); });
+    const users = (await db.collection("users").get()).docs.map(d => ({ uid: d.id, ...d.data() }));
+    const { claveDe } = await import("./aprobar.mjs");
+    const pend = new Set(); try { for (const r of await leerAhorro(db)) for (const k of r.k || []) if (k) pend.add(k); } catch (e) { console.log("sin ahorro.enc"); }
+    let pr = []; try { pr = ((JSON.parse(fs.readFileSync(new URL("../../data/team.json", import.meta.url))).config || {}).pruebas) || []; } catch (e) {}
+    const G = {}, ms = Date.now(); let n0 = 0, nb = 0;
+    for (const u of users) {
+      const R = u.registro || {}, pat = R.patrocinadorUid, nm = R.nombre || ""; if (!pat || !nm || u.soloAdm || ADMINS.includes(String(u.email || "").toLowerCase())) continue;
+      if (R.fecha && ms - Date.parse(R.fecha) < 7 * 864e5) continue;
+      const ks = claveDe(u); if (ks.some(k => pend.has(k) || pr.includes(k))) continue;
+      const c = C[u.uid]; if (!c || !(+c.u > ms - 14 * 864e5)) continue; // cliente o inactivo hace mucho: fuera
+      let k = "";
+      if ((c.wk || "") < wk1) k = "0";
+      else if (c.wk === wk1) { if (!(+c.semComp)) k = "0"; else if ((+c.pSemPts || 0) >= 15 && (+c.semPts || 0) <= (+c.pSemPts) * 0.4) k = "b"; }
+      else if (c.wk === wk0 && c.pwk === wk1 && c.pSemPts === 0) k = "0";
+      if (!k) continue; k === "0" ? n0++ : nb++;
+      (G[pat] = G[pat] || []).push({ u: u.uid, n: nm, k, a: +c.pSemPts || 0, b: c.wk === wk1 ? (+c.semPts || 0) : 0, d: c.wk === wk1 ? (+c.semComp || 0) : 0 });
+    }
+    const P = {}; (await db.collection("push").get()).docs.forEach(d => P[d.id] = d.data());
+    for (const [pat, L] of Object.entries(G)) {
+      if (!DRY) await db.doc("push/" + pat).set({ cons: { t: ms, w: wk1, l: L.slice(0, 40) } }, { merge: true });
+      const x = P[pat]; if (!x || !x.tk) continue; hist[pat] = x.h || [];
+      const nms = L.slice(0, 3).map(z => primer(z.n)).join(", "), N = L.length;
+      salida.push([pat, x.tk, pick([
+        { title: `📉 ${N === 1 ? "1 de sus directos necesita" : N + " de sus directos necesitan"} una llamada esta semana`, body: `${nms}${N > 3 ? " y " + (N - 3) + " más" : ""}. Una llamada a tiempo cambia la semana. Toque para escribirles.`, v: "cons" },
+        { title: `📞 Esta semana llame a ${nms}${N > 3 ? " y " + (N - 3) + " más" : ""}`, body: `${N === 1 ? "Bajó" : "Bajaron"} su constancia la semana pasada. Toque para ver la lista con su mensaje listo.`, v: "cons" }], pat + wk0)]);
+    }
+    console.log("Constancia → patrocinadores:", Object.keys(G).length, "· en 0:", n0, "· bajaron:", nb);
+  } else if (modo === "y27") {
+    // 29 dic (Edwin): 31 dic 9:00 p.m. HN se abre Mi Año 2027 para todos → aviso a todos con token.
+    const P = (await db.collection("push").get()).docs.filter(d => d.data().tk);
+    for (const d of P) { const x = d.data(); hist[d.id] = x.h || [];
+      salida.push([d.id, x.tk, pick([
+        { title: "🚀 Ya puede planificar su 2027", body: "Su año empieza con una decisión. Abra la app, firme su Mi Año 2027 y planifique su mes de enero.", v: "y27" },
+        { title: "🎆 ¡Su 2027 empieza hoy!", body: "Entre a la app y haga su Mi Año 2027: su meta, su rango y su ruta. Después, su plan de enero.", v: "y27" }], d.id)]); }
   } else { console.log("Modo desconocido:", modo); process.exit(1); }
 
   console.log(`${salida.length} avisos para enviar${DRY ? " (prueba, no se envían)" : ""}.`);

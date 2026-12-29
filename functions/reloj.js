@@ -43,6 +43,8 @@ const DIARIOS = [
   ["viaje", "11:00", async () => en("viaje"), h => h.dia === 6],
   ["tut", "10:00", async () => en("tut"), h => h.dia === 3],
   ["crec", "20:00", async () => en("crec"), h => h.dia === 0],
+  ["cons", "8:00", async () => en("cons"), h => h.dia === 1], // 29 dic: alerta de constancia al patrocinador (lunes)
+  ["y27", "21:00", async () => en("y27"), h => h.f === "2026-12-31"], // 29 dic: se abre Mi Año 2027
   ["lzs1", "13:20", async () => en("lzg-sync")],
   ["lzs2", "16:20", async () => en("lzg-sync")],
   ["racha", "19:00", async () => { await en("racha"); await en("rhito"); }],
