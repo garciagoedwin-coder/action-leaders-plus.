@@ -2707,6 +2707,15 @@ body.f20 #rutCard.rutFija>.vm6{display:none!important}
 body.acc3 #tasks .task.t3c{background:color-mix(in srgb,#16A34A 9%,var(--surface));box-shadow:inset 0 0 0 1px color-mix(in srgb,#16A34A 28%,transparent);border-radius:14px;margin:5px 0;border-bottom:0!important;padding-left:10px!important;padding-right:10px!important}
 body.acc3 #tasks .task.t3c .grow{color:color-mix(in srgb,#16A34A 70%,var(--ink))}
 body.acc3 #tasks .task.t3c .grow .small{color:color-mix(in srgb,#16A34A 60%,var(--muted))}
+body.rd7 .rd7R #rutRacha{display:none!important}
+html body.rd7 .rd7R #tasks .task,html body.rd7 .rd7R #tasks .task.t3c,html body.rd7 .rd7R #tasks .task.dAcc{padding:10px 6px 10px 0!important;margin:0!important;background:transparent!important;box-shadow:none!important;border-radius:0}
+html body.rd7 .rd7R #tasks .task.rdNx{margin:4px -10px!important;padding:10px 10px 10px 10px!important;border-radius:16px;background:color-mix(in srgb,#DC2626 6%,var(--surface))!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,#DC2626 32%,transparent)!important}
+html body.rd7 .rd7R #tasks .task.rdNx:not(.rdLast)::after{left:25px}
+html body.rd7 .rd7R #tasks .task:not(.rdOk)>.check,html body.rd7 .rd7R #tasks .task:not(.rdOk)>.step-n{border-color:#DC2626;color:#DC2626;background:color-mix(in srgb,#DC2626 8%,var(--surface))}
+html body.rd7 .rd7R #tasks .task.rdNx>.check,html body.rd7 .rd7R #tasks .task.rdNx>.step-n{background:#DC2626;border-color:#DC2626;color:#fff;animation:rdAl 1.6s ease-out infinite}
+@keyframes rdAl{0%{box-shadow:0 0 0 0 color-mix(in srgb,#DC2626 55%,transparent)}100%{box-shadow:0 0 0 10px transparent}}
+@media (prefers-reduced-motion:reduce){html body.rd7 .rd7R #tasks .task.rdNx>.check,html body.rd7 .rd7R #tasks .task.rdNx>.step-n{animation:none}}
+body.rd7 .rd7R .rdNl{color:#DC2626}
 /* 29 nov · Inicio limpio: carrusel HOY parejo (todas del mismo tamaño) */
 .h4{display:flex;flex-direction:column;gap:6px}.h4[hidden]{display:none!important}#v-inicio.simple>#h4,#v-inicio>#h4{order:1}
 .h4H{display:flex;justify-content:space-between;font:800 11px Figtree,sans-serif;letter-spacing:.14em;color:var(--muted);padding:0 4px}#h4C{color:var(--brand)}
@@ -15332,7 +15341,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261230142230";var busy=false,pend=null;
+(function(){var V="20261230163320";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -15340,7 +15349,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;max-width:520px;margin:0 auto;background:#17161B;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px";
   d.innerHTML='<span style="flex:1">✨ Hay una versión nueva de la app</span><button style="background:#2AC1F1;color:#10222b;border:0;border-radius:999px;padding:8px 14px;font-weight:800">Actualizar</button>';
   d.querySelector("button").onclick=function(){var b=d.querySelector("button");b.disabled=true;b.textContent="Actualizando…";try{location.replace(t)}catch(e){location.reload()}};document.body.appendChild(d)}
- function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261230142230"')>=0?u:null}).catch(function(){return null})}
+ function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261230163320"')>=0?u:null}).catch(function(){return null})}
  function chk(){if(busy)return;busy=true;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
   if(!t||t===V||(t.length===V.length&&t<V))return;
   if(Date.now()-(window._updT||0)<90000)return;window._updT=Date.now();
