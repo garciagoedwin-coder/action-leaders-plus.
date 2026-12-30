@@ -7,6 +7,35 @@ import crypto from "crypto";
 // Análisis para el Training: todo sale CIFRADO con la llave pública PK (solo quien tiene la privada lo lee). El log público no muestra datos.
 // Hábitos (20 nov): quién usa Mis hábitos. Salida CIFRADA (pk). Textos propios NO salen (privados): solo los sugeridos.
 
+// uso (30 dic): qué funciones se usan de verdad. Solo conteos, sin nombres.
+if (process.env.CODE === "uso") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  const now=Date.now(), d30=now-30*864e5, d60=now-60*864e5, tms=v=>{if(!v)return 0;if(typeof v==="number")return v;if(v.toMillis)return v.toMillis();const x=Date.parse(v);return isNaN(x)?0:x};
+  const cnt=async q=>{try{return (await q.count().get()).data().count}catch(e){return "err:"+String(e.code||e.message).slice(0,30)}};
+  const us=(await db.collection("users").get()).docs.map(d=>({id:d.id,...d.data()})).filter(u=>(u.registro||{}).nombre);
+  const act30=us.filter(u=>tms((u.actividad||{}).t)>d30).length;
+  console.log("socios registrados",us.length,"· activos 30 días",act30);
+  const F=k=>us.filter(u=>u[k]!=null&&u[k]!==false&&!(typeof u[k]==="object"&&!Object.keys(u[k]).length)).length;
+  console.log("users con campo: metas",F("metas"),"comp",F("comp"),"viaj",F("viaj"),"sol",F("sol"),"lzG",F("lzG"),"ir",F("ir"),"irSim",F("irSim"),"ciudad",F("ciudad"));
+  const refs=us.map(u=>db.doc("users/"+u.id+"/datos/perfil")); const P=[]; for(let i=0;i<refs.length;i+=100)P.push(...await db.getAll(...refs.slice(i,i+100)));
+  const pf=P.map(x=>x.exists?x.data():{}); const G=f=>pf.filter(f).length;
+  console.log("perfil: hábitos",G(x=>x.hab&&(x.hab.l||[]).length),"· networker",G(x=>x.np&&x.np.v&&Object.keys(x.np.v).length),"· declaración alguna vez",G(x=>x.dec),"· declaración 7 días",G(x=>x.dec&&x.dec.d>=new Date(now-7*864e5).toISOString().slice(0,10)),"· audios",G(x=>x.au),"· frase historia",G(x=>x.histFrase),"· gestiones Hoy llame",G(x=>x.gest&&Object.keys(x.gest).length),"· tutoriales",G(x=>x.tut&&Object.keys(x.tut).length),"· acción del día decA",G(x=>x.decA),"· catsP",G(x=>(x.catsP||[]).length));
+  for(const k of ["suenos","sala","prospectos","citas","rsvp","lleg","llPase","crm"])console.log("grupo",k,await cnt(db.collectionGroup(k)));
+  const sn=(await db.collectionGroup("suenos").select("t").get()).docs; console.log("sueños: dueños",new Set(sn.map(d=>d.ref.parent.parent.id)).size,"· nuevos 60 días",sn.filter(d=>tms(d.data().t)>d60).length);
+  const ci=(await db.collectionGroup("citas").select("tipo","fecha","lz","l3","res").get()).docs.map(d=>d.data()); const ci60=ci.filter(c=>Date.parse(c.fecha||"")>d60);
+  const by=(a,f)=>{const o={};a.forEach(x=>{const k=f(x);o[k]=(o[k]||0)+1});return JSON.stringify(o)};
+  console.log("citas 60 días",ci60.length,by(ci60,c=>c.lz?"lanz":c.l3?"l3":(c.tipo||"?")),"· con resultado",ci60.filter(c=>c.res).length);
+  const sa=(await db.collectionGroup("sala").select("t").get()).docs; const s60=sa.filter(d=>tms(d.data().t)>d60);
+  console.log("sala 60 días: virtual",s60.filter(d=>d.id.startsWith("v_")).length,"· página/membresía m_",s60.filter(d=>d.id.startsWith("m_")).length,"· sala vieja",s60.filter(d=>!/^[vm]_/.test(d.id)).length);
+  const pr=(await db.collectionGroup("prospectos").select("t","fecha").get()).docs; console.log("prospectos desde página: total",pr.length,"· 60 días",pr.filter(d=>tms(d.data().t||d.data().fecha)>d60).length);
+  const l3=(await db.collection("llamadas3").get()).docs.map(d=>d.data()); const l60=l3.filter(x=>tms(x.t||x.creado)>d60);
+  console.log("llamadas3 60 días",l60.length,by(l60,x=>x.lzT==="pres"?"presNeg":x.lz||x.lzE?"lanz":x.lzXi?"invEsp":"l3"));
+  const ev=(await db.collection("agendaEv").get()).docs.map(d=>d.data()); const e60=ev.filter(x=>Date.parse(x.fecha||"")>d60&&x.fecha<"2099");
+  console.log("agendaEv 60 días",e60.length,by(e60,x=>x.bx?"bx":x.tipo),"· reuniones equipo",ev.filter(x=>x.tipo==="equipo").length);
+  for(const k of ["evFoto","perfiles","reservas","red","apal","invitaciones","eventoStaff","snvd","aprob"])console.log("col",k,await cnt(db.collection(k)));
+  const cr=(await db.doc("team/constres").get()).data()||{}; const M=cr.j?JSON.parse(cr.j):(cr.m||{}); const C=Object.values(M);
+  const H=f=>C.filter(f).length, ok=o=>o&&Object.keys(o).length;
+  console.log("constancia",C.length,"· npc",H(x=>ok(x.npc)),"· npl",H(x=>ok(x.npl)),"· npLk",H(x=>x.npLk),"· aul",H(x=>ok(x.aul)),"· auc",H(x=>ok(x.auc)),"· aur",H(x=>ok(x.aur)),"· est",H(x=>x.est),"· gs",H(x=>x.gs),"· rh",H(x=>x.rh),"· cl",H(x=>x.cl),"· comp",H(x=>x.comp),"· svY",H(x=>x.svY),"· svE>0",H(x=>x.svE>0),"· tu",H(x=>x.tu),"· rc",H(x=>x.rc),"· irVal",H(x=>ok(x.irVal)),"· aud",H(x=>ok(x.aud)));
+  process.exit(0) }
 // aud (6 dic): por audio de la Audioteca, cuántos lo terminaron, cuántos lo llevan hoy, ❤️, 💬 y calificaciones. Solo conteos.
 if (process.env.CODE === "redanc") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const q = (await db.collection("red").get()).docs.map(d => { const x = d.data(); return { n: x.n || "", sp: x.sp || "", t: x.t || "", an: x.an || [] } });
