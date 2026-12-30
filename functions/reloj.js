@@ -40,7 +40,6 @@ const DIARIOS = [
   ["inc1", "9:00", async () => en("inc1")],
   ["sinapp", "9:47", async () => en("sinapp")],
   ["lzg", "10:00", async () => en("lzg")],
-  ["viaje", "11:00", async () => en("viaje"), h => h.dia === 6],
   ["tut", "10:00", async () => en("tut"), h => h.dia === 3],
   ["crec", "20:00", async () => en("crec"), h => h.dia === 0],
   ["cons", "8:00", async () => en("cons"), h => h.dia === 1], // 29 dic: alerta de constancia al patrocinador (lunes)
@@ -66,7 +65,7 @@ async function ciclo(db) {
     await fn();
   }
   // Cada 15 min
-  await en("agenda"); await en("equipo");
+  await en("agenda");
   if (await correr("constres.mjs")) await en("rc3");
   await en("turnos"); await en("pon");
   await en("curso"); await en("logros"); await en("clped"); // 2 dic: pedidos del compromiso de líderes v3

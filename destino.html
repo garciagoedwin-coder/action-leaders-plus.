@@ -169,7 +169,7 @@ a{color:inherit;text-decoration:none}img{display:block;max-width:100%}button{fon
  <p id="clTx">Escríbeme y te ayudo a elegir tu plan en 5 minutos.</p>
  <div class="bs"><a class="btn bo" id="reg" href="#" target="_blank" rel="noopener">🎟️ Quiero empezar</a>
   <a class="btn bw" id="wa" href="#">💬 Escribirle a <span class="hf">mi guía</span></a>
-  <button type="button" class="btn b2" id="llam">📞 Prefiero que me llamen</button>
+  <button type="button" class="btn b2" id="llam" hidden>📞 Prefiero que me llamen</button>
   <form class="lead" id="lead" hidden><input id="ln" placeholder="Tu nombre" maxlength="60" autocomplete="name"><div class="row"><select id="lc"><option value="504">🇭🇳 +504</option><option value="502">🇬🇹 +502</option><option value="503">🇸🇻 +503</option><option value="505">🇳🇮 +505</option><option value="506">🇨🇷 +506</option><option value="507">🇵🇦 +507</option><option value="52">🇲🇽 +52</option><option value="1">🇺🇸 +1</option><option value="34">🇪🇸 +34</option><option value="44">🇬🇧 +44</option></select><input id="lt" type="tel" inputmode="tel" placeholder="WhatsApp" maxlength="20"></div>
    <button class="btn b1" id="lBtn" type="submit" style="min-height:50px">Quiero que me contacten</button></form>
   <div class="ok" id="ok">🎉 ¡Listo! Pronto te escribirán por WhatsApp.</div></div>
@@ -253,7 +253,7 @@ const waTxt=()=>`Hola${hostF?" "+hostF:""} 😊\n\n${first?"Soy "+first+". ":""}
 const waGo=e=>{e.preventDefault();save({como:"whatsapp"},true);const t=encodeURIComponent(waTxt());location.href=hostWa.length>=8?`https://wa.me/${hostWa}?text=${t}`:`https://wa.me/?text=${t}`};
 $("wa").onclick=waGo;$("sWa").onclick=waGo;
 if(ref){$("reg").href=ref;$("reg").onclick=()=>{save({como:"registro"},true)}}else{$("reg").onclick=e=>{e.preventDefault();waGo(e)}}
-$("llam").onclick=()=>{$("lead").hidden=false;$("llam").hidden=true;$("ln").value=pName||"";$("ln").focus()};
+if($("llam"))$("llam").onclick=()=>{$("lead").hidden=false;$("llam").hidden=true;$("ln").value=pName||"";$("ln").focus()};
 $("lead").onsubmit=async e=>{e.preventDefault();const n=$("ln").value.trim(),t=$("lt").value.replace(/\D/g,"");if(n.length<2||t.length<6){alert("Escribe tu nombre y tu número de WhatsApp.");return}
  if(!(db&&P&&P.uid)){alert("Escríbenos por WhatsApp, por favor.");return}const b=$("lBtn");b.disabled=true;b.textContent="Enviando…";
  try{await addDoc(collection(db,"users",P.uid,"prospectos"),{nombre:n.slice(0,79),cc:$("lc").value,tel:t.slice(0,20),interes:"Ambos",t:Date.now()});save({como:"lider"},true);$("lead").hidden=true;$("ok").style.display="block"}
