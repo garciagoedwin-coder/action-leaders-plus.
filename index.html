@@ -8378,7 +8378,7 @@ const DECL0=[["¡YO SOY {UN GANADOR|UNA GANADORA}!","¡YO SOY {UN LÍDER|UNA LÍ
  ["¡SOY {PRÓSPERO|PRÓSPERA}!","¡SOY ABUNDANTE!","¡SOY {UN LÍDER|UNA LÍDER}!","¡SOY *IMPARABLE*!"],
  ["¡ESTOY FORMANDO UNA GENERACIÓN DE *LÍDERES EXTRAORDINARIOS*!"],
  ["¡ESTOY {LISTO|LISTA}!","¡ESTOY {PREPARADO|PREPARADA}!","¡ESTE ES MI *MOMENTO*!"]];
-const declHN=()=>new Date(Date.now()-6*36e5),declHoy=()=>{const d=declHN();return d.toISOString().slice(0,10)};
+const declHN=()=>new Date(Date.now()-6*36e5),declHoy=()=>dkey(new Date()); // 31 dic: mismo día que la rutina (fecha del teléfono)
 function declHecha(){return !!(profile.dec&&profile.dec.d===declHoy())}
 function declRacha(){const x=profile.dec;if(!x||!x.d)return 0;const ay=new Date(Date.parse(declHoy()+"T12:00:00Z")-864e5).toISOString().slice(0,10);return x.d===declHoy()||x.d===ay?(+x.r||0):0}
 function declTx(t){const g=profile.decG==="f"?1:0;return esc(t.replace(/\{([^|}]*)\|([^}]*)\}/g,(m,a,b)=>g?b:a)).replace(/\*([^*]+)\*/g,'<span class="dg">$1</span>')}
@@ -12924,9 +12924,9 @@ function spRutHTML(done){const a=spCfg();if(spFin())return `<br><span class="chi
   if(done&&!spM5())return "";
   if(done){const pc=p&&p.dur?Math.min(94,Math.round(p.m*100/p.dur)):0,fl=p&&p.dur?Math.max(1,Math.ceil((p.dur*.95-p.m)/60000)):0;
     return `<br><button type="button" class="npRut" data-spe="1">🎧 <b>Termine su audio de hoy</b>${pc?` · va en ${pc} %`:""}${fl?` · le faltan ${fl} min`:""} ▶</button>`}
-  const PC=spPct();if(PC){const pc=p&&p.dur?Math.min(99,Math.round(p.m*100/(p.dur*PC))):0;return `<br><button type="button" class="npRut" data-spe="1">🎧 ${pc?`Siga escuchando su audio de hoy · <b>va en ${pc} %</b>`:`<b>Escuche su audio de hoy</b> · completo (${Math.round(PC*100)} %)`} ▶</button>`}
+  const PC=spPct();if(PC){const pc=p&&p.dur?Math.min(99,Math.round(p.m*100/(p.dur*PC))):0;return `<br><button type="button" class="npRut" data-spe="1">🎧 <span style="flex:1;min-width:0">${pc?`Siga escuchando su audio de hoy · <b style="white-space:nowrap">va en ${pc} %</b>`:`<b>Escuche su audio de hoy</b> · completo (${Math.round(PC*100)} %)`}</span> ▶</button>`}
   const mn=spMin(),pc=p&&p.l?Math.min(99,Math.round(p.l*100/mn)):0;
-  return `<br><button type="button" class="npRut" data-spe="1">🎧 ${pc?`Siga escuchando su audio de hoy · <b>va en ${pc} %</b>`:`<b>Escuche su audio de hoy</b> · cuenta a los ${Math.round(mn/60000)} min`} ▶</button>`}
+  return `<br><button type="button" class="npRut" data-spe="1">🎧 <span style="flex:1;min-width:0">${pc?`Siga escuchando su audio de hoy · <b style="white-space:nowrap">va en ${pc} %</b>`:`<b>Escuche su audio de hoy</b> · cuenta a los ${Math.round(mn/60000)} min`}</span> ▶</button>`}
 function spOido(i){const x=spLista()[i];if(!x)return false;return spOy().includes(spK(x))||(i===spIdx()&&spM5())}
 function atHTML(){const L=spLista();if(!L.length)return "";const k=spIdx(),on=spOn(),hoy=L[k];
   const st=i=>spOido(i)?"ok":i===k&&on?"hoy":"lk";
@@ -15343,7 +15343,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261230233133";var busy=false,pend=null;
+(function(){var V="20261230234902";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
