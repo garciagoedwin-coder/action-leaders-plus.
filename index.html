@@ -3432,7 +3432,7 @@ async function abrirFlyHoy(){const e=presHoyPend()||presHoyL()[0];if(!e){toast("
   if(key!==flyHoyK||!flyHoyF){flyHoyF=null;try{const cv=await presCanvas(e,"h");const b=await new Promise(ok=>cv.toBlob(ok,"image/jpeg",.9));flyHoyF=new File([b],"Presentacion-"+e.fecha+"-historia.jpg",{type:"image/jpeg"});flyHoyK=key}catch(x){}}
   const box=$("#fhImg");if(box){if(flyHoyF){box.innerHTML="";const im=new Image();im.src=URL.createObjectURL(flyHoyF);im.style.cssText="width:100%;height:100%;object-fit:cover";box.appendChild(im)}else box.innerHTML='<span class="small" style="color:#fff">No se pudo crear el flyer</span>'}}
 setInterval(()=>{try{if(!fbUser||TODAY<HFLY_DESDE)return;const k=!!presHoyPend();if(k!==window._phk){window._phk=k;renderTasks()}}catch(e){}},120000);
-function renderTasks(){setTimeout(()=>{try{bellPinta()}catch(e){}},600);setTimeout(()=>{try{f20Pinta()}catch(e){}},60);try{crHoy()}catch(e){}if(histSync())saveDay();try{if(declRutOn()&&!day.decl&&declHecha()){day.decl=1;saveDay()}}catch(e){}
+function renderTasks(){setTimeout(()=>{try{bellPinta()}catch(e){}},600);setTimeout(()=>{try{f20Pinta()}catch(e){}},60);try{crHoy()}catch(e){}if(histSync())saveDay();try{if(declRutOn()&&!day.decl&&declHecha()){day.decl=1;saveDay()}else if(declRutOn()&&day.decl&&!declHecha()&&!window._declChk&&store.uid){window._declChk=1;setTimeout(()=>{declSyncT=0;declSync()},2500)}}catch(e){}
   // 9 dic (caso Karla): el audio quedó «terminado» en el perfil pero el punto de la rutina no se guardó → se marca solo.
   try{if(!day.audio&&(spM5()||spFin())){day.audio=1;saveDay()}}catch(e){}
   const declRow=declRutOn()?(()=>{const dn=!!day.decl;let rc=0;try{rc=declRacha()}catch(e){}
@@ -8389,6 +8389,8 @@ async function declSync(){if(!store.db||!store.uid||declHecha()||Date.now()-decl
   try{const d=store.mine().doc("perfil"),s=d.srv?await d.srv():await d.get(),r=s.exists?s.data():null;if(!r)return;const hoy=declHoy();let ch=false;
     if(r.dec&&r.dec.d===hoy&&!declHecha()){profile.dec=r.dec;ch=true}
     if(r.decA&&r.decA.d===hoy&&!declAcc()){profile.decA=r.decA;ch=true}
+    // 31 dic: marca de la rutina de hoy sin declaración real en el servidor (error de zona horaria) → se quita
+    try{if(declRutOn()&&day&&day.decl&&!(r.dec&&r.dec.d===hoy)){day.decl=0;saveDay();setTimeout(()=>{try{renderTasks()}catch(x){}},50)}}catch(e){}
     if(ch){const el=$("#declStrip");if(el)el.dataset.k="";declStrip();try{declAccMarca()}catch(e){}}}catch(e){declSyncT=Date.now()-19*60e3;setTimeout(declSync,61e3)}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(declSync,1500)});
 function declStrip(){const el=$("#declStrip");if(!el)return;if(!store.uid||esSoloAdminYo()||declRutOn()){el.hidden=true;return} // 18 nov: desde DECL_RUT la declaración vive en la rutinaif(!declHecha())setTimeout(declSync,800);
