@@ -13556,7 +13556,7 @@ async function sendIA(){const text=$("#iaInput").value.trim();if(!text||busy)ret
 function setSeg(id,k){document.querySelectorAll("#"+id+" button").forEach(b=>b.setAttribute("aria-selected",b.dataset.k===k))}
 // ===== 30 dic: REDISEÑO (aprobado por Edwin) · primero solo admins + cuenta de prueba. Para todos: RD7_TODOS=true y publicar. Especificación: proyecto claude/rediseno-app-2027.md
 const RD7_TODOS=true;
-function rd7On(){try{return !!fbUser&&(RD7_TODOS||!!isAdmin||yoPrueba())}catch(e){return false}}
+function rd7On(){try{if(RD7_TODOS)return true;return !!fbUser&&(!!isAdmin||yoPrueba())}catch(e){return false}}
 const RD_SVG={bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.6c2 .8 3.2 2.6 3.6 5.4"/>',trofeo:'<path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>',birrete:'<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5M22 9v6"/>',estrella:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'};
 function rdBtn(b,ic,t){b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${RD_SVG[ic]}</svg>${t}`}
 // 30 dic (rediseño): rutina tipo camino (todos los pasos visibles, línea que se pone verde, «👉 SIGUIENTE» resaltado)
@@ -13632,6 +13632,7 @@ function rdCrear(){const g=(()=>{try{return evaPuedeGran()}catch(e){return false
 function rdRef(){openSheet(`<p class="eyebrow">MI CUENTA</p><h2 style="margin:2px 0 6px">🔗 Mi link de inCruises</h2><p class="small muted" style="margin:0 0 10px">Es el link con el que sus prospectos se inscriben. Se usa en «Inscribir a alguien», Mi página y la presentación.</p>
   <div class="field"><input class="inp" id="rdRefI" type="url" value="${esc(profile.ref||"")}" placeholder="https://..."></div><button class="btn" id="rdRefG" style="width:100%">Guardar</button><button class="btn ghost" data-close style="width:100%;margin-top:8px">Cerrar</button>`,()=>{
   $("#rdRefG").onclick=()=>{const v=$("#rdRefI").value.trim();if(v&&!/^https?:\/\//i.test(v)){toast("Pegue el link completo (empieza con https://)");return}profile.ref=v;store.set("perfil",profile);try{renderRef()}catch(e){}closeSheet();toast(v?"Link guardado ✅":"Link borrado")}})}
+try{rd7Init()}catch(e){}
 function go(v){if(!window._rd7I&&!window._rd7G){window._rd7G=1;try{rd7Init()}catch(e){}window._rd7G=0;if(window._rd7I)return}if(v!=="equipo"){document.body.classList.remove("rdLid");window._rdLid=0}document.querySelectorAll("section.view").forEach(s=>s.hidden=s.id!=="v-"+v);setTimeout(()=>{if(v==="inicio"){try{incStrip()}catch(e){}try{cieStrip()}catch(e){}try{declStrip()}catch(e){}try{cmpStrip()}catch(e){}try{window._h4S="";h4Pinta()}catch(e){}}try{f20Pinta()}catch(e){}try{crmNavPinta()}catch(e){}try{renderMeBtn()}catch(e){}},60);document.body.classList.toggle("vIni",v==="inicio");
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===v));$("#main").scrollTop=0;
   try{localStorage.setItem("alp:tab",v)}catch(e){}if(v==="inicio")rutShake();if(v==="suenos"){crPinta()}}
@@ -15342,7 +15343,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261230200219";var busy=false,pend=null;
+(function(){var V="20261230201329";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -15350,7 +15351,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
   d.style.cssText="position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;max-width:520px;margin:0 auto;background:#17161B;color:#fff;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px";
   d.innerHTML='<span style="flex:1">✨ Hay una versión nueva de la app</span><button style="background:#2AC1F1;color:#10222b;border:0;border-radius:999px;padding:8px 14px;font-weight:800">Actualizar</button>';
   d.querySelector("button").onclick=function(){var b=d.querySelector("button");b.disabled=true;b.textContent="Actualizando…";try{location.replace(t)}catch(e){location.reload()}};document.body.appendChild(d)}
- function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261230200219"')>=0?u:null}).catch(function(){return null})}
+ function listo(t){var u=location.pathname+"?v="+t+"&r="+Date.now();return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){return h.indexOf('var V="20261230201329"')>=0?u:null}).catch(function(){return null})}
  function chk(){if(busy)return;busy=true;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
   if(!t||t===V||(t.length===V.length&&t<V))return;
   if(Date.now()-(window._updT||0)<90000)return;window._updT=Date.now();
