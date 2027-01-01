@@ -437,6 +437,7 @@ export function msgEqz(e) {
 }
 
 // 6 nov: a dónde lleva cada aviso al tocarlo (campanita y notificación del teléfono)
+const CLRG_N = { md: "Marketing Director", smd: "Senior Marketing Director", rd: "Regional Director", nd: "National Director", id: "International Director", ed: "Executive Director", bod: "Board of Director" };
 export function avDestino(modo, m) {
   if (m && m.v) return m.v;
   const t = (m && m.title) || "";
@@ -447,7 +448,7 @@ export function avDestino(modo, m) {
   if (modo === "agenda" || modo === "equipo") return "agenda";
   if (modo === "act") return /Sistema de liderazgo|Felicidades/i.test(t) ? "lz" : "snv";
   if (modo === "sol") return /pide un cambio/i.test(t) ? "sol" : "dt";
-  if (modo === "clped") return "cl";
+  if (modo === "clped") return (m && m.v) || "cl";
   if (modo === "val") return "val";
   if (modo === "apal") return "apal";
   if (modo === "curso") return "np";
@@ -790,7 +791,22 @@ async function main() {
       }
     }
     console.log("Pedidos nuevos:", nuevos.length);
-    if (!DRY && nuevos.length) await MR.set({ s: [...YA].slice(-2000), t: Date.now() }, { merge: true });
+    // 1 ene 2027 (Edwin): cuando alguien firma su plan del mes, aviso a su PATROCINADOR DIRECTO (una vez por plan; push_meta/clped.pl).
+    // La 1.ª corrida solo marca los planes que ya existían (sin avisar) para no mandar una ola de avisos.
+    const PL = new Set(M.pl || []), plNuevos = [], pl0 = !M.pl0;
+    for (const d of L) {
+      const x = d.data(), cl = x.cl || {}; if (cl.no || !cl.pm || !(cl.v === 4 || cl.v === 3)) continue;
+      const k = cfg.id + ":" + d.id; if (PL.has(k)) continue; PL.add(k); plNuevos.push(k);
+      if (pl0) continue;
+      let pat = ""; try { const u = await db.doc("users/" + d.id).get(); pat = ((u.data() || {}).registro || {}).patrocinadorUid || ""; } catch {}
+      if (!pat || pat === d.id) continue;
+      const tk = await pushDe(pat); if (!tk) continue;
+      const rg = cl.rg && (CLRG_N[cl.rg] || ""), vm = +cl.vm || +cl.meta || 0, p = +cl.p || 0;
+      const meta = rg ? rg + (vm ? " · meta " + vm.toLocaleString("en-US") + " pts" : "") : (p ? p.toLocaleString("en-US") + " pts personales" : "su meta del mes");
+      salida.push([pat, tk, { title: "📅 " + corto(x.nombre || "Su socio") + " ya planificó su mes", body: "Va por " + meta + ". Escríbale para felicitarlo y ayudarle a cumplirlo.", v: "pmeq" }]);
+    }
+    console.log("Planes nuevos:", plNuevos.length, pl0 ? "(1.ª corrida: solo se marcan)" : "");
+    if (!DRY && (nuevos.length || plNuevos.length || pl0)) await MR.set({ s: [...YA].slice(-2000), pl: [...PL].slice(-3000), pl0: 1, t: Date.now() }, { merge: true });
   } else if (modo === "apal") {
     // 3 dic (Edwin): cierre apalancado. apal/{act_uid} {de, deN, cu, cn, pat, patN, n, st p|ok|no, nt, rt}. Privado: solo a los dos involucrados.
     vista = "apal";
