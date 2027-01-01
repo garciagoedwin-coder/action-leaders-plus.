@@ -177,6 +177,16 @@ if (process.env.CODE === "presan") { initializeApp({ credential: cert(JSON.parse
   const ek=crypto.publicEncrypt({key:"-----BEGIN PUBLIC KEY-----\n"+process.env.PK+"\n-----END PUBLIC KEY-----",oaepHash:"sha256"},k);
   const all=[ek,iv,tag,enc].map(b=>b.toString("base64")).join("."); for(let i=0;i<all.length;i+=20000)console.log("CIF"+String(i/20000).padStart(3,"0")+":"+all.slice(i,i+20000));
   await new Promise(r=>process.stdout.write("",r)); process.exit(0) }
+// LINEA (1 ene): línea de arriba de UNA persona (nombres cifrados)
+if (process.env.CODE === "linea") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(); const qs=nz(process.env.Q).split(",").filter(Boolean);
+  const all=(await db.collection("users").get()).docs; const M={}; all.forEach(x=>M[x.id]=x.data().registro||{});
+  const R=all.filter(x=>qs.every(w=>nz((x.data().registro||{}).nombre).includes(w))).map(x=>{const r=x.data().registro||{}; return {n:r.nombre,pat:r.patrocinador,patExt:r.patExt||"",linea:(r.linea||[]).map(u=>({n:(M[u]||{}).nombre||"?",rg:(M[u]||{}).rango||""}))}});
+  console.log("coinciden",R.length);
+  const k=crypto.randomBytes(32),iv=crypto.randomBytes(12),cc=crypto.createCipheriv("aes-256-gcm",k,iv),zz=(await import("zlib")).gzipSync(JSON.stringify(R)),enc=Buffer.concat([cc.update(zz),cc.final()]),tag=cc.getAuthTag();
+  const ek=crypto.publicEncrypt({key:"-----BEGIN PUBLIC KEY-----\n"+process.env.PK+"\n-----END PUBLIC KEY-----",oaepHash:"sha256"},k);
+  const all2=[ek,iv,tag,enc].map(b=>b.toString("base64")).join("."); for(let i=0;i<all2.length;i+=20000)console.log("CIF"+String(i/20000).padStart(3,"0")+":"+all2.slice(i,i+20000));
+  await new Promise(r=>process.stdout.write("",r)); process.exit(0) }
 // IC (20 nov): puntos de rutina por día del mes, solo números (personas como A, B…)
 if (process.env.CODE === "ic") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const Qs=String(process.env.Q||"").split("|").map(nz).filter(Boolean);
