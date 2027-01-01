@@ -140,6 +140,16 @@ if (process.env.CODE === "hab") { initializeApp({ credential: cert(JSON.parse(pr
   const k=crypto.randomBytes(32),iv=crypto.randomBytes(12),cc=crypto.createCipheriv("aes-256-gcm",k,iv),zz=(await import("zlib")).gzipSync(JSON.stringify(R)),enc=Buffer.concat([cc.update(zz),cc.final()]),tag=cc.getAuthTag();
   const ek=crypto.publicEncrypt({key:"-----BEGIN PUBLIC KEY-----\n"+process.env.PK+"\n-----END PUBLIC KEY-----",oaepHash:"sha256"},k);
   const all=[ek,iv,tag,enc].map(b=>b.toString("base64")).join("."); for(let i=0;i<all.length;i+=20000)console.log("CIF"+String(i/20000).padStart(3,"0")+":"+all.slice(i,i+20000)); process.exit(0) }
+// ICDIC (1 ene 2027): IC de diciembre de cada socio desde sus rutinas diarias (puntos 0-5 por día ÷ 155). Salida CIFRADA (pk).
+if (process.env.CODE === "icdic") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  const K=["historia","audio","contactos","presentaciones","seguimientos"]; const us=(await db.collection("users").get()).docs.filter(d=>(d.data().registro||{}).nombre);
+  const R=[]; await Promise.all(us.map(async d=>{ const ds=await db.collection("users").doc(d.id).collection("datos").where("__name__",">=","rutina-2026-12-01").where("__name__","<=","rutina-2026-12-31").get();
+    let pts=0,full=0,dias=0; ds.docs.forEach(x=>{const v=x.data(),n=K.reduce((a,k)=>a+Math.min(+v[k]||0,1),0); pts+=n; if(n>0)dias++; if(n===5&&(v.decl||x.id<"rutina-2026-11-23"))full++});
+    R.push({u:d.id,n:(d.data().registro||{}).nombre,pts,ic:Math.round(pts*1000/155)/10,dias,full}) }));
+  const k=crypto.randomBytes(32),iv=crypto.randomBytes(12),cc=crypto.createCipheriv("aes-256-gcm",k,iv),zz=(await import("zlib")).gzipSync(JSON.stringify(R)),enc=Buffer.concat([cc.update(zz),cc.final()]),tag=cc.getAuthTag();
+  const ek=crypto.publicEncrypt({key:"-----BEGIN PUBLIC KEY-----\n"+process.env.PK+"\n-----END PUBLIC KEY-----",oaepHash:"sha256"},k);
+  console.log("socios",R.length); const all=[ek,iv,tag,enc].map(b=>b.toString("base64")).join("."); for(let i=0;i<all.length;i+=20000)console.log("CIF"+String(i/20000).padStart(3,"0")+":"+all.slice(i,i+20000));
+  await new Promise(r=>process.stdout.write("",r)); process.exit(0) }
 // IC (20 nov): puntos de rutina por día del mes, solo números (personas como A, B…)
 if (process.env.CODE === "ic") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const Qs=String(process.env.Q||"").split("|").map(nz).filter(Boolean);
