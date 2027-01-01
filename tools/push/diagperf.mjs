@@ -140,6 +140,13 @@ if (process.env.CODE === "hab") { initializeApp({ credential: cert(JSON.parse(pr
   const k=crypto.randomBytes(32),iv=crypto.randomBytes(12),cc=crypto.createCipheriv("aes-256-gcm",k,iv),zz=(await import("zlib")).gzipSync(JSON.stringify(R)),enc=Buffer.concat([cc.update(zz),cc.final()]),tag=cc.getAuthTag();
   const ek=crypto.publicEncrypt({key:"-----BEGIN PUBLIC KEY-----\n"+process.env.PK+"\n-----END PUBLIC KEY-----",oaepHash:"sha256"},k);
   const all=[ek,iv,tag,enc].map(b=>b.toString("base64")).join("."); for(let i=0;i<all.length;i+=20000)console.log("CIF"+String(i/20000).padStart(3,"0")+":"+all.slice(i,i+20000)); process.exit(0) }
+// SISU (1 ene 2027): filas del Sistema sin cuenta (team/sisU.sin) y mes del link del grupo. Nombres CIFRADOS (pk).
+if (process.env.CODE === "sisu") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  const su=(await db.doc("team/sisU").get()).data()||{}, g=(await db.doc("sisPriv/grupo").get()).data()||{};
+  console.log("sisU.n",su.n,"sin",(su.sin||[]).length,"grupo mes",g.m||"-","link",!!g.link);
+  const k=crypto.randomBytes(32),iv=crypto.randomBytes(12),cc=crypto.createCipheriv("aes-256-gcm",k,iv),zz=(await import("zlib")).gzipSync(JSON.stringify(su.sin||[])),enc=Buffer.concat([cc.update(zz),cc.final()]),tag=cc.getAuthTag();
+  const ek=crypto.publicEncrypt({key:"-----BEGIN PUBLIC KEY-----\n"+process.env.PK+"\n-----END PUBLIC KEY-----",oaepHash:"sha256"},k); console.log("CIF000:"+[ek,iv,tag,enc].map(x=>x.toString("base64")).join("."));
+  await new Promise(r=>process.stdout.write("",r)); process.exit(0) }
 // RGS (1 ene 2027): cuentas con rango puesto a mano (registro.rango). Salida CIFRADA (pk).
 if (process.env.CODE === "rgs") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const R=(await db.collection("users").get()).docs.map(d=>({u:d.id,n:(d.data().registro||{}).nombre||"",r:(d.data().registro||{}).rango||""})).filter(x=>x.r);
