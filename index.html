@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Action Leaders">
 <script>
 /* 1 ene 2027: guardia de versión. Al abrir y al volver a la app revisa version.txt; si esta copia es vieja, muestra «Actualizando…» y carga la nueva. */
-(function(){var V="20270101114754";
+(function(){var V="20270101122704";
  window.__ALPV=V;var H=0,bz=0;
  function cov(){if(document.getElementById("alpUpd"))return;var d=document.createElement("div");d.id="alpUpd";d.style.cssText="position:fixed;inset:0;z-index:99999;background:#0b1424;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:600 17px system-ui,-apple-system,sans-serif";d.innerHTML='<div style="width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:#2AC1F1;animation:alpG 0.8s linear infinite"></div><div>Actualizando su app…</div><style>@keyframes alpG{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(d)}
  function libre(){var sh=document.getElementById("sheet"),a=document.activeElement;return (!sh||sh.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -6273,7 +6273,7 @@ function pmCardHTML(ab){const x0=clMio();const x=x0?Object.assign({},x0,{uid:sto
   const pp=+x.p||0,mm=+x.m||0,okP=pp&&vp>=pp,okE=E&&g.e>=E,okR=ph>=pr;
   const fila=(ic,t,sub,v,m,o,dat)=>`<button type="button" class="pm7R${o?" ok":""}"${dat||""}><span class="ic">${ic}</span><span class="tx"><b>${t}</b><small>${sub}</small></span><span class="v">${fmt(v)}<em> / ${kf(m)}</em></span></button>`;
   const det=ab?`<div class="pm7L">ASÍ VOY</div>${fila("👤","Lo mío",okP?"✓ Ya cumplió su parte personal":mm?"Mínimo que no debe fallar: "+fmt(mm)+(vp>=mm?" ✓":""):"Su volumen personal",vp,pp,okP)}${fila("👥","Mi equipo",Q&&Q.m?Q.n+" de "+Q.m+" ya planificaron":"Activaciones de su equipo",g.e,E,okE,Q&&Q.m?' data-pmeq="1"':"")}${x.v===4?"":fila("🎤","Presentaciones","Este mes",ph,pr,okR)}
-     <button type="button" class="pm7Av" data-pmtab="1">📊 Ver avance de mi equipo ›</button><button type="button" class="pmEd" data-pmab="1">✏️ Cambiar mi plan</button>`:"";
+     ${x.lib?`<div class="pm7R" style="cursor:default"><span class="ic">📚</span><span class="tx"><b>Mi libro del mes</b><small>«${esc(x.lib)}»</small></span></div>`:""}<button type="button" class="pm7Av" data-pmtab="1">📊 Ver avance de mi equipo ›</button><button type="button" class="pmEd" data-pmab="1">✏️ Cambiar mi plan</button>`:"";
   const inc2=x.v===3&&!x.pm?`<button type="button" class="pmGo2" data-pmab="1"><span>✏️ Completar mi plan</span><i>›</i></button>`:"";
   if(rd7On()){const est=ok?"¡cumplió su palabra! 🏆":S.c==="cr"?"acelere":S.c==="cy"?"va atrás del ritmo":"va al día",eqv=Q&&Q.m?Q.n+" de "+Q.m:kf(g.e);
     return `<div class="pmC rd7M${ok?" cum":""}${ab?" ab":""}" style="--cc:${ok?"#16A34A":"var(--brand)"}"><div class="r7T" data-pmtg="1"><div class="r7R" style="--p:${pc}"><b>${pc}%</b></div><div class="r7X"><b>${esc(pmObjTx(x).replace(/^\S+\s/,""))}</b><small>${fmt(g.t)} de ${fmt(M)} pts · ${est}</small></div><i class="r7C">${ab?"⌃":"›"}</i></div><div class="r7B"><div class="${okP?"ok":""}"><b>${okP?"✓ ":""}${fmt(vp)}</b><small>Lo mío</small></div><div${Q&&Q.m?' data-pmeq="1"':""}><b>${eqv}</b><small>Mi equipo</small></div>${x.v===4?"":`<div class="${okR?"ok":""}"><b>${ph}</b><small>Present.</small></div>`}</div>${ab?`<div class="r7D">${det}</div>`:""}${inc2}</div>`}
@@ -6427,7 +6427,7 @@ function pm4Juntos(u){const nm=(u.registro&&u.registro.nombre)||"",f=String(type
       saveCita({tipo:mod==="persona"?"persona":mod,fecha:fk,hora,dur:30,nombre:"📅 Planificar el mes con "+(typeof nv==="function"?nv(nm):nm),nota:"Reunión para planificar su mes",enlace:"",lugar:""}).then(()=>{try{closeSheet()}catch(e){}toast("📅 Reunión agendada en Mi agenda")}).catch(()=>{})}})}
 function pm4Decl(o){const nm=esc(typeof nv==="function"?nv(miNombreFull()||miNombreCorto()||""):miNombreFull()||""),r=clRg(o.rg),mes=esc(o.mes);
   const meta=r?(+o.vm>r[2]?`<em>${esc(r[1])}</em> con una meta de <em>${fmt(+o.vm)} pts</em> de volumen`:`<em>${esc(r[1])}</em> con <em>${fmt(r[2])} pts</em>`):o.p>=500?`mi <em>membresía gratuita</em> con <em>500 pts</em>`:o.p>=200?`mi <em>lugar en el Sistema de liderazgo</em> con <em>200 pts</em>`:`<em>${fmt(o.p)} pts</em> personales`;
-  return `Yo, <em>${nm}</em>, me comprometo a que en ${mes} voy a lograr ${meta}.<br><br>Voy a cerrar <em>${fmt(o.p||0)} pts</em> personales${r?` y, junto con mi equipo, vamos por <em>${fmt(o.cnt||0)} pts</em>`:""}.<br><br>Lo declaro con mi palabra. Hasta que funcione.`}
+  return `Yo, <em>${nm}</em>, me comprometo a que en ${mes} voy a lograr ${meta}.<br><br>Voy a cerrar <em>${fmt(o.p||0)} pts</em> personales${r?` y, junto con mi equipo, vamos por <em>${fmt(o.cnt||0)} pts</em>`:""}.${o.lib?`<br><br>Este mes voy a leer <em>«${esc(o.lib)}»</em>.`:""}<br><br>Lo declaro con mi palabra. Hasta que funcione.`}
 async function pm4Abrir(prueba){const c=clCfg();if(!prueba&&(!c||!clAbierto())){toast("El plan del mes todavía no está abierto");return}await y27Cargar();const Y=y27Get()||{},PK="pm4Prev:"+store.uid;
   const yo=prueba?LS.get(PK):clMio(),P0=yo&&!yo.no?yo:{},num=v=>Math.round(+String(v||"").replace(/[^\d]/g,"")||0);
   const mesN=prueba?"enero":String(clMesN()).split(" ")[0].toLowerCase(),mesU=esc(mesN.toUpperCase());const ci=y27CurI();
@@ -6439,7 +6439,8 @@ async function pm4Abrir(prueba){const c=clCfg();if(!prueba&&(!c||!clAbierto())){
   <div class="pmSb">${STP.map((s,i)=>`<i data-b="${i+1}"></i>`).join("")}</div><div class="pmSn" id="p4Sn"></div>
   ${PDS.length?`<div class="p4Pd">${PDS.map(d=>`📩 <b>${esc(typeof nv==="function"?nv(d.n):d.n)}</b> le pide <b>${fmt(d.v)} pts</b> de volumen este mes. Tómelo en cuenta al planificar.`).join("<br>")}</div>`:""}${Y.f?`<button type="button" class="pmGuL in" id="p4Y7">🚀 Mi 2027: ${esc(y27RgTx(Y.rg))} · ver mi año ›</button>`:""}
   <section class="pmS" data-s="1"><div class="cf7L">👤 ¿CUÁNTO VA A CERRAR USTED?</div><div class="cf7C"><label class="cf7R"><span class="cf7I">👤</span><span class="cf7T">Mi volumen personal<small>Activaciones que cierra usted este mes</small></span><input id="p4p" type="text" inputmode="numeric" placeholder="0" value="${P0.v===4&&P0.p?P0.p:""}"><u>pts</u></label><div class="pmCh" id="p4pc"></div></div>
-   <div class="cf7L">✅ CON ESO LOGRA</div><div id="p4Ob"></div></section>
+   <div class="cf7L">✅ CON ESO LOGRA</div><div id="p4Ob"></div>
+   <div class="cf7L">📚 EL LIBRO QUE VOY A LEER ESTE MES</div><div class="cf7C"><label class="cf7R"><span class="cf7I">📚</span><span class="cf7T">Mi libro del mes<small>Título del libro (opcional)</small></span><input id="p4lib" type="text" maxlength="60" placeholder="Ej. El hombre más rico de Babilonia" value="${esc(P0.v===4&&P0.lib||"")}" style="width:52%;text-align:left;font:600 14px Figtree,sans-serif"></label></div></section>
   <section class="pmS" data-s="2"><div class="cf7L">🏅 MI RANGO DEL MES</div><div id="p4Rg"></div><div id="p4Vm"></div><div id="p4R4"></div></section>
   <section class="pmS" data-s="3"><div id="p4Eq"></div></section>
   <section class="pmS" data-s="4"><p class="muted small" style="margin:0 2px 10px">Léala en voz alta antes de firmar.</p><div class="pmDe" id="p4De"></div>
@@ -6480,16 +6481,21 @@ async function pm4Abrir(prueba){const c=clCfg();if(!prueba&&(!c||!clAbierto())){
       E.querySelectorAll("[data-p4q]").forEach(i=>{i.oninput=()=>{const v=num(i.value);if(v)dp[i.dataset.p4q]=v;else delete dp[i.dataset.p4q];Object.assign(m,M());const S=$("#p4Sm");if(S)S.innerHTML=smH();hd();chk()};i.onchange=()=>eqP()});
       E.querySelectorAll("[data-p4w]").forEach(b=>b.onclick=()=>{const d=m.D.find(x=>x.u.uid===b.dataset.p4w);if(!d)return;const v=+dp[d.u.uid]||0;if(!v){toast("Escriba primero cuánto le pide");return}
         const nm=d.u.registro.nombre||"",f=String(typeof nv==="function"?nv(nm):nm).split(" ")[0],tel=String(d.u.registro.whatsapp||"").replace(/\D/g,"");waIr("https://wa.me/"+tel+"?text="+encodeURIComponent(pm4PedMsg(f,v,mesN)))})};
-    const chk=()=>{const p=P(),m=M();$("#p4De").innerHTML=pm4Decl({rg,p,cnt:m.cnt,mes:mesN,vm:VM()});let f="";if(!p)f="Escriba su volumen personal.";else if(!$("#p4Ok").checked)f="Marque la casilla para firmar.";$("#p4Fal").textContent=f||(clRg(rg)&&m.falta?"Puede firmarlo: lo que falta lo completa cuando su equipo planifique.":"");$("#p4Si").disabled=!!f};
+    const chk=()=>{const p=P(),m=M();$("#p4De").innerHTML=pm4Decl({rg,p,cnt:m.cnt,mes:mesN,vm:VM(),lib:String($("#p4lib").value||"").trim().slice(0,60)});let f="";if(!p)f="Escriba su volumen personal.";else if(!$("#p4Ok").checked)f="Marque la casilla para firmar.";$("#p4Fal").textContent=f||(clRg(rg)&&m.falta?"Puede firmarlo: lo que falta lo completa cuando su equipo planifique.":"");$("#p4Si").disabled=!!f};
     const todo=()=>{obP();rgP();eqP();hd();chk()};window._p4Rf=()=>{if($("#p4Eq"))todo()};
     const va=n=>{step=n;document.querySelectorAll(".p4W .pmS").forEach(s=>s.classList.toggle("on",+s.dataset.s===n));document.querySelectorAll(".p4W .pmSb i").forEach(i=>i.classList.toggle("on",+i.dataset.b<=n));$("#p4Sn").textContent="Paso "+n+" de 4 · "+STP[n-1];$("#p4Bk").hidden=n===1;$("#p4Nx").hidden=n===4;try{$("#sheetPanel").scrollTop=0}catch(e){}todo()};
     $("#p4Bk").onclick=()=>va(Math.max(1,step-1));$("#p4Nx").onclick=()=>{if(step===1&&!P()){toast("Escriba su volumen personal");return}va(Math.min(4,step+1))};
-    $("#p4p").oninput=todo;$("#p4Ok").onchange=chk;{const y=$("#p4Y7");if(y)y.onclick=()=>y27Abrir(1)}va(1);window._sheetNoBg=1;
+    $("#p4p").oninput=todo;$("#p4Ok").onchange=chk;{const lb=$("#p4lib");if(lb)lb.oninput=chk}{const y=$("#p4Y7");if(y)y.onclick=()=>y27Abrir(1)}va(1);window._sheetNoBg=1;
     const hb=$("#p4Si");let ht=0;const firma=async()=>{hb.classList.remove("hold");if(hb.disabled)return;hb.disabled=true;hb.querySelector("span").textContent="Guardando…";const p=P(),m=M(),r=clRg(rg);
-      const dpG={};Object.keys(P0.v===4&&P0.dp||{}).forEach(k=>dpG[k]=0);if(r)m.D.forEach(d=>{if(!d.h&&+dp[d.u.uid]>0)dpG[d.u.uid]=+dp[d.u.uid]});const o={v:4,pm:1,rg,p,obj:{s:p>=200?1:0,mb:p>=500?1:0},meta:meta(),vm:r?VM():0,dp:dpG,eqp:r?m.eq:0,tt:r?m.cnt:p,a:0,e:0,m:0};
+      const dpG={};Object.keys(P0.v===4&&P0.dp||{}).forEach(k=>dpG[k]=0);if(r)m.D.forEach(d=>{if(!d.h&&+dp[d.u.uid]>0)dpG[d.u.uid]=+dp[d.u.uid]});const o={v:4,pm:1,rg,p,obj:{s:p>=200?1:0,mb:p>=500?1:0},meta:meta(),vm:r?VM():0,dp:dpG,lib:String($("#p4lib").value||"").trim().slice(0,60),eqp:r?m.eq:0,tt:r?m.cnt:p,a:0,e:0,m:0};
       if(prueba){LS.set(PK,Object.assign({},o,{t:Date.now()}));try{confeti()}catch(e){}openSheet(`<div class="clHd"><span>🧪</span><p class="eyebrow">PLANIFICAR ENERO · PRUEBA</p><h2>¡Plan de prueba firmado!</h2><p>🎯 ${esc(r?r[1]:pmObjTx(o).replace(/^\S+\s/,""))} · <b>${fmt(o.meta)} pts</b><br>👤 Personal: <b>${fmt(p)}</b>${r?`<br>👥 Equipo: <b>${fmt(m.eq)}</b> · ${m.falta?"faltan "+fmt(m.falta):"✅ cuadra"}`:""}</p></div><p class="muted small" style="text-align:center">Es una prueba: no reemplaza su plan de diciembre y nadie más lo ve.</p><button class="btn" data-close style="width:100%">Listo</button>`);try{y27Pinta()}catch(e){}return}
       await clGuardar(o);try{pmCardPinta()}catch(e){}try{confeti()}catch(e){}
-      openSheet(`<div class="clHd"><span>✅</span><p class="eyebrow">PLANIFICAR MI MES · ${mesU}</p><h2>¡Su plan está firmado!</h2><p>🎯 ${esc(r?r[1]:pmObjTx(o).replace(/^\S+\s/,""))} · <b>${fmt(o.meta)} pts</b><br>👤 Personal: <b>${fmt(p)}</b>${r?`<br>👥 Equipo: <b>${fmt(m.eq)}</b> · ${m.falta?"faltan "+fmt(m.falta):"✅ cuadra"}`:""}</p></div><button class="btn" data-close style="width:100%">Listo</button>`)};
+      const RG0=(typeof regDoc!=="undefined"&&regDoc&&regDoc.registro)||{},patU=RG0.patrocinadorUid||"",patN=String(RG0.patrocinador||"").split(" ")[0];
+      openSheet(`<div class="clHd"><span>✅</span><p class="eyebrow">PLANIFICAR MI MES · ${mesU}</p><h2>¡Su plan está firmado!</h2><p>🎯 ${esc(r?r[1]:pmObjTx(o).replace(/^\S+\s/,""))} · <b>${fmt(o.meta)} pts</b><br>👤 Personal: <b>${fmt(p)}</b>${r?`<br>👥 Equipo: <b>${fmt(m.eq)}</b> · ${m.falta?"faltan "+fmt(m.falta):"✅ cuadra"}`:""}</p></div>${patU?`<button class="btn" id="p4Pat" style="width:100%;background:#16A34A;margin-bottom:8px">💬 Contarle a ${esc(patN||"mi patrocinador")}</button>`:""}<button class="btn ghost" data-close style="width:100%">Listo</button>`,()=>{
+        const b=$("#p4Pat");if(!b)return;let tel="";dtWa(patU).then(t=>{tel=t||""}).catch(()=>{});
+        const meta=r?r[1]+(o.vm>r[2]?" con una meta de "+fmt(o.vm)+" pts":""):fmt(p)+" pts personales";
+        const V=[`¡Hola, ${patN}! 👋\n\nYa planifiqué mi mes de ${mesN} 📅\n\nVoy por *${meta}*.${o.lib?`\n\nY este mes voy a leer «${o.lib}» 📚`:""}\n\n¿Me ayuda a cumplirlo? 💪`,`¡${patN}, ya firmé mi plan de ${mesN}! ✍️\n\nMi meta: *${meta}*.${o.lib?`\nMi libro del mes: «${o.lib}» 📚`:""}\n\nCuento con usted para lograrlo 🙌`];
+        b.onclick=()=>{const t=V[Math.floor(Math.random()*V.length)];waIr(tel?"https://wa.me/"+tel+"?text="+encodeURIComponent(t):"https://wa.me/?text="+encodeURIComponent(t))}})};
     hb.addEventListener("pointerdown",e=>{if(hb.disabled)return;e.preventDefault();hb.classList.add("hold");clearTimeout(ht);ht=setTimeout(firma,1100)});
     ["pointerup","pointerleave","pointercancel"].forEach(ev=>hb.addEventListener(ev,()=>{if(hb.classList.contains("hold")){clearTimeout(ht);hb.classList.remove("hold")}}));
     hb.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();firma()}})})}
@@ -9134,7 +9140,7 @@ window.__consVer=()=>consVer();async function consVer(){await pushCargarDoc();co
   openSheet(`<h3 style="margin:0 0 4px">📉 Sus directos esta semana</h3><p class="muted small" style="margin:0 0 12px">Una llamada o un mensaje a tiempo cambia la semana de una persona.</p><div class="csL">${C.l.map(fila).join("")}</div><button class="btn ghost" data-close style="width:100%;margin-top:12px">Cerrar</button>`,()=>{
     $("#sheet").querySelectorAll("[data-csw]").forEach(b=>b.onclick=()=>{const x=C.l.find(z=>z.u===b.dataset.csw);if(!x)return;const w=consWa(x.u),t=encodeURIComponent(consMsg(x));waIr(w?"https://wa.me/"+w+"?text="+t:"https://wa.me/?text="+t);LS.set(K(x.u),1);b.textContent="✓ Escrito";b.classList.add("ghost");b.closest(".csR").classList.add("ok")})})}
 function consRevisar(){try{const C=(pushDoc||{}).cons;if(!C||!(C.l||[]).length||Date.now()-C.t>6*864e5)return;const K="consV:"+store.uid+":"+C.w;if(LS.get(K))return;LS.set(K,1);const n=C.l.length;avisoTop(`📉 ${n===1?"1 de sus directos necesita":n+" de sus directos necesitan"} una llamada`,"Toque para escribirles",()=>consVer())}catch(e){}}
-function avIr(k){if(k==="pmg"){pmGuia();return}if(String(k).startsWith("ea:")){const e=(EVA||[]).find(y=>y.id===String(k).slice(3));if(e){go("agenda");setTimeout(()=>evaVer(e),300)}return}if(String(k).startsWith("h4:")){try{h4Abrir(String(k).slice(3))}catch(e){}return}try{
+function avIr(k){if(k==="pmg"){pmGuia();return}if(k==="pmeq"){go("inicio");setTimeout(()=>{try{pmEquipo()}catch(e){}},600);return}if(String(k).startsWith("ea:")){const e=(EVA||[]).find(y=>y.id===String(k).slice(3));if(e){go("agenda");setTimeout(()=>evaVer(e),300)}return}if(String(k).startsWith("h4:")){try{h4Abrir(String(k).slice(3))}catch(e){}return}try{
   if(k==="camp"){catF="camp";try{LS.set("catF","camp")}catch(e){}go("crm");setTimeout(()=>{try{renderCRM()}catch(e){}},300);return}
   if(k==="apal"){eqTab="mios";LS.set("snvOpen",1);go("equipo");(async()=>{await apalCargar(true);try{renderEquipo()}catch(e){}const x=(APL||[]).find(z=>z.pat===store.uid&&z.st==="p");if(x)apConf(x);else setTimeout(()=>{const e=$("#snvCard");if(e)e.scrollIntoView({block:"start",behavior:"smooth"})},400)})();return}
   if(/^fel_(np|ir)_/.test(k)){const[,t,...u]=k.split("_");felAbrir(t,u.join("_"));return}
@@ -12928,8 +12934,15 @@ const SP_TODOS=true;
 function spK(x){return x?(x.k||x.ep||x.src||""):""}
 function spLista(){const a=(T.config||{}).audioDia;if(!a)return[];const l=Array.isArray(a.l)&&a.l.length?a.l:(a.ep?[{ep:a.ep,t:a.t}]:[]);return l.filter(x=>x&&(x.ep||x.src))}
 function spPrev(){const a=(T.config||{}).audioDia||{};return Array.isArray(a.prev)?a.prev:spLista().map(spK)}
-function spOy(){const s=(profile&&profile.au)||{};if(Array.isArray(s.oy))return s.oy;if(s.i==null)return[];const P=spPrev(),o=P.slice(0,s.i);if(s.m5&&P[s.i])o.push(P[s.i]);return o}
-function spHoyK(){const s=profile&&profile.au;if(!s||s.d!==TODAY)return null;if(s.k)return s.k;if(s.i!=null)return spPrev()[s.i]||null;return null}
+// 1 ene 2027 (Edwin): los audios se repiten en enero → reinicio UNA sola vez. Lo escuchado antes del 1 de enero pasa a au.oyD («Escuchado en diciembre»),
+// todos empiezan en el audio 1 y el minuto guardado antes del 1 de enero ya no cuenta. ❤️, comentarios y calificaciones se quedan.
+const AU_R="2027-01-01";
+function auRst(){try{const s=profile&&profile.au;if(!window._pfSrv||!s||s.r===AU_R||TODAY<AU_R)return;const P=spPrev();
+  const old=Array.isArray(s.oy)?s.oy.slice():(s.i==null?[]:P.slice(0,s.i).concat(s.m5&&P[s.i]?[P[s.i]]:[]));const hk=s.k||(s.i!=null?P[s.i]:null),hoy=s.d&&s.d>=AU_R;
+  s.oyD=[...new Set((s.oyD||[]).concat(old))];s.oy=hoy&&hk&&s.m5?[hk]:[];if(!hoy){s.k=null;s.d=null;s.m5=false;s.f=false}s.i=null;s.r=AU_R;store.set("perfil",profile);setTimeout(auPub,1500)}catch(e){}}
+function spOyD(k){const s=(profile&&profile.au)||{};return Array.isArray(s.oyD)&&s.oyD.includes(k)}
+function spOy(){auRst();const s=(profile&&profile.au)||{};if(Array.isArray(s.oy))return s.oy;if(s.i==null)return[];const P=spPrev(),o=P.slice(0,s.i);if(s.m5&&P[s.i])o.push(P[s.i]);return o}
+function spHoyK(){auRst();const s=profile&&profile.au;if(!s||s.d!==TODAY)return null;if(s.k)return s.k;if(s.i!=null)return spPrev()[s.i]||null;return null}
 // 29 dic (Edwin): con el plan v4, al terminar el audio de hoy se abre el siguiente (puede escuchar varios el mismo día; la rutina cuenta 1 al día)
 function spIdx(){const L=spLista(),hk=spHoyK(),oy=spOy();if(hk){const j=L.findIndex(x=>spK(x)===hk);if(j>=0&&!(ir4On()&&oy.includes(hk)&&profile&&profile.au&&profile.au.f))return j}const j=L.findIndex(x=>!oy.includes(spK(x)));return j<0?L.length:j}
 function spCfg(){const i=spIdx(),x=spLista()[i];if(!x)return null;const a=(T.config||{}).audioDia||{};return Object.assign({},x,{k:spK(x),t:x.t||"",n:i+1,min:a.min,tot:spLista().length})}
@@ -12951,7 +12964,7 @@ function spShowHTML(){return `<a class="spShow" href="${SP_SHOW}" target="_blank
 function spOn(){try{return (SP_TODOS||!!isAdmin)&&!!spCfg()&&!npPend()&&!npSala9Pend()}catch(e){return false}}
 function spPct(){const a=(T.config||{}).audioDia||{},n=+a.pct;return n>0&&n<=100?n/100:0}
 function spMin(){const a=spCfg();const n=a&&+a.min;return (n>0?n:5)*60000}
-function spProgR(){const a=spCfg();if(!a)return null;const v=LS.get("spP:"+a.k);if(!v)return null;return{m:v.m||0,dur:v.dur||0,l:v.d===TODAY?(v.l||0):0}}
+function spProgR(){const a=spCfg();if(!a)return null;const v=LS.get("spP:"+a.k);if(!v||(TODAY>=AU_R&&!(v.d>=AU_R)))return null;return{m:v.m||0,dur:v.dur||0,l:v.d===TODAY?(v.l||0):0}}
 // 17 dic: con partes (a/b) el avance que se muestra es el de esta parte (m y dur relativos); spAbrir usa spProgR (absoluto).
 function spProg(){const a=spCfg(),v=spProgR();if(!v||!a)return v;const A=(+a.a||0)*1000,B=(+a.b||0)*1000||v.dur;if(!A&&!(+a.b))return v;return{m:Math.max(0,v.m-A),dur:B?Math.max(0,B-A):0,l:v.l}}
 function spRutHTML(done){const a=spCfg();if(spFin())return `<br><span class="chip c-good" style="display:inline-flex;margin-top:6px">🎧 Audio ${a?a.n:""} terminado ✓</span>`;
@@ -12965,7 +12978,7 @@ function spRutHTML(done){const a=spCfg();if(spFin())return `<br><span class="chi
 function spOido(i){const x=spLista()[i];if(!x)return false;return spOy().includes(spK(x))||(i===spIdx()&&spM5())}
 function atHTML(){const L=spLista();if(!L.length)return "";const k=spIdx(),on=spOn(),hoy=L[k];
   const st=i=>spOido(i)?"ok":i===k&&on?"hoy":"lk";
-  const fila=(x,i)=>{const s=st(i);return `<button type="button" class="atR ${s}" data-atv="${i}"${s==="lk"?" disabled":""}><span class="atN">${s==="ok"?"✓":i+1}</span>${spAv(x)}<span class="atG"><b>${esc(x.t||("Audio "+(i+1)))}</b>${x.n?`<small class="atQ">${spQuien(x)}${x.src?" · "+Math.round((+x.dur||0)/60)+" min":""}</small>`:""}${aucCnt(x)}<small>${s==="ok"?"Escuchado · toque para repetirlo":s==="hoy"?"Su audio de hoy · cuenta para su rutina":i===k?"Se abre al terminar su video de Networker Pro":"🔒 Se abre cuando le toque en su rutina"}</small></span><em>${s==="lk"?"🔒":"▶"}</em></button>`};
+  const fila=(x,i)=>{const s=st(i);return `<button type="button" class="atR ${s}" data-atv="${i}"${s==="lk"?" disabled":""}><span class="atN">${s==="ok"?"✓":i+1}</span>${spAv(x)}<span class="atG"><b>${esc(x.t||("Audio "+(i+1)))}</b>${x.n?`<small class="atQ">${spQuien(x)}${x.src?" · "+Math.round((+x.dur||0)/60)+" min":""}</small>`:""}${aucCnt(x)}<small>${s==="ok"?"Escuchado · toque para repetirlo":spOyD(spK(x))&&s!=="hoy"?"🔒 Escuchado en diciembre · se abre cuando le toque":spOyD(spK(x))?"Su audio de hoy · escuchado en diciembre, otra vez desde cero":s==="hoy"?"Su audio de hoy · cuenta para su rutina":i===k?"Se abre al terminar su video de Networker Pro":"🔒 Se abre cuando le toque en su rutina"}</small></span><em>${s==="lk"?"🔒":"▶"}</em></button>`};
   const top=hoy&&on&&!spFin()?`<button type="button" class="atP" data-atv="${k}">${spAv(hoy,"atPa")}<span><small>AUDIO DE HOY · ${k+1}</small><b>${esc(hoy.t||"Audio "+(k+1))}</b>${hoy.n?`<i class="atQ">${spQuien(hoy)}</i>`:""}<em>${spM5()?"✅ Ya cuenta · termínelo":spPct()?"Escúchelo completo para su rutina":"Cuenta a los "+Math.round(spMin()/60000)+" min para su rutina"}</em></span></button>`:`<p class="atOk">${spFin()?"🎉 Ya terminó su audio de hoy. Mañana se abre el siguiente.":"Su próximo audio se abre en su rutina."}</p>`;
   return `<div class="atC"><div class="atH"><b>🎧 Audioteca</b><em>${L.filter((x,i)=>spOido(i)).length} de ${L.length} escuchados</em></div>${spTodo()?spShowHTML():top}<div class="atL">${L.map(fila).join("")}</div></div>`}
 function atBind(b){b.querySelectorAll("[data-atv]").forEach(e=>e.onclick=()=>{const i=+e.dataset.atv;if(i===spIdx()&&spOn())spAbrir();else if(spOido(i))spRep(i)})}
@@ -13033,7 +13046,7 @@ function aucMi(){return LS.get("auc:"+store.uid)||{}}
 function aucMiSet(f,k,v){const M=aucMi();M[f]=M[f]||{};M[f][k]=v;LS.set("auc:"+store.uid,M)}
 function aucMiDe(f,k){const M=aucMi();if(M[f]&&k in M[f])return M[f][k];const y=(constL||[]).find(z=>z.uid===store.uid);return y&&y[f]?y[f][k]:undefined}
 async function aucW(o){if(!store.db||!store.uid||esSoloAdminYo()||(typeof yoPrueba==="function"&&yoPrueba()))return;await store.db.collection("constancia").doc(store.uid).set(Object.assign(o,{u:Date.now()}),{merge:true})}
-function aucPuede(k){try{return spOy().includes(k)}catch(e){return false}}
+function aucPuede(k){try{return spOy().includes(k)||spOyD(k)}catch(e){return false}}
 function aucLikes(k){const S=new Set();(constL||[]).forEach(y=>{if(y.uid!==store.uid&&y.aul&&y.aul[k])S.add(y.uid)});if(aucMiDe("aul",k))S.add(store.uid);return [...S]}
 function aucComs(k){const L=(constL||[]).map(y=>{const o=(y.auc||{})[k];return y.uid!==store.uid&&o&&o.c&&!o.x?{uid:y.uid,nm:y.nombre,c:o.c,t:+o.t||0}:null}).filter(Boolean);const m=aucMiDe("auc",k);if(m&&m.c&&!m.x)L.push({uid:store.uid,nm:miNombreFull()||miNombreCorto(),c:m.c,t:+m.t||Date.now()});return L}
 function aucCLk(au,k){const kk=au+"_"+k,S=new Set();(constL||[]).forEach(y=>{if(y.uid!==store.uid&&y.aucl&&y.aucl[kk])S.add(y.uid)});const yo=!!aucMiDe("aucl",kk);if(yo)S.add(store.uid);return{n:S.size,yo,who:[...S]}}
@@ -13045,7 +13058,7 @@ function aucVer(uids,t,sub){const R=uids.map(u=>{const y=(constL||[]).find(z=>z.
   openSheet(`<h2>${t} · ${R.length}</h2>${aucVerFilas(R)}<button class="btn ghost" data-close style="width:100%;margin-top:10px">Cerrar</button>`)}
 function aucVerFilas(R){return R.map(x=>`<div class="row" style="gap:10px;padding:7px 0;border-top:1px solid var(--line);align-items:center">${avV(x.nm,x.uid)}<b style="font-size:14.5px;flex:1;min-width:0">${esc(nv(x.nm)||x.nm||"Socio")}${x.uid===store.uid?" · usted":""}</b>${x.s?`<span class="small muted" style="white-space:nowrap">${x.s}</span>`:""}</div>`).join("")||`<p class="small muted">Todavía nadie.</p>`}
 // 6 dic (Edwin): quién terminó / quién escucha hoy cada audio. Cada socio publica en constancia auo {clave:1} (terminados) y aup {k,p,d} (el de hoy, % que lleva).
-function auPub(){try{if(!store.db||!store.uid||esSoloAdminYo()||(typeof yoPrueba==="function"&&yoPrueba()))return;const oy=spOy(),o={};oy.forEach(k=>o[k]=1);
+function auPub(){try{if(!store.db||!store.uid||esSoloAdminYo()||(typeof yoPrueba==="function"&&yoPrueba()))return;const oy=spOy(),o={};try{((profile.au||{}).oyD||[]).forEach(k=>{if(!oy.includes(k))o[k]=null})}catch(e){}oy.forEach(k=>o[k]=1);
   let up=null;try{const k=spHoyK(),pr=spProg();if(k&&pr&&pr.dur&&!oy.includes(k))up={k,p:Math.min(99,Math.floor(pr.m*10/pr.dur)*10),d:TODAY}}catch(e){}
   const h=JSON.stringify([o,up]),kk="auPub:"+store.uid;if(LS.get(kk)===h)return;const ah=Date.now();if(auPub._t&&ah-auPub._t<45000){clearTimeout(auPub._w);auPub._w=setTimeout(auPub,46000);return}auPub._t=ah;
   aucW({auo:o,aup:up||null}).then(()=>LS.set(kk,h)).catch(()=>{})}catch(e){}}
@@ -15204,7 +15217,7 @@ async function loadMine(){
       if(cc&&cc.length){contacts=cc;window._ctC=1;mWaitFin()}
       renderAll();try{irRender()}catch(e){}try{renderComp(true)}catch(e){}if(window._ctC)arrancar()}}catch(e){console.error("loadMine copia",e)}}
   const [p,r,bw,...vals]=await Promise.all([store.get("perfil"),store.get("reto-"+MONTH),store.db?store.get("bienvenida").catch(()=>null):null].concat(ks.map(k=>store.get("rutina-"+k))));
-  aplicar(p,r,bw,vals,fase1);
+  aplicar(p,r,bw,vals,fase1);window._pfSrv=1;
   const cs=await store.contacts();if(!(fase1&&window._ctC&&!cs.length))contacts=cs;window._ctOk=1;mWaitFin();
   arrancar();renderAll();if(fase1){try{irRender()}catch(e){}try{renderComp(true)}catch(e){}}}
 function mWaitFin(){document.body.classList.remove("mWait")}
@@ -15378,7 +15391,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20270101114754";var busy=false,pend=null;
+(function(){var V="20270101122704";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
