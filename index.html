@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Action Leaders">
 <script>
 /* 1 ene 2027: guardia de versión. Al abrir y al volver a la app revisa version.txt; si esta copia es vieja, muestra «Actualizando…» y carga la nueva. */
-(function(){var V="20270101122704";
+(function(){var V="20270101174525";
  window.__ALPV=V;var H=0,bz=0;
  function cov(){if(document.getElementById("alpUpd"))return;var d=document.createElement("div");d.id="alpUpd";d.style.cssText="position:fixed;inset:0;z-index:99999;background:#0b1424;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:600 17px system-ui,-apple-system,sans-serif";d.innerHTML='<div style="width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:#2AC1F1;animation:alpG 0.8s linear infinite"></div><div>Actualizando su app…</div><style>@keyframes alpG{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(d)}
  function libre(){var sh=document.getElementById("sheet"),a=document.activeElement;return (!sh||sh.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -4015,14 +4015,14 @@ function reuSheet(c,k0){let k="z";const r=reuDe(c);
    $("#reuOk").onclick=async()=>{const f=$("#reuF").value||TODAY;if(f>TODAY){toast("La fecha no puede ser futura");return}
      await reuAdd(c,"z",f,$("#reuN").value.trim());await stAvanza(c,"Presentación","se conectó a un Zoom global");closeSheet()}})}
 // 15 nov (Edwin): al registrar una presentación se elige cómo fue (1 a 1 / Zoom global) y el interés del 1 al 10 → avanza la etapa sola
-function presComo(c,o){o=o||{};if(!c)return;const f=String(c.name||"").split(" ")[0],T=pfTiene(c),P=pfDe(c);let como=o.como||(o.soloN?"u":(["u","z","v","je"].find(k=>!P[k])||"u")),n=0;
+function presComo(c,o){o=o||{};if(!c)return;const f=String(c.name||"").split(" ")[0],T=pfTiene(c),P=pfDe(c),YM=pr1On()?presMesYa(c):false;let como=o.como||(o.soloN?"u":(["u","z","v","je"].find(k=>!P[k])||"u")),n=0;
   // 23 nov (Edwin): ¿Cómo fue? con las 4 formas + interés del 1 al 10 + nota; «Guardar presentación»
-  openSheet(`<p class="eyebrow">PRESENTACIÓN A ${esc(f.toUpperCase())}</p>${o.soloN?"":`<h3 style="margin:4px 0 8px">¿Cómo fue?</h3><div class="pcF" id="pcC">${PFORMAS.map(([k,ic,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===como}" class="${P[k]?"ya":""}"><b>${ic} ${t}</b><small>${P[k]?"✓ Ya la tuvo":o.sum===false||o.soloN?"Nueva":"Nueva · cuenta hoy"}</small></button>`).join("")}</div>`}
+  openSheet(`<p class="eyebrow">PRESENTACIÓN A ${esc(f.toUpperCase())}</p>${o.soloN?"":`<h3 style="margin:4px 0 8px">¿Cómo fue?</h3><div class="pcF" id="pcC">${PFORMAS.map(([k,ic,t])=>`<button type="button" data-k="${k}" aria-pressed="${k===como}" class="${P[k]?"ya":""}"><b>${ic} ${t}</b><small>${P[k]?"✓ Ya la tuvo":o.sum===false||o.soloN?"Nueva":YM?"Nueva · seguimiento":"Nueva · cuenta hoy"}</small></button>`).join("")}</div>`}
    <h3 style="margin:14px 0 8px">¿Qué tan interesado quedó ${esc(f)}?</h3><div class="pcN" id="pcN">${[1,2,3,4,5,6,7,8,9,10].map(k=>`<button type="button" data-n="${k}">${k}</button>`).join("")}</div>
    <p class="pcH" id="pcH"></p><input class="inp" id="pcNo" placeholder="Nota (opcional): ¿cómo le fue?" maxlength="160" style="margin-top:8px">
    <button class="btn" id="pcOk" style="width:100%;margin-top:10px" disabled>Guardar presentación</button><button class="btn ghost" data-close style="width:100%;margin-top:8px">Cancelar</button>`,()=>{
-   const H=()=>{const h=$("#pcH");if(!h)return;const t=[];if(!o.soloN&&o.sum!==false)t.push(P[como]?"🔁 Ya tuvo "+pfN(como)+": cuenta como seguimiento":"✅ Cuenta en su rutina de hoy");
-     if(n)t.push(n>=8?"pasa a 🔥 Por cerrar":"queda en 🔁 Seguimiento");h.textContent=t.join(" · ");h.className="pcH"+(P[como]&&!o.soloN?" rep":"")};H();
+   const H=()=>{const h=$("#pcH");if(!h)return;const t=[];if(!o.soloN&&o.sum!==false)t.push(YM?"🔁 Ya contó como presentación este mes: cuenta como seguimiento":(!pr1On()&&P[como])?"🔁 Ya tuvo "+pfN(como)+": cuenta como seguimiento":"✅ Cuenta en su rutina de hoy");
+     if(n)t.push(n>=8?"pasa a 🔥 Por cerrar":"queda en 🔁 Seguimiento");h.textContent=t.join(" · ");h.className="pcH"+((YM||(!pr1On()&&P[como]))&&!o.soloN?" rep":"")};H();
    const sc=$("#pcC");if(sc)sc.onclick=e=>{const b=e.target.closest("[data-k]");if(!b)return;como=b.dataset.k;sc.querySelectorAll("[data-k]").forEach(x=>x.setAttribute("aria-pressed",x===b));H()};
    $("#pcN").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;n=+b.dataset.n;$("#pcN").querySelectorAll("[data-n]").forEach(x=>x.setAttribute("aria-pressed",x===b));$("#pcOk").disabled=false;H()};
    $("#pcOk").onclick=async()=>{if(!n)return;const b=$("#pcOk");b.disabled=true;b.textContent="Guardando…";const nota=($("#pcNo").value||"").trim().slice(0,160);
@@ -4044,15 +4044,21 @@ let llegT=0;async function llegRevisar(force){try{if(!acc3On()||!store.uid||!sto
       const ult=String(r.w||"").replace(/\D/g,"").slice(-8);let c=contacts.find(x=>ult&&String(x.phone||"").replace(/\D/g,"").slice(-8)===ult)||contacts.find(x=>sameN&&sameN(x.name,r.n));
       if(!c){c={name:String(r.n).slice(0,80),cc:r.cc||"504",phone:String(r.w||"").slice(0,15),stage:"Contactado",note:"",next:addD(TODAY,1),updated:Date.now(),creado:Date.now()};const id=await store.saveContact(c);if(!id)continue;c.id=id;contacts.push(c)}
       const k=e.tipo==="gran"?"e":"j";c.reuA=Object.assign({},c.reuA||{});c.reuA[k]=[...new Set((c.reuA[k]||[]).concat([e.fecha]))].slice(-20);await reuAdd(c,k,e.fecha,"Llegó a "+(k==="e"?(e.bx?evaNom(e):"el evento"):"la junta")+(e.ciudad?" en "+e.ciudad:""),true);
-      if(e.fecha===TODAY&&!pfDe(c).je&&!(day.presL||[]).some(x=>x.cid===c.id&&x.f==="je")){day.presL=(day.presL||[]).concat([{cid:c.id,n:String(c.name).slice(0,60),f:"je"}]);day.presentaciones=Math.max((day.presentaciones||0)+1,day.presL.length);c.pf=Object.assign(pfDe(c),{je:TODAY});c.presD=c.presD||TODAY;bumpReto("presentaciones",1);saveDay();renderTasks()}
+      if(e.fecha===TODAY&&(pr1On()?!presMesYa(c):!pfDe(c).je)&&!(day.presL||[]).some(x=>x.cid===c.id&&x.f==="je")){day.presL=(day.presL||[]).concat([{cid:c.id,n:String(c.name).slice(0,60),f:"je"}]);day.presentaciones=Math.max((day.presentaciones||0)+1,day.presL.length);c.pf=Object.assign(pfDe(c),{je:TODAY});c.presD=c.presD||TODAY;bumpReto("presentaciones",1);saveDay();renderTasks()}
       await stAvanza(c,"Presentación",k==="e"?"llegó al evento":"llegó a la junta");LS.set(kk,1);
       avisoTop(`🎉 ${String(r.n).split(" ")[0]} llegó ${k==="e"?"al evento":"a la junta"}`,"Ya está en su CRM como presentado · pregúntele qué fue lo que más le gustó",()=>{openC=c.id;go("crm");try{renderCRM()}catch(x){}})}}}catch(e){}}
+// 1 ene 2027 (Edwin, opción A): una persona cuenta como presentación UNA vez por mes (sin importar la forma). Repetirla = seguimiento.
+const PR1_DESDE="2027-01-01";const pr1On=()=>acc3On()&&TODAY>=PR1_DESDE;
+function presMesYa(c){if(!c||!c.id)return false;const m=TODAY.slice(0,7),P=pfDe(c);for(const k in P){const v=P[k];if(typeof v==="string"&&v.slice(0,7)===m&&v>=PR1_DESDE)return v}
+  if((day.presL||[]).some(x=>x.cid===c.id))return TODAY;for(const k in weekCache){const d=weekCache[k];if(k.slice(0,7)===m&&k>=PR1_DESDE&&d&&(d.presL||[]).some(x=>x.cid===c.id))return k}return false}
 async function sumarPres(c,ci,tipo){const ya=presSemana();tipo=tipo==="j"||tipo==="e"?"je":(tipo||"u");
   // 23 nov (Edwin, opción A): cuenta si es una forma NUEVA para esa persona; si ya tuvo esa forma se anota y cuenta como seguimiento.
   if(acc3On()&&c.id){const P=pfDe(c);
-    if(P[tipo]){try{await pfMarca(c,tipo)}catch(e){}let sg=false;try{sg=await sumarSeg(c)}catch(e){}try{if($("#psL"))closeSheet()}catch(e){}toast(`${c.name.split(" ")[0]} ya tuvo ${pfN(tipo)}${typeof P[tipo]==="string"?" ("+fmtDate(P[tipo])+")":""}: quedó anotado${sg?" y cuenta como seguimiento":""}`);return false}
-    if((day.presL||[]).some(x=>x.cid===c.id&&(x.f||"u")===tipo)){toast(c.name.split(" ")[0]+" ya cuenta hoy");return false}
-    c.pf=Object.assign(P,{[tipo]:TODAY});c.presD=c.presD||TODAY;try{await pfMarca(c,tipo)}catch(e){}}
+    if(pr1On()){const ym=presMesYa(c);if(ym){try{await pfMarca(c,tipo)}catch(e){}let sg=false;try{sg=await sumarSeg(c)}catch(e){}try{if($("#psL"))closeSheet()}catch(e){}toast(`${c.name.split(" ")[0]} ya contó como presentación este mes (${fmtDate(ym)}): quedó anotado${sg?" y cuenta como seguimiento":""}`);return false}
+      c.pf=Object.assign(P,{[tipo]:TODAY});c.presD=c.presD||TODAY;try{await pfMarca(c,tipo)}catch(e){}}
+    else if(P[tipo]){try{await pfMarca(c,tipo)}catch(e){}let sg=false;try{sg=await sumarSeg(c)}catch(e){}try{if($("#psL"))closeSheet()}catch(e){}toast(`${c.name.split(" ")[0]} ya tuvo ${pfN(tipo)}${typeof P[tipo]==="string"?" ("+fmtDate(P[tipo])+")":""}: quedó anotado${sg?" y cuenta como seguimiento":""}`);return false}
+    else{if((day.presL||[]).some(x=>x.cid===c.id&&(x.f||"u")===tipo)){toast(c.name.split(" ")[0]+" ya cuenta hoy");return false}
+    c.pf=Object.assign(P,{[tipo]:TODAY});c.presD=c.presD||TODAY;try{await pfMarca(c,tipo)}catch(e){}}}
   else{if(c.id&&ya.some(x=>x.cid===c.id)){toast(c.name.split(" ")[0]+" ya cuenta como presentación esta semana");return false}
     if(c.id){c.presD=c.presD||TODAY;try{await reuAdd(c,tipo==="je"?"j":tipo,TODAY,"",true)}catch(e){}}}
   day.presL=(day.presL||[]).concat([{cid:c.id||"",n:String(c.name||"").slice(0,60),f:tipo}]);day.presentaciones=Math.max((day.presentaciones||0)+1,day.presL.length);bumpReto("presentaciones",1);renderTasks();saveDay();
@@ -4064,7 +4070,7 @@ function quitarPres(){if(!(day.presentaciones>0))return;const L=day.presL||[];if
 function abrirPres(){window._irV=0;let q="";const ya=new Set(presSemana().map(x=>x.cid).filter(Boolean)),hoyC=new Set(citas.filter(x=>x.fecha===TODAY&&x.cid).map(x=>x.cid));
   const pr=c=>hoyC.has(c.id)?0:({"Presentación":1,"Contactado":2,"Seguimiento":3,"Nuevo":4}[c.stage||"Nuevo"]||5);
   let ord=LS.get("psOrd")||"rec";const L=()=>contacts.filter(c=>(acc3On()||!ya.has(c.id))&&c.stage!=="Socio"&&c.stage!=="Cliente"&&(!q||nrmN(c.name).includes(nrmN(q)))).sort((a,b)=>(hoyC.has(a.id)?0:1)-(hoyC.has(b.id)?0:1)||(ord==="az"?String(a.name).localeCompare(b.name,"es"):((b.creado||b.updated||0)-(a.creado||a.updated||0)))).slice(0,q?60:40);
-  openSheet(`<div data-nofocus></div><h2>🎯 ¿A quién le presentaste?</h2><p class="small muted" style="margin:0">${acc3On()?"Cuenta si es una forma nueva para esa persona: ✈️ virtual, 🤝 1 a 1, 🌎 Zoom global o 🎤 junta o evento. Si repite una forma, cuenta como seguimiento.":"Cada presentación lleva nombre. La misma persona cuenta una vez por semana."}</p>
+  openSheet(`<div data-nofocus></div><h2>🎯 ¿A quién le presentaste?</h2><p class="small muted" style="margin:0">${pr1On()?"Cada persona cuenta como presentación una vez al mes. Si ya le presentó este mes, cuenta como seguimiento.":acc3On()?"Cuenta si es una forma nueva para esa persona: ✈️ virtual, 🤝 1 a 1, 🌎 Zoom global o 🎤 junta o evento. Si repite una forma, cuenta como seguimiento.":"Cada presentación lleva nombre. La misma persona cuenta una vez por semana."}</p>
    <button class="ep-op" id="psNew"><span class="ic">➕</span><span class="grow"><b>Persona nueva</b><small>Se guarda en tu CRM</small></span><span>›</span></button>
    <div id="psNewF" style="display:none;flex-direction:column;gap:10px">
     <div class="field"><label for="psN">Nombre</label><input class="inp" id="psN" placeholder="Nombre y apellido"></div>
@@ -6554,7 +6560,9 @@ function clAbrirForzar(){const c=clCfg();if(!c)return;const k="cl:"+store.uid+":
 function clPopVer(){try{if(pmOn())return false;const c=clCfg();if(!c||!clAbierto()||!clPuede()||!clYoViejo())return false;const K="clPop:"+c.id+":"+store.uid;if(LS.get(K)===TODAY)return false;
   if(!constL){if(!window._clLC){window._clLC=1;Promise.resolve(loadConst()).finally(()=>{try{clStrip()}catch(e){}setTimeout(()=>{if($("#sheet").hidden)clPopVer()},800)})}return false}
   const yo=clMio();if(cl3On()&&yo&&!yo.no&&yo.v!==3){LS.set(K,TODAY);clAbrir2(1);return true}if(cl3On()){const ps=cl3Pedidos().filter(p=>!cl3Resp(store.uid,p.de));if(ps.length){LS.set(K,TODAY);cl3Pedido(ps[0].de);return true}}if(yo&&(yo.no||clAudOk()))return false;if(!yo){try{const ml=lzMiL();if(ml&&ml.auto===mesMeta())return false}catch(e){}}LS.set(K,TODAY);if(yo)clAudAbrir();else clAbrir();return true}catch(e){return false}}
-function clBtnHTML(){const c=clCfg();if(!c)return"";if(pmOn()){let A=0,N=0,lo=0;try{const CL=clLista();(T.lideres||[]).forEach(l=>{N++;const x=CL.find(y=>sameN(l.nombre||"",y.n||"")||lzMismo(l.nombre||"",y.n||""));if(pmHecho(x)){A++;lo+=pmLogrX(x).t}})}catch(e){}const mt=+c.meta||40000;return `<button type="button" class="lzCl" id="clBtn"><span class="lzClT">📅 Metas del sistema<em>· ${esc(clMesN())}</em></span>${constL?`<span class="lzClS">${A} de ${N} planificaron · <b>${fmt(lo)}</b> de ${fmt(mt)} pts</span><span class="lzClB"><i style="width:${Math.min(100,Math.round(lo/mt*100))}%"></i></span>`:`<span class="lzClS">Toque para ver las metas</span>`}<i class="lzClA">›</i></button>`}const R=clCalc(),yo=clMio(),tc=cl3SisTot(R.L),tl=R.lo||0;
+function clBtnHTML(){const c=clCfg();if(!c)return"";if(pmOn()){let A=0,N=0,lo=0,cp=0;try{const CL=clLista();(T.lideres||[]).forEach(l=>{N++;lo+=Number(l.volumen)||0;const x=CL.find(y=>sameN(l.nombre||"",y.n||"")||lzMismo(l.nombre||"",y.n||""));if(pmHecho(x)){A++;cp+=Number(x.p)||0}})}catch(e){}const mt=+c.meta||30000;
+    // 1 ene 2027 (Edwin): 🤝 comprometido = suma del volumen personal que planificó cada líder del Sistema; ⚡ llevamos = su volumen personal del mes; meta fija 30K
+    return `<button type="button" class="lzCl" id="clBtn"><span class="lzClT">📅 Compromiso del sistema<em>· ${esc(clMesN())}</em></span>${constL?`<span class="lzClS">🤝 Comprometido <b>${fmt(cp)}</b> de ${fmt(mt)} · ${A} de ${N} planificaron</span><span class="lzClB" style="position:relative"><i style="width:${Math.min(100,Math.round(cp/mt*100))}%;opacity:.45"></i><i style="position:absolute;left:0;top:0;bottom:0;width:${Math.min(100,Math.round(lo/mt*100))}%"></i></span><span class="lzClS" style="margin-top:4px">⚡ Llevamos <b>${fmt(lo)}</b> pts personales</span>`:`<span class="lzClS">Toque para ver las metas</span>`}<i class="lzClA">›</i></button>`}const R=clCalc(),yo=clMio(),tc=cl3SisTot(R.L),tl=R.lo||0;
   const un=clAbierto()&&clPuede()&&!yo,pc=tc?Math.min(100,Math.round(tl/tc*100)):0;
   return `<button type="button" class="lzCl" id="clBtn"><span class="lzClT">⚔️ Compromiso de líderes<em>· ${esc(clMesN())}</em></span>${constL?`<span class="lzClS">${un?`<b>Toque para unirse</b> · `:""}${R.L.length} de ${(T.lideres||[]).length} unidos · <b>${fmt(tl)}</b> de ${fmt(tc)} pts</span><span class="lzClB"><i style="width:${pc}%"></i></span>`:`<span class="lzClS">Toque para ver el balance</span>`}<i class="lzClA">›</i></button>`}
 async function lzgEntrar(){const G=lzgCfg();if(!G)return;{const rj=lzgRojo();if(rj!=null){lzCandado("Grupo de WhatsApp",rj);return}}if(!lzgComp()&&!lzgNo()&&!isAdmin){lzgPideComp();return}let L=lzgLinkYa(),w=null;
@@ -8474,7 +8482,10 @@ function declAbrir(){let ov=$("#declOv");if(ov)ov.remove();ov=document.createEle
   const muBtn=()=>`<button class="dmu" aria-label="Sonido">${dm()?"🔇":"🔊"}</button>`;
   const vis=()=>{if(document.hidden&&au)try{au.pause()}catch(e){}};document.addEventListener("visibilitychange",vis);
   const cerrar=()=>{document.removeEventListener("visibilitychange",vis);auFin();ov.remove();document.body.style.overflow="";try{declStrip()}catch(e){}try{declAccMarca()}catch(e){}};
-  let i=-1;const DECL=DECL0.slice(),y7d=y27DeclDia();if(y7d)DECL.push(y7d);const N=DECL.length;
+  let i=-1;const DECL=DECL0.slice(),y7d=y27DeclDia();if(y7d)DECL.push(y7d);let N=DECL.length;
+  // 1 ene 2027 (Edwin «hazlo»): si el teléfono aún no tiene su Mi Año firmado, lo trae del servidor y agrega la parte final sin detener la música
+  if(!y7d&&y27On()&&store.db&&store.uid){store.get("crec").then(s=>{if(!s||!s.y27||!s.y27.f)return;CR=CR||LS.get(crKey())||Object.assign({},s);CR.y27=s.y27;try{LS.set(crKey(),CR)}catch(e){}
+    const b=y27DeclDia();if(b&&DECL.length===N&&i<N-1){DECL.push(b);N=DECL.length;try{if(i<0)pinta()}catch(e){}}}).catch(()=>{})}
   const pinta=()=>{const bar=`<div class="dbar"><b style="width:${Math.max(0,(i+1)/(N+1)*100)}%"></b></div>`,top=`<div class="dtop"><span>${i<0?"DECLARACIÓN DE ÉXITO":(Math.min(i+1,N+1))+" DE "+(N+1)}</span><span>${muBtn()}<button class="dx" aria-label="Cerrar">✕</button></span></div>`;
     if(i<0){ov.innerHTML=`<div class="dwm"></div>${top}<div class="dc"><div class="dk">${(()=>{const hh=declHN().getUTCHours();return hh<12?"☀️ BUENOS DÍAS":hh<19?"🌤️ BUENAS TARDES":"🌙 BUENAS NOCHES"})()}${pila?", "+esc(pila):""}</div><div class="dh">¡YO${nm?`, <span class="dg">${esc(nm)}</span>,`:","}<br>HOY DECLARO<br>QUIÉN SOY!</div><div class="ds">Póngase de pie. Léala <b>en voz alta</b>,<br>con fuerza y convicción. 🔥</div>
       ${profile.decG?"":`<div class="dgen"><span>¿Cómo quiere su declaración?</span><div><button data-g="m">🙋‍♂️ Masculino</button><button data-g="f">🙋‍♀️ Femenino</button></div></div>`}</div>
@@ -10575,7 +10586,7 @@ let salaAutoB=false;async function salaAuto(){if(!salaOk()||salaAutoB||!Array.is
     const lv=n>=8||(v.como==="registro"&&fin)?3:fin?2:((+v.pct||0)>0||v.como)?1:0,h=H[v.id]||{};
     if(lv>(h.l||0)){const s=lv===3?"Por cerrar":lv===2?"Seguimiento":"Presentación",por=lv===3?(n>=8?"marcó "+n+"/10 en la presentación virtual":"tocó «Crear mi cuenta» en la presentación virtual"):lv===2?"terminó la presentación virtual"+(n?" ("+n+"/10)":""):v.como==="registro"?"tocó «Crear mi cuenta» sin terminar el video":"empezó a ver la presentación virtual";
       await stAvanza(c,s,por);h.l=lv;cambio=true}
-    if(fin&&!h.p){h.p=1;cambio=true;if(!pfDe(c).v){try{await sumarPres(c,null,"v")}catch(x){}}}
+    if(fin&&!h.p){h.p=1;cambio=true;if(pr1On()?!presMesYa(c):!pfDe(c).v){try{await sumarPres(c,null,"v")}catch(x){}}}
     // 20 nov (Edwin): prospecto de la campaña que termina la presentación HOY → también suma «Nuevos contactos» (una sola vez por persona: c.conN)
     if(fin&&c.camp&&!c.conN&&dkey(new Date(+v.t||0))===TODAY&&!(day.conL||[]).some(x=>x.cid===c.id)){c.conN=TODAY;try{conNuevo(c)}catch(x){}try{await store.saveContact(Object.assign({},c))}catch(x){}}
     H[v.id]=h}
@@ -14946,7 +14957,7 @@ function turCoordYo(){try{const L=(T.config&&T.config.turCoord)||[];if(!L.length
 // config.lineasLz = nombres de los líderes de línea (Mayckol, Josué, Zamir, Jorge). Cada miembro va con el líder de línea MÁS CERCANO de su línea de arriba
 // (fotos/{uid}.linea); quien no está debajo de ninguno = Línea de Edwin García. Semanas: team/lineas {sem:{"AAAA-MM-DD (lunes)":"Nombre del líder"}} (solo admin escribe).
 // El líder de la semana puede asignar turnos de las actividades de ESA semana (turAdm(e)). 1 lectura (team/lineas, caché 10 min).
-window.__lnVer=()=>lnVer();var LN_TODOS=false;function lnOn(){try{return !!(LN_TODOS||isAdmin||yoPrueba())}catch(e){return false}}
+window.__lnVer=()=>lnVer();var LN_TODOS=false;function lnOn(){try{return !!(LN_TODOS||isAdmin||yoPrueba()||lzSoyMiembro())}catch(e){return false}}
 const LN_EDWIN="Edwin García Go";
 function lnLideres(){return ((T.config||{}).lineasLz)||["Mayckol Turcios","Josue Delgado","Zamir Fuentes","Jorge Turcios"]}
 let LNW=null,LNT=0;async function lnCargar(f){if(!f&&LNW&&Date.now()-LNT<6e5)return LNW;try{const d=await store.db.doc("team/lineas").get();LNW=(d.exists?d.data():{})||{}}catch(e){LNW=LNW||{}}LNT=Date.now();try{lnAplicar()}catch(e){}return LNW}
@@ -15391,7 +15402,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20270101122704";var busy=false,pend=null;
+(function(){var V="20270101174525";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
