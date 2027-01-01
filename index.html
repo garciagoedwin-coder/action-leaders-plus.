@@ -9,6 +9,22 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Action Leaders">
+<script>
+/* 1 ene 2027: guardia de versión. Al abrir y al volver a la app revisa version.txt; si esta copia es vieja, muestra «Actualizando…» y carga la nueva. */
+(function(){var V="20270101090242";
+ window.__ALPV=V;var H=0,bz=0;
+ function cov(){if(document.getElementById("alpUpd"))return;var d=document.createElement("div");d.id="alpUpd";d.style.cssText="position:fixed;inset:0;z-index:99999;background:#0b1424;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:600 17px system-ui,-apple-system,sans-serif";d.innerHTML='<div style="width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:#2AC1F1;animation:alpG 0.8s linear infinite"></div><div>Actualizando su app…</div><style>@keyframes alpG{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(d)}
+ function libre(){var sh=document.getElementById("sheet"),a=document.activeElement;return (!sh||sh.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
+ function rev(){if(bz||!window.fetch)return;bz=1;fetch("version.txt?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.text():""}).then(function(t){t=(t||"").trim();
+  if(!t||t===V||(t.length===V.length&&t<V))return;var k="alp:gd:"+t;try{if(sessionStorage.getItem(k))return}catch(e){}
+  var u=location.pathname+"?v="+t+"&r="+Date.now();
+  return fetch(u,{cache:"reload"}).then(function(r){return r.ok?r.text():""}).then(function(h){if(h.indexOf('var V'+'="'+t+'"')<0||!libre())return;
+   try{sessionStorage.setItem(k,"1")}catch(e){}cov();try{location.replace(u+location.hash)}catch(e){location.reload()}})}).catch(function(){}).then(function(){bz=0})}
+ rev();
+ window.addEventListener("pageshow",function(e){if(e.persisted)rev()});
+ document.addEventListener("visibilitychange",function(){if(document.hidden){H=Date.now();return}if(H&&Date.now()-H>60000)rev()});
+})();
+</script>
 <link rel="manifest" href="/manifest.webmanifest?v=5">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=5">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=5">
@@ -15345,7 +15361,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20261231112350";var busy=false,pend=null;
+(function(){var V="20270101090242";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
