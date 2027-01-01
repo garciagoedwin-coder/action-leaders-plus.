@@ -187,6 +187,13 @@ if (process.env.CODE === "linea") { initializeApp({ credential: cert(JSON.parse(
   const ek=crypto.publicEncrypt({key:"-----BEGIN PUBLIC KEY-----\n"+process.env.PK+"\n-----END PUBLIC KEY-----",oaepHash:"sha256"},k);
   const all2=[ek,iv,tag,enc].map(b=>b.toString("base64")).join("."); for(let i=0;i<all2.length;i+=20000)console.log("CIF"+String(i/20000).padStart(3,"0")+":"+all2.slice(i,i+20000));
   await new Promise(r=>process.stdout.write("",r)); process.exit(0) }
+// Y27 (1 ene): banderas de Mi Año 2027 de UNA persona (sin datos)
+if (process.env.CODE === "y27") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(); const qs=nz(process.env.Q).split(",").filter(Boolean);
+  const us=(await db.collection("users").get()).docs.filter(x=>qs.every(w=>nz((x.data().registro||{}).nombre).includes(w)));
+  for(const d of us){const c=(await db.collection("users").doc(d.id).collection("datos").doc("crec").get()).data()||{};const y=c.y27||null;
+    console.log("cuenta",us.indexOf(d),"y27",!!y,"firmado",!!(y&&y.f),"f",y&&y.f?new Date(y.f).toISOString():"-","id",!!(y&&y.id),"rg",!!(y&&y.rg),"red",!!(y&&+y.red>0),"ing",!!(y&&+y.ing>0),"t",y&&y.t?new Date(y.t).toISOString():"-")}
+  process.exit(0) }
 // IC (20 nov): puntos de rutina por día del mes, solo números (personas como A, B…)
 if (process.env.CODE === "ic") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const Qs=String(process.env.Q||"").split("|").map(nz).filter(Boolean);
