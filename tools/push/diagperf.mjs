@@ -194,6 +194,14 @@ if (process.env.CODE === "y27") { initializeApp({ credential: cert(JSON.parse(pr
   for(const d of us){const c=(await db.collection("users").doc(d.id).collection("datos").doc("crec").get()).data()||{};const y=c.y27||null;
     console.log("cuenta",us.indexOf(d),"y27",!!y,"firmado",!!(y&&y.f),"f",y&&y.f?new Date(y.f).toISOString():"-","id",!!(y&&y.id),"rg",!!(y&&y.rg),"red",!!(y&&+y.red>0),"ing",!!(y&&+y.ing>0),"t",y&&y.t?new Date(y.t).toISOString():"-")}
   process.exit(0) }
+// ACCH (1 ene): estado de cuentas por HUELLA del correo (ahKe), sin pasar el correo
+if (process.env.CODE === "acch") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  const {ahKe}=await import("./aprobar.mjs"); const H=String(process.env.Q||"").trim(); const T=JSON.parse((await import("fs")).readFileSync("../../data/team.json","utf8"));
+  console.log("activaciones con esa huella",(T.activaciones||[]).filter(a=>a.ek===H).length,"en config.ahorro",!!((T.config||{}).ahorro||{}).k&&JSON.stringify((T.config.ahorro||{})).includes(H));
+  let n=0,tok;do{const lst=await getAuth().listUsers(1000,tok);tok=lst.pageToken;for(const u of lst.users){const d=(await db.doc("users/"+u.uid).get()).data()||{};const r=d.registro||{};
+    if(ahKe(u.email)!==H&&ahKe(r.correo)!==H)continue;n++;
+    console.log("cuenta",n,"coincide por",ahKe(u.email)===H?"correo de la cuenta":"correo de inCruises","proveedor",u.providerData.map(p=>p.providerId).join("+")||"-","verificado",u.emailVerified,"desactivada",u.disabled,"creada",u.metadata.creationTime,"ultimoAcceso",u.metadata.lastSignInTime,"claims",JSON.stringify(u.customClaims||{}),"registrado",!!r.nombre,"apE",d.apE||"-","apX",d.apX||"-")}}while(tok);
+  console.log("cuentas encontradas",n); process.exit(0) }
 // IC (20 nov): puntos de rutina por día del mes, solo números (personas como A, B…)
 if (process.env.CODE === "ic") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const Qs=String(process.env.Q||"").split("|").map(nz).filter(Boolean);
