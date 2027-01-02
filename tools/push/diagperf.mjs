@@ -222,6 +222,16 @@ if (process.env.CODE === "presdia") { initializeApp({ credential: cert(JSON.pars
   const ek=crypto.publicEncrypt({key:"-----BEGIN PUBLIC KEY-----\n"+process.env.PK+"\n-----END PUBLIC KEY-----",oaepHash:"sha256"},k);
   const all=[ek,iv,tag,enc].map(b=>b.toString("base64")).join("."); for(let i=0;i<all.length;i+=20000)console.log("CIF"+String(i/20000).padStart(3,"0")+":"+all.slice(i,i+20000));
   await new Promise(r=>process.stdout.write("",r)); process.exit(0) }
+// PRESFIX (1 ene, Edwin «Corrige»): quita de la rutina de UN día las presentaciones de UNA forma (p. ej. v) que se sumaron por error. q = "palabras|AAAA-MM-DD|forma"
+if (process.env.CODE === "presfix") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(); const [qw,dia,fo]=String(process.env.Q||"").split("|"); const qs=nz(qw).split(",").filter(Boolean);
+  const us=(await db.collection("users").get()).docs.filter(x=>qs.every(w=>nz((x.data().registro||{}).nombre).includes(w))); console.log("coinciden",us.length);
+  if(us.length===1&&dia&&fo){const u=us[0].id,ref=db.collection("users").doc(u).collection("datos").doc("rutina-"+dia),v=(await ref.get()).data()||{};
+    const L=v.presL||[],quita=L.filter(p=>(p.f||"")===fo),queda=L.filter(p=>(p.f||"")!==fo);
+    await ref.set({presL:queda,presentaciones:queda.length},{merge:true});let n=0;
+    for(const p of quita){if(!p.cid)continue;const cr=db.collection("users").doc(u).collection("crm").doc(p.cid),c=(await cr.get()).data()||{};if(c.pf&&c.pf[fo]===dia){const pf=Object.assign({},c.pf);delete pf[fo];await cr.update({pf});n++}}
+    console.log("quitadas",quita.length,"quedan",queda.length,"contactos corregidos",n)}
+  process.exit(0) }
 // IC (20 nov): puntos de rutina por día del mes, solo números (personas como A, B…)
 if (process.env.CODE === "ic") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const Qs=String(process.env.Q||"").split("|").map(nz).filter(Boolean);
