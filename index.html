@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Action Leaders">
 <script>
 /* 1 ene 2027: guardia de versión. Al abrir y al volver a la app revisa version.txt; si esta copia es vieja, muestra «Actualizando…» y carga la nueva. */
-(function(){var V="20270101220845";
+(function(){var V="20270102082739";
  window.__ALPV=V;var H=0,bz=0;
  function cov(){if(document.getElementById("alpUpd"))return;var d=document.createElement("div");d.id="alpUpd";d.style.cssText="position:fixed;inset:0;z-index:99999;background:#0b1424;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:600 17px system-ui,-apple-system,sans-serif";d.innerHTML='<div style="width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:#2AC1F1;animation:alpG 0.8s linear infinite"></div><div>Actualizando su app…</div><style>@keyframes alpG{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(d)}
  function libre(){var sh=document.getElementById("sheet"),a=document.activeElement;return (!sh||sh.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -8458,7 +8458,7 @@ async function declSync(){if(!store.db||!store.uid||declHecha()||Date.now()-decl
     if(r.dec&&r.dec.d===hoy&&!declHecha()){profile.dec=r.dec;ch=true}
     if(r.decA&&r.decA.d===hoy&&!declAcc()){profile.decA=r.decA;ch=true}
     // 31 dic: marca de la rutina de hoy sin declaración real en el servidor (error de zona horaria) → se quita
-    try{if(declRutOn()&&day&&day.decl&&!(r.dec&&r.dec.d===hoy)){day.decl=0;saveDay();setTimeout(()=>{try{renderTasks()}catch(x){}},50)}}catch(e){}
+    /* 2 ene 2027: ya NO se quita la declaración (borraba declaraciones reales que no habían subido) */
     if(ch){const el=$("#declStrip");if(el)el.dataset.k="";declStrip();try{declAccMarca()}catch(e){}}}catch(e){declSyncT=Date.now()-19*60e3;setTimeout(declSync,61e3)}}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")setTimeout(declSync,1500)});
 function declStrip(){const el=$("#declStrip");if(!el)return;if(!store.uid||esSoloAdminYo()||declRutOn()){el.hidden=true;return} // 18 nov: desde DECL_RUT la declaración vive en la rutinaif(!declHecha())setTimeout(declSync,800);
@@ -15423,7 +15423,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20270101220845";var busy=false,pend=null;
+(function(){var V="20270102082739";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}

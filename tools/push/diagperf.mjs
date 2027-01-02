@@ -255,6 +255,15 @@ if (process.env.CODE === "aup") { initializeApp({ credential: cert(JSON.parse(pr
     const pu=pf.updated||pf.t; console.log("perfil upd",pu?new Date(pu).toISOString().slice(0,16):"-") }
   process.exit(0) }
 // RUT (8 dic): rutina de una persona por día (solo números y banderas)
+if (process.env.CODE === "declfix") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
+  // 2 ene 2027: la app quitaba la declaración si el servidor aún no la tenía. Repara días con declaración real (perfil.dec) y rutina en 0.
+  const go=(process.env.Q||"")==="go"; const us=(await db.collection("users").get()).docs; let rev=0,fix1=0,fix2=0,comp=0;
+  for(const u of us){ const pf=(await db.doc("users/"+u.id+"/datos/perfil").get()).data()||{}; const dc=pf.dec||{}; if(!dc.d||dc.d<"2027-01-01")continue; rev++;
+    const dias=[]; if(dc.d==="2027-01-01")dias.push("2027-01-01"); if(dc.d==="2027-01-02"){dias.push("2027-01-02"); if((+dc.r||0)>=2)dias.push("2027-01-01");}
+    for(const f of dias){ const ref=db.doc("users/"+u.id+"/datos/rutina-"+f); const sn=await ref.get(); if(!sn.exists)continue; const v=sn.data(); if(v.decl===1)continue;
+      const full=(v.historia?1:0)+(v.audio?1:0)+((v.contactos||0)>0?1:0)+((v.presentaciones||0)>0?1:0)+((v.seguimientos||0)>0?1:0)===5; if(full)comp++;
+      if(f==="2027-01-01")fix1++; else fix2++; if(go)await ref.set({decl:1,updated:Date.now()},{merge:true}); } }
+  console.log("modo",go?"go":"prueba","con declaracion en enero",rev,"reparados 1 ene",fix1,"reparados 2 ene",fix2,"de ellos con los 5 puntos",comp); process.exit(0) }
 if (process.env.CODE === "rut") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const qs=nz(process.env.Q).split(",").filter(Boolean);
   const us=(await db.collection("users").get()).docs.filter(x=>qs.every(w=>nz((x.data().registro||{}).nombre).includes(w))); console.log("coinciden",us.length);
