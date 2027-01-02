@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Action Leaders">
 <script>
 /* 1 ene 2027: guardia de versión. Al abrir y al volver a la app revisa version.txt; si esta copia es vieja, muestra «Actualizando…» y carga la nueva. */
-(function(){var V="20270101215538";
+(function(){var V="20270101220845";
  window.__ALPV=V;var H=0,bz=0;
  function cov(){if(document.getElementById("alpUpd"))return;var d=document.createElement("div");d.id="alpUpd";d.style.cssText="position:fixed;inset:0;z-index:99999;background:#0b1424;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:600 17px system-ui,-apple-system,sans-serif";d.innerHTML='<div style="width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:#2AC1F1;animation:alpG 0.8s linear infinite"></div><div>Actualizando su app…</div><style>@keyframes alpG{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(d)}
  function libre(){var sh=document.getElementById("sheet"),a=document.activeElement;return (!sh||sh.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -10406,7 +10406,7 @@ function salaCache(){const V=LS.get("salaV")||{},o={};for(const k in V)if(!k.sta
 function salaYo(){const V=LS.get("salaV")||{};let b=null;for(const k in V){const v=V[k];if(v.c==="yo"&&(!b||(v.t||0)>(b.t||0)))b=v}return b}
 const salaYoFin=v=>!!v&&((+v.pct||0)>=90||v.motivo==="fin"||/^\d+$/.test(String(v.pulso||"")));
 var SALA_LIBRE=true;/* 10 dic Edwin: enviar la presentación virtual sin verla antes */
-function salaYoOk(){return salaYoFin(salaYo())||!!LS.get("salaYoOk:"+(store.uid||""))||!!LS.get("svYd")}
+function salaYoOk(){return salaYoFin(salaYo())||(()=>{try{const V=LS.get("salaV")||{};return Object.values(V).some(v=>v&&v.c==="yo"&&salaYoFin(v))}catch(e){return false}})()||/* 1 ene 2027: cualquier vez que la terminó */!!LS.get("salaYoOk:"+(store.uid||""))||!!LS.get("svYd")}
 /* 19 nov (caso Lizeth): si este teléfono no tiene guardada su presentación vista (otro teléfono, datos borrados), la busca en el servidor antes de bloquear */
 async function salaYoServ(){try{if(!store.db||!store.uid)return false;const q=await store.db.collection("users/"+store.uid+"/sala").where("c","yo","==").get();const V=LS.get("salaV")||{};q.docs.forEach(d=>{V[d.id]=Object.assign({id:d.id},d.data())});LS.set("salaV",V);if(salaYoOk()){LS.set("salaYoOk:"+store.uid,1);return true}
   const c=await store.db.collection("constancia").doc(store.uid).get();const x=c&&c.exists&&c.data?c.data():null;if(x&&x.svY){LS.set("svYd",x.svY);LS.set("salaYoOk:"+store.uid,1);return true}}catch(e){}return false}
@@ -12952,7 +12952,7 @@ function npSala9(){toast("✈️ Abriendo su presentación virtual…");salaYoPr
 function npSala9HTML(E){if(!salaOk())return "";const ok=salaYoOk();return ok?`<div class="npI ok"><i>✓</i><span><b>Su presentación virtual</b><small>Paso 9 · la vivió como su prospecto</small></span><em class="tok">Vista</em></div>`
   :E.fin?`<button type="button" class="npI cur" id="np9"><i>9</i><span><b>✈️ Viva su presentación virtual</b><small>Paso 9 · véala como la verán sus prospectos</small></span><em class="tnew">NUEVO</em></button>`
   :`<div class="npI lk"><i>9</i><span><b>✈️ Viva su presentación virtual</b><small>Al terminar los 8 videos</small></span><em class="tlk">🔒</em></div>`}
-const npSala9Pend=()=>{const E=npEstado();return !!(E&&E.fin&&!npSalaOk())};
+const npSala9Pend=()=>false;/* 1 ene 2027 (Edwin): la presentación virtual ya no se liga al Auto desarrollo */
 // 30 nov (Edwin): AUDIO DEL DÍA EN SPOTIFY DENTRO DE LA APP. config.audioDia {ep (id del episodio), t (título opcional)}.
 // El punto «Auto desarrollo personal» se marca solo al escucharlo hasta el 90 % (sin adelantar). Primero solo admins (SP_TODOS).
 const SP_TODOS=true;
@@ -13171,7 +13171,7 @@ function spAdm(){try{if(!isAdmin)return;const bx=document.getElementById("aucBox
 spAbrir=(f=>function(){const r=f.apply(this,arguments);setTimeout(spAdm,60);return r})(spAbrir);
 spAbrirF=(f=>function(){const r=f.apply(this,arguments);setTimeout(spAdm,60);return r})(spAbrirF);
 function npRutHTML(){const E=npEstado();if(!E)return "";
-  if(E.fin&&!npSalaOk()&&!day.audio)return `<br><button type="button" class="npRut" data-np9="1">✈️ Paso 9 · <b>Viva su presentación virtual</b> (como su prospecto) ▶</button>`;
+  if(false)return `<br><button type="button" class="npRut" data-np9="1">✈️ Paso 9 · <b>Viva su presentación virtual</b> (como su prospecto) ▶</button>`;
   if(E.hoyN)return `<br><span class="chip c-good" style="display:inline-flex;margin-top:6px">🎓 Video ${E.hoyN} de Networker Pro visto ✓</span>`;
   if(E.sig&&E.disp(E.sig))return `<br><button type="button" class="npRut" data-npv="${E.sig}">${E.s.w[E.sig]?"📝 Responda las 3 preguntas del video":"🎓 Vea su video de hoy"} · <b>${E.sig} · ${esc(E.V[E.sig-1].t)}</b> ▶</button>`;return ""}
 function npCardHTML(){const E=npEstado();if(!E)return "";const p=Math.round(E.vistos*100/E.tot),nx=E.sig&&E.disp(E.sig)?E.sig:0,nuevo=nx&&!E.hoyN;
@@ -15423,7 +15423,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20270101215538";var busy=false,pend=null;
+(function(){var V="20270101220845";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
