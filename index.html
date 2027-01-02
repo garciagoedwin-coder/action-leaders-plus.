@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="Action Leaders">
 <script>
 /* 1 ene 2027: guardia de versión. Al abrir y al volver a la app revisa version.txt; si esta copia es vieja, muestra «Actualizando…» y carga la nueva. */
-(function(){var V="20270101183426";
+(function(){var V="20270101215538";
  window.__ALPV=V;var H=0,bz=0;
  function cov(){if(document.getElementById("alpUpd"))return;var d=document.createElement("div");d.id="alpUpd";d.style.cssText="position:fixed;inset:0;z-index:99999;background:#0b1424;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:600 17px system-ui,-apple-system,sans-serif";d.innerHTML='<div style="width:38px;height:38px;border-radius:50%;border:4px solid rgba(255,255,255,.2);border-top-color:#2AC1F1;animation:alpG 0.8s linear infinite"></div><div>Actualizando su app…</div><style>@keyframes alpG{to{transform:rotate(360deg)}}</style>';(document.body||document.documentElement).appendChild(d)}
  function libre(){var sh=document.getElementById("sheet"),a=document.activeElement;return (!sh||sh.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
@@ -10607,7 +10607,7 @@ let salaAutoB=false;async function salaAuto(){if(!salaOk()||salaAutoB||!Array.is
     const lv=n>=8||(v.como==="registro"&&fin)?3:fin?2:((+v.pct||0)>0||v.como)?1:0,h=H[v.id]||{};
     if(lv>(h.l||0)){const s=lv===3?"Por cerrar":lv===2?"Seguimiento":"Presentación",por=lv===3?(n>=8?"marcó "+n+"/10 en la presentación virtual":"tocó «Crear mi cuenta» en la presentación virtual"):lv===2?"terminó la presentación virtual"+(n?" ("+n+"/10)":""):v.como==="registro"?"tocó «Crear mi cuenta» sin terminar el video":"empezó a ver la presentación virtual";
       await stAvanza(c,s,por);h.l=lv;cambio=true}
-    if(fin&&!h.p){h.p=1;cambio=true;if(pr1On()?!presMesYa(c):!pfDe(c).v){try{await sumarPres(c,null,"v")}catch(x){}}}
+    if(fin&&!h.p){h.p=1;cambio=true;const tf=+v.t||+v.t0||0;/* 1 ene 2027: solo cuenta el día que la terminó (si el teléfono pierde sus marcas no vuelve a sumar presentaciones viejas) */if(tf&&dkey(new Date(tf))===TODAY&&(pr1On()?!presMesYa(c):!pfDe(c).v)){try{await sumarPres(c,null,"v")}catch(x){}}}
     // 20 nov (Edwin): prospecto de la campaña que termina la presentación HOY → también suma «Nuevos contactos» (una sola vez por persona: c.conN)
     if(fin&&c.camp&&!c.conN&&dkey(new Date(+v.t||0))===TODAY&&!(day.conL||[]).some(x=>x.cid===c.id)){c.conN=TODAY;try{conNuevo(c)}catch(x){}try{await store.saveContact(Object.assign({},c))}catch(x){}}
     H[v.id]=h}
@@ -12947,7 +12947,7 @@ function npEstado(){const c=npCfg();if(!c)return null;const s=npSt(),V=c.videos,
 const npPend=()=>{const E=npEstado();return E&&!E.hoyN&&E.sig&&E.disp(E.sig)?E.sig:0};
 const npActivo=()=>{const E=npEstado();return !!(E&&!E.fin)};
 // 18 nov (Edwin): paso 9 de Auto desarrollo = vivir su presentación virtual (después de los 8 videos). Cuenta el punto del día al terminarla.
-function npSalaOk(){try{return !salaOk()||salaYoOk()}catch(e){return true}}
+function npSalaOk(){try{if(!salaOk())return true;if(salaYoOk())return true;/* 1 ene 2027: si el teléfono perdió la marca, revisa el servidor una vez */if(!window._sy9&&store.db&&store.uid){window._sy9=1;salaYoServ().then(ok=>{if(ok){try{renderTasks()}catch(e){}}}).catch(()=>{})}return false}catch(e){return true}}
 function npSala9(){toast("✈️ Abriendo su presentación virtual…");salaYoPrep().then(ok=>{if(ok)salaYoIr(false)})}
 function npSala9HTML(E){if(!salaOk())return "";const ok=salaYoOk();return ok?`<div class="npI ok"><i>✓</i><span><b>Su presentación virtual</b><small>Paso 9 · la vivió como su prospecto</small></span><em class="tok">Vista</em></div>`
   :E.fin?`<button type="button" class="npI cur" id="np9"><i>9</i><span><b>✈️ Viva su presentación virtual</b><small>Paso 9 · véala como la verán sus prospectos</small></span><em class="tnew">NUEVO</em></button>`
@@ -15423,7 +15423,7 @@ window.addEventListener("fb-auth",e=>{location.reload()});
 })();
 </script>
 <script>
-(function(){var V="20270101183426";var busy=false,pend=null;
+(function(){var V="20270101215538";var busy=false,pend=null;
  function go(t){var u=location.pathname+"?v="+t+location.hash;try{location.replace(u)}catch(e){location.reload()}}
  function idle(){var sh=document.getElementById("sheet"),w=document.getElementById("wel");var a=document.activeElement;
   return (!sh||sh.hidden)&&(!w||w.hidden)&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))}
