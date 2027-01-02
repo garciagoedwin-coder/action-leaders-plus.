@@ -157,7 +157,7 @@ if (process.env.CODE === "rgs") { initializeApp({ credential: cert(JSON.parse(pr
 // ICDIC (1 ene 2027): IC de diciembre de cada socio desde sus rutinas diarias (puntos 0-5 por día ÷ 155). Salida CIFRADA (pk).
 if (process.env.CODE === "icdic") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const K=["historia","audio","contactos","presentaciones","seguimientos"]; const us=(await db.collection("users").get()).docs.filter(d=>(d.data().registro||{}).nombre);
-  const R=[]; await Promise.all(us.map(async d=>{ const ds=await db.collection("users").doc(d.id).collection("datos").where("__name__",">=","rutina-"+new Date(Date.now()-5*864e5).toISOString().slice(0,10)).where("__name__","<=","rutina-2099").get();
+  const R=[]; await Promise.all(us.map(async d=>{ const ds=await db.collection("users").doc(d.id).collection("datos").where("__name__",">=","rutina-2026-12-01").where("__name__","<=","rutina-2026-12-31").get();
     let pts=0,full=0,dias=0; ds.docs.forEach(x=>{const v=x.data(),n=K.reduce((a,k)=>a+Math.min(+v[k]||0,1),0); pts+=n; if(n>0)dias++; if(n===5&&(v.decl||x.id<"rutina-2026-11-23"))full++});
     R.push({u:d.id,n:(d.data().registro||{}).nombre,pts,ic:Math.round(pts*1000/155)/10,dias,full}) }));
   const k=crypto.randomBytes(32),iv=crypto.randomBytes(12),cc=crypto.createCipheriv("aes-256-gcm",k,iv),zz=(await import("zlib")).gzipSync(JSON.stringify(R)),enc=Buffer.concat([cc.update(zz),cc.final()]),tag=cc.getAuthTag();
@@ -259,7 +259,7 @@ if (process.env.CODE === "rut") { initializeApp({ credential: cert(JSON.parse(pr
   const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const qs=nz(process.env.Q).split(",").filter(Boolean);
   const us=(await db.collection("users").get()).docs.filter(x=>qs.every(w=>nz((x.data().registro||{}).nombre).includes(w))); console.log("coinciden",us.length);
   for(const d of us){const c=(await db.doc("constancia/"+d.id).get()).data()||{}; {const pf=(await db.doc("users/"+d.id+"/datos/perfil").get()).data()||{};const au=pf.au||{};console.log("au k",au.k,"d",au.d,"m5",au.m5,"f",au.f,"oy",(au.oy||[]).length,"r",au.r,"dec",(pf.dec||{}).d,"np.d",JSON.stringify((pf.np||{}).d||{}).slice(-60))} console.log("const hoy",c.hoy,"fecha",c.fecha,"rr",c.rr,"rv",c.rv,"vr",c.vr,"vn",c.vn,"vu",JSON.stringify(c.vu||null),"mesComp",c.mesComp);
-    const ds=await db.collection("users").doc(d.id).collection("datos").where("__name__",">=","rutina-2026-12-01").where("__name__","<=","rutina-2026-12-31").get();
+    const ds=await db.collection("users").doc(d.id).collection("datos").where("__name__",">=","rutina-"+new Date(Date.now()-5*864e5).toISOString().slice(0,10)).where("__name__","<=","rutina-2099").get();
     ds.docs.forEach(x=>{const v=x.data(); console.log(x.id.slice(7),"hist",v.historia??"-","hAtr",v.hAtr??"-","hFly",v.hFly??"-","audio",v.audio??"-","cont",v.contactos??"-","conL",(v.conL||[]).length,"pres",v.presentaciones??"-","presL",(v.presL||[]).length,"seg",v.seguimientos??"-","segL",(v.segL||[]).length,"decl",v.decl??"-","upd",v.updated?new Date(v.updated).toISOString().slice(0,16):(v.t?new Date(v.t).toISOString().slice(0,16):"-"))})}
   process.exit(0) }
 if (process.env.CODE === "rutfix" || process.env.CODE === "rutfixd") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
