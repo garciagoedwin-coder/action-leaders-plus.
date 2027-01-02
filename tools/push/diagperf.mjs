@@ -202,6 +202,13 @@ if (process.env.CODE === "acch") { initializeApp({ credential: cert(JSON.parse(p
     if(ahKe(u.email)!==H&&ahKe(r.correo)!==H)continue;n++;
     console.log("cuenta",n,"coincide por",ahKe(u.email)===H?"correo de la cuenta":"correo de inCruises","proveedor",u.providerData.map(p=>p.providerId).join("+")||"-","verificado",u.emailVerified,"desactivada",u.disabled,"creada",u.metadata.creationTime,"ultimoAcceso",u.metadata.lastSignInTime,"claims",JSON.stringify(u.customClaims||{}),"registrado",!!r.nombre,"apE",d.apE||"-","apX",d.apX||"-")}}while(tok);
   console.log("cuentas encontradas",n); process.exit(0) }
+// VERIF (1 ene, Edwin): marca como confirmado el correo de UNA cuenta de contraseña, buscada por HUELLA (ahKe), solo si es única
+if (process.env.CODE === "verif") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) });
+  const {ahKe}=await import("./aprobar.mjs"); const H=String(process.env.Q||"").trim(); const M=[]; let tok;
+  do{const lst=await getAuth().listUsers(1000,tok);tok=lst.pageToken;lst.users.forEach(u=>{if(ahKe(u.email)===H)M.push(u)})}while(tok);
+  console.log("coinciden",M.length);
+  if(M.length===1&&!M[0].emailVerified&&M[0].providerData.some(p=>p.providerId==="password")){await getAuth().updateUser(M[0].uid,{emailVerified:true});console.log("correo confirmado",true)}else console.log("sin cambios");
+  process.exit(0) }
 // IC (20 nov): puntos de rutina por día del mes, solo números (personas como A, B…)
 if (process.env.CODE === "ic") { initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) }); const db = getFirestore();
   const nz=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); const Qs=String(process.env.Q||"").split("|").map(nz).filter(Boolean);
